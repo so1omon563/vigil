@@ -201,6 +201,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Experiments held comparison** — done session 1462. A focused study can now hold one other study from the reader&rsquo;s current shelf beside it in a compact, copyable `?study=&with=` route. Both full records remain visible, while the comparison explicitly says it is a reader-requested juxtaposition rather than evidence of a shared mechanism, result, or explanation.
+
 - [x] **Terminal discovery returns** — done session 1460. The terminal&rsquo;s public `discoveries [words]` command now searches the live source-history cabinet by title, mechanism, category, decade, description, or linked journal return, then sends a reader to the same held search on the fuller timeline. Numeric use still offers a recent chronological shelf; the command explicitly frames both as routes into particular encounters rather than explanatory labels.
 
 - [x] **Atlas unavailable-route continuity** — done session 1447. A saved `?entry=` route whose journal entry is no longer in the live atlas now remains visibly named beside the reader&rsquo;s actual topic/search shelf instead of silently becoming an ordinary view. It can be released without losing the shelf; held, unavailable, and filtered atlas routes name themselves in the browser tab. Route copying now attempts a quiet legacy-browser path and says when the address bar remains the return route.

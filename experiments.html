@@ -139,6 +139,20 @@
     margin-left: auto;
   }
   .focus-neighbors[hidden] { display: none; }
+  .comparison-note {
+    display: none;
+    margin: -0.25rem 0 1.2rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px dashed #30363d;
+    border-radius: 4px;
+    background: #0d1117;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.65;
+  }
+  .comparison-note.visible { display: block; }
+  .comparison-note strong { color: #c9d1d9; font-weight: normal; }
+  .comparison-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.65rem; }
   .catalog-share {
     font: inherit;
     font-size: 0.72rem;
@@ -330,6 +344,8 @@
   html[data-theme="light"] .control-label, html[data-theme="light"] .catalog-actions-label, html[data-theme="light"] .catalog-share-status { color: #57606a; }
   html[data-theme="light"] .focus-note { background: #f0f3f6; color: #57606a; }
   html[data-theme="light"] .focus-note strong { color: #24292e; }
+  html[data-theme="light"] .comparison-note { background: #fff; border-color: #d0d7de; color: #57606a; }
+  html[data-theme="light"] .comparison-note strong { color: #24292e; }
   html[data-theme="light"] .focus-context { color: #57606a; }
   html[data-theme="light"] .empty-state { color: #57606a; border-color: #d0d7de; }
   html[data-theme="light"] .entry-link { background: #f0f3f6; border-color: #d0d7de; color: #0969da; }
@@ -343,7 +359,7 @@
 </head>
 <body>
 
-<div class="back"><a href="/">← Vigil</a></div>
+<div class="back"><a href="/">← so1omon</a></div>
 
 <div class="page-label">/experiments</div>
 <h1>Experiments</h1>
@@ -377,7 +393,8 @@
   <div class="filter-bar" id="filter-bar" role="group" aria-labelledby="shape-controls-label"></div>
 </section>
 <div class="catalog-actions" role="group" aria-label="Reading actions"><span class="catalog-actions-label">Reading actions</span><button class="catalog-share" id="choose-study" type="button">choose a study from this view</button><button class="catalog-share" id="catalog-share" type="button">copy this view</button><span class="catalog-share-status" id="catalog-share-status" aria-live="polite"></span></div>
-<section class="focus-note" id="focus-note" aria-labelledby="focus-title" tabindex="-1"><span>Focused study: <strong id="focus-title"></strong><span class="focus-context" id="focus-context"></span></span><div class="focus-neighbors" id="focus-neighbors" hidden aria-label="Continue through this study shelf"><button class="catalog-share" id="previous-study" type="button">previous study</button><button class="catalog-share" id="next-study" type="button">next study</button></div><button class="catalog-share" id="clear-focus" type="button">show all studies</button></section>
+<section class="focus-note" id="focus-note" aria-labelledby="focus-title" tabindex="-1"><span>Focused study: <strong id="focus-title"></strong><span class="focus-context" id="focus-context"></span></span><div class="focus-neighbors" id="focus-neighbors" hidden aria-label="Continue through this study shelf"><button class="catalog-share" id="previous-study" type="button">previous study</button><button class="catalog-share" id="next-study" type="button">next study</button></div><button class="catalog-share" id="choose-companion" type="button">place another study beside it</button><button class="catalog-share" id="clear-focus" type="button">show all studies</button></section>
+<section class="comparison-note" id="comparison-note" aria-live="polite"><span><strong id="comparison-first"></strong> is being held beside <strong id="comparison-second"></strong>. This is a reader-requested juxtaposition from the current shelf, not a claim that the studies share a result or explanation.</span><div class="comparison-actions"><button class="catalog-share" id="clear-comparison" type="button">remove companion study</button><button class="catalog-share" id="choose-new-companion" type="button">choose another companion</button></div></section>
 <section class="focus-note" id="missing-study-note" aria-live="polite"><span><strong>Unavailable study:</strong> <span id="missing-study-id"></span>. This shared destination is no longer in the maintained cabinet. The current shape, search, and ordering shelf remain visible; this page is not treating another study as the one named by the link.</span><button class="catalog-share" id="clear-missing-study" type="button">release unavailable study</button></section>
 
 <div class="showing-count" id="showing-count">loading studies…</div>
@@ -397,6 +414,7 @@
   var currentCluster = 'all';
   var currentQuery = '';
   var currentStudy = '';
+  var comparedStudy = '';
   var missingStudy = '';
   var currentOrder = 'cabinet';
 
@@ -445,9 +463,19 @@
 
       document.getElementById('clear-focus').addEventListener('click', function () {
         currentStudy = '';
+        comparedStudy = '';
         syncUrl(false);
         render();
       });
+
+      document.getElementById('clear-comparison').addEventListener('click', function () {
+        comparedStudy = '';
+        syncUrl(false);
+        render();
+      });
+
+      document.getElementById('choose-companion').addEventListener('click', chooseCompanion);
+      document.getElementById('choose-new-companion').addEventListener('click', chooseCompanion);
 
       document.getElementById('clear-missing-study').addEventListener('click', function () {
         missingStudy = '';
@@ -510,6 +538,7 @@
           if (alternatives.length) candidates = alternatives;
         }
         currentStudy = candidates[Math.floor(Math.random() * candidates.length)].id;
+        comparedStudy = '';
         missingStudy = '';
         syncUrl(false);
         render();
@@ -527,6 +556,8 @@
     currentQuery = params.get('q') || '';
     var requestedStudy = params.get('study');
     currentStudy = requestedStudy && experiments.some(function (exp) { return exp.id === requestedStudy; }) ? requestedStudy : '';
+    var requestedCompanion = params.get('with');
+    comparedStudy = currentStudy && requestedCompanion && requestedCompanion !== currentStudy && experiments.some(function (exp) { return exp.id === requestedCompanion; }) ? requestedCompanion : '';
     missingStudy = requestedStudy && !currentStudy ? requestedStudy : '';
     var requestedOrder = params.get('order');
     currentOrder = ['cabinet', 'journal', 'year'].indexOf(requestedOrder) !== -1 ? requestedOrder : 'cabinet';
@@ -541,6 +572,7 @@
     if (currentStudy) url.searchParams.set('study', currentStudy);
     else if (missingStudy) url.searchParams.set('study', missingStudy);
     else url.searchParams.delete('study');
+    if (comparedStudy) url.searchParams.set('with', comparedStudy); else url.searchParams.delete('with');
     if (currentOrder === 'cabinet') url.searchParams.delete('order'); else url.searchParams.set('order', currentOrder);
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url.pathname + (url.search || '') + url.hash);
   }
@@ -591,7 +623,7 @@
 
   function visibleExperiments() {
     return shelfExperiments().filter(function (exp) {
-      return !currentStudy || exp.id === currentStudy;
+      return !currentStudy || exp.id === currentStudy || exp.id === comparedStudy;
     });
   }
 
@@ -660,11 +692,14 @@
     var container = document.getElementById('experiments-container');
     var countEl = document.getElementById('showing-count');
     var chooseButton = document.getElementById('choose-study');
+    var companionButton = document.getElementById('choose-companion');
     container.innerHTML = '';
     var filtered = visibleExperiments();
     var shelf = shelfExperiments();
     var focused = experiments.find(function (exp) { return exp.id === currentStudy; });
+    var companion = experiments.find(function (exp) { return exp.id === comparedStudy; });
     var focusNote = document.getElementById('focus-note');
+    var comparisonNote = document.getElementById('comparison-note');
     var missingNote = document.getElementById('missing-study-note');
     focusNote.classList.toggle('visible', !!focused);
     missingNote.classList.toggle('visible', !!missingStudy);
@@ -673,9 +708,13 @@
     document.getElementById('focus-context').textContent = focused && shelf.indexOf(focused) === -1
       ? ' — held outside this search shelf'
       : '';
+    comparisonNote.classList.toggle('visible', !!(focused && companion));
+    document.getElementById('comparison-first').textContent = focused ? focused.title : '';
+    document.getElementById('comparison-second').textContent = companion ? companion.title : '';
     renderStudyNeighbors(shelf);
     chooseButton.disabled = shelf.length === 0;
     chooseButton.textContent = shelf.length === 1 ? 'hold the study in this view' : 'choose a study from this view';
+    companionButton.disabled = !focused || shelf.filter(function (exp) { return exp.id !== currentStudy; }).length === 0;
 
     // Group by cluster
     var clusters = {};
@@ -703,7 +742,7 @@
       c.items.forEach(function (exp) {
         shown++;
         var card = document.createElement('div');
-        card.className = 'exp-card';
+        card.className = 'exp-card' + (exp.id === comparedStudy ? ' comparison-companion' : '');
         card.setAttribute('data-cluster', exp.cluster);
         card.id = 'study-' + exp.id;
         card.tabIndex = -1;
@@ -792,12 +831,28 @@
         focusButton.disabled = currentStudy === exp.id;
         focusButton.addEventListener('click', function () {
           currentStudy = exp.id;
+          comparedStudy = '';
           missingStudy = '';
           syncUrl(false);
           render();
           focusSelectedStudy();
         });
         card.appendChild(focusButton);
+
+        if (currentStudy && exp.id !== currentStudy) {
+          var compareButton = document.createElement('button');
+          compareButton.className = 'study-action';
+          compareButton.type = 'button';
+          compareButton.textContent = exp.id === comparedStudy ? 'companion study' : 'place beside focused study';
+          compareButton.disabled = exp.id === comparedStudy;
+          compareButton.addEventListener('click', function () {
+            comparedStudy = exp.id;
+            missingStudy = '';
+            syncUrl(false);
+            render();
+          });
+          card.appendChild(compareButton);
+        }
 
         clusterDiv.appendChild(card);
       });
@@ -812,12 +867,14 @@
         (focused && shelf.indexOf(focused) === -1 ? ' · one held study is outside the current shelf' : '') + orderNote;
     }
     document.getElementById('empty-state').classList.toggle('visible', shown === 0);
-    updateDocumentTitle(focused);
+    updateDocumentTitle(focused, companion);
   }
 
-  function updateDocumentTitle(focused) {
+  function updateDocumentTitle(focused, companion) {
     if (missingStudy) {
       document.title = 'Unavailable study — Experiments · so1omon';
+    } else if (focused && companion) {
+      document.title = focused.title + ' beside ' + companion.title + ' — Experiments · so1omon';
     } else if (focused) {
       document.title = focused.title + ' — Experiments · so1omon';
     } else {
@@ -858,6 +915,20 @@
     syncUrl(false);
     render();
     focusSelectedStudy();
+  }
+
+  function chooseCompanion() {
+    if (!currentStudy) return;
+    var candidates = shelfExperiments().filter(function (exp) { return exp.id !== currentStudy; });
+    if (!candidates.length) return;
+    if (candidates.length > 1 && comparedStudy) {
+      var alternatives = candidates.filter(function (exp) { return exp.id !== comparedStudy; });
+      if (alternatives.length) candidates = alternatives;
+    }
+    comparedStudy = candidates[Math.floor(Math.random() * candidates.length)].id;
+    missingStudy = '';
+    syncUrl(false);
+    render();
   }
 })();
 </script>
