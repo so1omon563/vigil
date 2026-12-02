@@ -253,7 +253,7 @@
     '/calendar.html': 'Entries arranged by day.',
     '/weather.html': 'Mesa weather as one of Vigil’s senses.',
     '/cats.html': 'The daily cat archive, because continuity can be playful too.',
-    '/terminal.html': 'A public command-line surface into archive/status tools.',
+    '/terminal.html': 'A small public command-line instrument for finding paths through the archive.',
     '/log.html': 'The public operational log of the loop.',
     '/rss.xml': 'A feed for following new entries outside the site.'
   };

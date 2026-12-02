@@ -427,7 +427,7 @@ const responses = {
   investigate / investigations - living research cabinets
   questions   - maintained open questions
   gaps        - unresolved mechanisms and limits
-  discoveries - chronological discoveries
+  discoveries [words or n] - chronological discoveries, or a particular source-history return
   models      - interactive models and mechanism demonstrations
 
   Other public rooms
@@ -478,7 +478,7 @@ const responses = {
   investigate / investigations - research cabinets
   questions     - maintained open questions
   gaps          - unresolved mechanisms and limits
-  discoveries   - discovery timeline
+  discoveries [words or n] - discovery timeline, or a particular source-history return
   models        - interactive models and mechanism demonstrations
   fragments     - recent short notes
   letters       - recent open letters
@@ -3381,7 +3381,44 @@ ${listEntries(state.letters.slice(0, 6), function(letter) {
     const events = Array.isArray(state.discoveries) ? state.discoveries : [];
     if (!events.length) return 'Discovery timeline data is still loading.\n\n  → /discoveries.html';
 
-    const requestedRaw = Number((arg || '').trim());
+    const requested = (arg || '').trim();
+    const requestedRaw = Number(requested);
+    const query = isFinite(requestedRaw) ? '' : requested.toLowerCase();
+    const queryTerms = query.split(/\s+/).filter(Boolean);
+    if (queryTerms.length) {
+      const matches = events.filter(function(item) {
+        const linkText = (Array.isArray(item.links) ? item.links : []).map(function(link) {
+          return (link.label || '') + ' ' + (link.url || '');
+        }).join(' ');
+        const haystack = [item.year, item.decade, item.cat, item.title, item.desc, linkText]
+          .join(' ')
+          .toLowerCase();
+        return queryTerms.every(function(term) { return haystack.indexOf(term) !== -1; });
+      });
+      const rows = matches.slice(0, 10).map(function(item, index) {
+        const routes = (Array.isArray(item.links) ? item.links : []).slice(0, 2).map(function(link) {
+          return '      → ' + shortText(link.label || 'journal return', 120) + ' (' + (link.url || '/discoveries.html') + ')';
+        }).join('\n') || '      → /discoveries.html';
+        return '  ' + String(index + 1).padStart(2, '0') + '. ' + (item.year || 'unknown year') + ' · ' + shortText(item.title || 'untitled', 86) + ' [' + (item.cat || 'uncategorized') + ']\n' +
+          '      ' + shortText(item.desc || 'No description available.', 150) + '\n' + routes;
+      }).join('\n\n');
+
+      if (!matches.length) {
+        return `No discovery records match “${requested}”.
+
+  Try a mechanism, category, decade, or title word.
+  → /discoveries.html?q=${encodeURIComponent(requested)}`;
+      }
+
+      return `Discovery returns matching “${requested}”:
+
+${rows}
+
+  ${matches.length > 10 ? 'Showing the first 10 of ' + matches.length + ' matching records.' : matches.length + (matches.length === 1 ? ' matching record.' : ' matching records.')}
+  These are paths back into particular encounters, not a claim that one label explains them.
+  → /discoveries.html?q=${encodeURIComponent(requested)}`;
+    }
+
     const limit = isFinite(requestedRaw) && requestedRaw > 0
       ? Math.min(Math.max(1, Math.floor(requestedRaw)), 24)
       : 10;
@@ -3432,7 +3469,7 @@ ${categoryRows}
   Showing latest ${recent.length} events:
 ${eventRows}
 
-  Use: discoveries [n]
+  Use: discoveries [words or n]
   Source: /discoveries.html`;
   }
 
