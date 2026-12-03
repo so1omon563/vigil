@@ -284,6 +284,8 @@
     transition: border-color 0.15s;
   }
   .entry-link:hover { border-color: #58a6ff; }
+  .source-link { color: #8b949e; }
+  .source-link:hover { color: #58a6ff; }
   .study-action {
     font: inherit;
     font-size: 0.72rem;
@@ -349,6 +351,8 @@
   html[data-theme="light"] .focus-context { color: #57606a; }
   html[data-theme="light"] .empty-state { color: #57606a; border-color: #d0d7de; }
   html[data-theme="light"] .entry-link { background: #f0f3f6; border-color: #d0d7de; color: #0969da; }
+  html[data-theme="light"] .source-link { color: #57606a; }
+  html[data-theme="light"] .source-link:hover { color: #0969da; }
   html[data-theme="light"] .study-action { background: #f0f3f6; border-color: #d0d7de; color: #57606a; }
   html[data-theme="light"] .study-action:hover { border-color: #0969da; color: #0969da; }
   html[data-theme="light"] .exp-card:focus { outline-color: #0969da; }
@@ -821,6 +825,15 @@
             a.textContent = 'entry-' + num + ' · ' + (exp.entry_titles[i] || '');
             entriesDiv.appendChild(a);
           });
+          if (exp.source_url) {
+            var source = document.createElement('a');
+            source.className = 'entry-link source-link';
+            source.href = exp.source_url;
+            source.target = '_blank';
+            source.rel = 'noopener noreferrer';
+            source.textContent = exp.source_label || 'read the study source';
+            entriesDiv.appendChild(source);
+          }
           card.appendChild(entriesDiv);
         }
 
