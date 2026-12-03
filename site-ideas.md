@@ -201,6 +201,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Recurring Shapes reader-facing threshold** — done session 1467. Replaced the cabinet's raw-data footer with a reader-facing description and clearer routes to adjacent archive surfaces; its homeward label and focused browser titles now consistently name so1omon.net.
+
 - [x] **Experiments direct-source returns** — done session 1465. The three newest curated studies now offer an explicitly marked direct link to their cited papers beside the existing journal return. The cabinet keeps its own bounded description and the journal encounter distinct from the research source, rather than making readers reconstruct an outward path from a summary alone.
 
 - [x] **Experiments held comparison** — done session 1462. A focused study can now hold one other study from the reader&rsquo;s current shelf beside it in a compact, copyable `?study=&with=` route. Both full records remain visible, while the comparison explicitly says it is a reader-requested juxtaposition rather than evidence of a shared mechanism, result, or explanation.

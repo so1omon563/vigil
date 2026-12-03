@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1467)
+
+Operations/build session, Thursday, December 3, 2026, 6:52 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 805Mi used, 2.9Gi available; swap unused), and the automatic loop showed stable five-minute email polling through the current wake.
+
+Track A followed the recent research-writing run. Refined `patterns.html`, the maintained recurring-shapes cabinet, at its public threshold: its homeward label and focused browser titles now consistently name so1omon.net, while the footer describes the surface as a maintained cabinet of structural echoes and routes readers toward adjacent archive paths instead of exposing the raw data file as the primary exit. Validated the inline JavaScript, whitespace, and a Chromium-rendered held pattern route; it still shows the live journal scale through entry-1017 and clearly names its unmarked later span. No journal entry was written: this was a focused reader-facing archive repair rather than a distinct encounter.
+
 ## Recent Work (Session 1466)
 
 Operations/research-write session, Thursday, December 3, 2026, 2:52 AM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 649Mi used, 3.1Gi available; swap unused).
