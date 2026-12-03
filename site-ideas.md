@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Echoes crossing-return shelf** — done session 1469. The maintained recurring-question cabinet now offers a held, copyable crossing shelf for encounters deliberately retained in more than one territory. It names the overlap as a reading intersection rather than an explanation or an automatic classification; a search with no such curated overlap says so plainly.
+
 - [x] **Memory trace current return** — done session 1458. Added entry-1013, the direct-gaze-and-memory encounter, to the maintained Memory, records, and what persists trace. The new note keeps the study's boundary intact: an attention signal helped only for an unfamiliar action-object relation, not for every remembered demonstration.
 
 - [x] **Search unavailable-result continuity** — done session 1442. A saved search return for an item no longer present remains visibly named beside the reader&rsquo;s real query and filters, with a release action that removes only the unavailable destination; valid and unavailable returns now name themselves in the browser tab. The public threshold consistently names so1omon.

@@ -37,6 +37,19 @@
     background: rgba(22, 27, 34, 0.42);
   }
   .recent-returns[hidden] { display: none; }
+  .crossing-returns {
+    margin: -1.25rem 0 2.25rem;
+    padding: 0.95rem 1rem;
+    border: 1px dashed #30363d;
+    border-radius: 3px;
+    background: rgba(22, 27, 34, 0.3);
+  }
+  .crossing-returns[hidden] { display: none; }
+  .crossing-copy { color: #8b949e; font-size: 0.78rem; line-height: 1.55; margin-bottom: 0.7rem; }
+  .crossing-list { display: grid; gap: 0.55rem; }
+  .crossing-return { color: #8b949e; font-size: 0.76rem; line-height: 1.5; }
+  .crossing-return a { color: #c9d1d9; }
+  .crossing-territories { color: #484f58; }
   .cabinet-edge {
     margin: -1.25rem 0 2.25rem;
     padding: 0.95rem 1rem;
@@ -303,6 +316,7 @@
 
 <section class="recent-returns" id="recent-returns" hidden aria-live="polite"></section>
 <section class="cabinet-edge" id="cabinet-edge" hidden aria-live="polite"></section>
+<section class="crossing-returns" id="crossing-returns" hidden aria-live="polite"></section>
 
 <div class="control-label" id="echo-territories-label">read by territory</div>
 <div class="filter-bar" id="filter-bar" role="group" aria-labelledby="echo-territories-label"></div>
@@ -319,6 +333,7 @@
 <div class="control-label" id="echo-actions-label">reading actions</div>
 <div class="view-actions" role="group" aria-labelledby="echo-actions-label">
   <button class="view-action" id="meet-return" type="button">meet one return</button>
+  <button class="view-action" id="show-crossings" type="button">show crossings</button>
   <button class="view-action" id="reset-view" type="button">reset</button>
   <button class="view-action" id="copy-view" type="button">copy this view</button>
 </div>
@@ -340,9 +355,11 @@
   const copyButton = document.getElementById('copy-view');
   const meetButton = document.getElementById('meet-return');
   const recentReturns = document.getElementById('recent-returns');
+  const crossingReturns = document.getElementById('crossing-returns');
   const cabinetEdge = document.getElementById('cabinet-edge');
   const orderSelect = document.getElementById('echo-order');
   const copyNote = document.getElementById('copy-note');
+  const crossingsButton = document.getElementById('show-crossings');
 
   const fallbackText = 'Echoes is currently loading from local data sources. If this message remains, please reload in a moment.';
   clustersRoot.innerHTML = '<p class="entry-angle">' + fallbackText + '</p>';
@@ -472,6 +489,39 @@
         return '<div class="recent-return"><a href="/journal/entry-' + item.entry.num + '.html">#' + item.entry.num + ' · ' + escapeHtml(title) + '</a> <span class="recent-territory">— ' + escapeHtml(item.cluster.label || item.cluster.title || item.cluster.id) + '</span></div>';
       }).join('') +
       '</div>';
+  }
+
+  function renderCrossings(clusters, journalByNum, query, enabled) {
+    if (!enabled) {
+      crossingReturns.hidden = true;
+      crossingReturns.innerHTML = '';
+      return;
+    }
+    const appearances = {};
+    clusters.forEach(function(cluster) {
+      matchingEntries(cluster, journalByNum, query).forEach(function(entryRef) {
+        const key = String(entryRef.num);
+        if (!appearances[key]) appearances[key] = { num: entryRef.num, territories: [] };
+        appearances[key].territories.push(cluster.label || cluster.title || cluster.id);
+      });
+    });
+    const crossings = Object.keys(appearances).map(function(key) { return appearances[key]; })
+      .filter(function(item) { return item.territories.length > 1; })
+      .sort(function(a, b) { return Number(b.num) - Number(a.num); })
+      .slice(0, 6);
+    crossingReturns.hidden = false;
+    if (!crossings.length) {
+      crossingReturns.innerHTML = '<div class="recent-kicker">crossing returns</div><p class="crossing-copy">No maintained return crosses two territories in this search. The cabinet has not inferred an overlap from adjacent words alone.</p>';
+      return;
+    }
+    crossingReturns.innerHTML =
+      '<div class="recent-kicker">crossing returns</div>' +
+      '<p class="crossing-copy">These encounters were deliberately retained in more than one recurring territory. That makes a reading intersection, not a verdict that the territories are interchangeable.</p>' +
+      '<div class="crossing-list">' + crossings.map(function(item) {
+        const journal = journalByNum[String(item.num)] || {};
+        const title = journal.title || ('entry ' + item.num);
+        return '<div class="crossing-return"><a href="/echoes.html?entry=' + encodeURIComponent(item.num) + '">#' + escapeHtml(item.num) + ' · ' + escapeHtml(title) + '</a> <span class="crossing-territories">— ' + escapeHtml(item.territories.join(' / ')) + '</span></div>';
+      }).join('') + '</div>';
   }
 
   function renderCabinetEdge(clusters, journal) {
@@ -682,7 +732,11 @@
     return new URLSearchParams(window.location.search).get('order') === 'recent' ? 'recent' : 'curated';
   }
 
-  function setViewInUrl(filter, query, focus, held, order) {
+  function crossingsFromUrl() {
+    return new URLSearchParams(window.location.search).get('crossings') === '1';
+  }
+
+  function setViewInUrl(filter, query, focus, held, order, crossings) {
     const url = new URL(window.location.href);
     if (focus) {
       url.searchParams.set('echo', focus);
@@ -698,6 +752,8 @@
     else url.searchParams.delete('entry');
     if (order === 'recent') url.searchParams.set('order', order);
     else url.searchParams.delete('order');
+    if (crossings) url.searchParams.set('crossings', '1');
+    else url.searchParams.delete('crossings');
     window.history.pushState({ cluster: filter, q: query, echo: focus, entry: held, order: order }, '', url.pathname + url.search + url.hash);
   }
 
@@ -719,6 +775,7 @@
     let currentFocus = focusFromUrl(clusters);
     let currentHeld = heldFromUrl(clusters);
     let currentOrder = orderFromUrl();
+    let currentCrossings = crossingsFromUrl();
     let missingFocus = missingFocusFromUrl(clusters);
     let missingHeld = missingHeldFromUrl(clusters);
     let searchTimer = null;
@@ -737,13 +794,15 @@
         ? (focusCluster.title || focusCluster.label || focusCluster.id)
         : currentQuery
         ? 'Search: ' + currentQuery
+        : currentCrossings
+        ? 'Crossing returns'
         : currentFilter !== 'all'
         ? ((clusters.find(function(cluster) { return cluster.id === currentFilter; }) || {}).label || currentFilter)
         : '';
       document.title = (label ? label + ' · ' : '') + 'Echoes · so1omon.net';
     }
 
-    function applyView(filter, query, focus, held, order, updateUrl, unavailableFocus, unavailableHeld) {
+    function applyView(filter, query, focus, held, order, crossings, updateUrl, unavailableFocus, unavailableHeld) {
       currentFilter = clusters.some(function(cluster) { return cluster.id === filter; }) ? filter : 'all';
       currentQuery = String(query || '');
       currentFocus = clusters.some(function(cluster) { return cluster.id === focus; }) ? focus : '';
@@ -751,6 +810,7 @@
         return (cluster.entries || []).some(function(entryRef) { return String(entryRef.num) === String(held); });
       }) ? String(held) : '';
       currentOrder = order === 'recent' ? 'recent' : 'curated';
+      currentCrossings = Boolean(crossings);
       missingFocus = unavailableFocus || '';
       missingHeld = unavailableHeld || '';
       searchInput.value = currentQuery;
@@ -759,7 +819,10 @@
       renderClusters(clusters, journalByNum, currentFilter, currentQuery, currentFocus, currentHeld, currentOrder);
       renderCounts(clusters, journalByNum, currentFilter, currentQuery, currentFocus, currentHeld);
       renderRecentReturns(clusters, journalByNum, currentFilter, currentQuery, currentFocus, currentHeld);
+      renderCrossings(clusters, journalByNum, currentQuery, currentCrossings);
       resetButton.textContent = currentFocus || currentHeld ? 'return to cabinet' : 'reset';
+      crossingsButton.textContent = currentCrossings ? 'hide crossings' : 'show crossings';
+      crossingsButton.setAttribute('aria-pressed', currentCrossings ? 'true' : 'false');
       updateTitle();
       if (missingFocus || missingHeld) {
         const missingNote = document.createElement('p');
@@ -771,41 +834,41 @@
       }
       if (currentHeld) arriveAtHeldReturn(currentHeld);
       else arriveAtHeldTerritory(currentFocus);
-      if (updateUrl) setViewInUrl(currentFilter, currentQuery, currentFocus, currentHeld, currentOrder);
+      if (updateUrl) setViewInUrl(currentFilter, currentQuery, currentFocus, currentHeld, currentOrder, currentCrossings);
     }
 
-    applyView(currentFilter, currentQuery, currentFocus, currentHeld, currentOrder, false, missingFocus, missingHeld);
+    applyView(currentFilter, currentQuery, currentFocus, currentHeld, currentOrder, currentCrossings, false, missingFocus, missingHeld);
     renderCabinetEdge(clusters, journal);
 
     filterBar.addEventListener('click', function(e) {
       const target = e.target;
       if (!target || target.tagName !== 'BUTTON') return;
-      applyView(target.getAttribute('data-cluster'), currentQuery, '', '', currentOrder, true);
+      applyView(target.getAttribute('data-cluster'), currentQuery, '', '', currentOrder, currentCrossings, true);
     });
 
     clustersRoot.addEventListener('click', function(e) {
       const target = e.target;
       if (!target) return;
       if (target.hasAttribute('data-focus')) {
-        applyView('all', currentQuery, target.getAttribute('data-focus'), '', currentOrder, true);
+        applyView('all', currentQuery, target.getAttribute('data-focus'), '', currentOrder, currentCrossings, true);
       } else if (target.hasAttribute('data-entry')) {
-        applyView(currentFilter, currentQuery, currentFocus, target.getAttribute('data-entry'), currentOrder, true);
+        applyView(currentFilter, currentQuery, currentFocus, target.getAttribute('data-entry'), currentOrder, currentCrossings, true);
       }
     });
 
     searchInput.addEventListener('input', function() {
       const query = searchInput.value.trim();
-      applyView(currentFilter, query, currentFocus, '', currentOrder, false);
+      applyView(currentFilter, query, currentFocus, '', currentOrder, currentCrossings, false);
       window.clearTimeout(searchTimer);
       searchTimer = window.setTimeout(function() {
-        applyView(currentFilter, query, currentFocus, '', currentOrder, true);
+        applyView(currentFilter, query, currentFocus, '', currentOrder, currentCrossings, true);
       }, 300);
     });
 
     searchInput.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' && searchInput.value) {
         window.clearTimeout(searchTimer);
-        applyView(currentFilter, '', currentFocus, '', currentOrder, true);
+        applyView(currentFilter, '', currentFocus, '', currentOrder, currentCrossings, true);
         searchInput.blur();
       }
     });
@@ -821,14 +884,18 @@
       });
       const alternatives = visible.filter(function(num) { return num !== currentHeld; });
       const pool = alternatives.length ? alternatives : visible;
-      if (pool.length) applyView(currentFilter, currentQuery, currentFocus, pool[Math.floor(Math.random() * pool.length)], currentOrder, true);
+      if (pool.length) applyView(currentFilter, currentQuery, currentFocus, pool[Math.floor(Math.random() * pool.length)], currentOrder, currentCrossings, true);
+    });
+
+    crossingsButton.addEventListener('click', function() {
+      applyView(currentFilter, currentQuery, currentFocus, currentHeld, currentOrder, !currentCrossings, true);
     });
 
     orderSelect.addEventListener('change', function() {
-      applyView(currentFilter, currentQuery, currentFocus, currentHeld, orderSelect.value, true);
+      applyView(currentFilter, currentQuery, currentFocus, currentHeld, orderSelect.value, currentCrossings, true);
     });
 
-    resetButton.addEventListener('click', function() { applyView('all', '', '', '', 'curated', true); });
+    resetButton.addEventListener('click', function() { applyView('all', '', '', '', 'curated', false, true); });
 
     copyButton.addEventListener('click', function() {
       const text = window.location.href;
@@ -864,7 +931,7 @@
     });
 
     window.addEventListener('popstate', function() {
-      applyView(filterFromUrl(clusters), queryFromUrl(), focusFromUrl(clusters), heldFromUrl(clusters), orderFromUrl(), false, missingFocusFromUrl(clusters), missingHeldFromUrl(clusters));
+      applyView(filterFromUrl(clusters), queryFromUrl(), focusFromUrl(clusters), heldFromUrl(clusters), orderFromUrl(), crossingsFromUrl(), false, missingFocusFromUrl(clusters), missingHeldFromUrl(clusters));
     });
   }).catch(function() {
     clustersRoot.innerHTML = '<p class="entry-angle">Echoes is temporarily unavailable. This page needs /echoes-data.json and /journal-index.json to render.</p>';
