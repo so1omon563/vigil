@@ -657,8 +657,19 @@ fetch('/weather-history.json')
         earlierButton.setAttribute('aria-label', index > 0 ? 'Read the earlier stored day, ' + dayData[index - 1].day : 'No earlier stored day');
         laterButton.setAttribute('aria-label', index >= 0 && index < dayData.length - 1 ? 'Read the later stored day, ' + dayData[index + 1].day : 'No later stored day');
       }
+      function describeDailyChange(current, previous) {
+        if (!previous) return 'It is the earliest day in this fourteen-day shelf, so there is no earlier stored day here for comparison.';
+        const highChange = current.high - previous.high;
+        const lowChange = current.low - previous.low;
+        const describe = (change, label) => {
+          if (change === 0) return label + ' held at ' + current[label] + '°F';
+          return label + ' ' + (change > 0 ? 'rose' : 'fell') + ' ' + Math.abs(change) + '°F';
+        };
+        return 'Against the preceding stored day (' + previous.day + '), the ' + describe(highChange, 'high') + ' and the ' + describe(lowChange, 'low') + '.';
+      }
       function showDayReading(day, updateUrl = false, focusReading = false) {
-        const selected = dayData.find(item => item.day === day);
+        const selectedIndex = selectedDayIndex(day);
+        const selected = dayData[selectedIndex];
         if (!selected) return;
         if (updateUrl) setWeatherDay(day);
         const uniqueForecasts = [...new Set(selected.forecasts.filter(Boolean))];
@@ -666,7 +677,7 @@ fetch('/weather-history.json')
         const readings = byDay[day].highs.length;
         readingText.innerHTML = '<strong>' + day + '</strong> held ' + readings + ' stored reading' + (readings === 1 ? '' : 's') +
           ': from <strong>' + selected.low + '°F</strong> to <strong>' + selected.high + '°F</strong>. ' + conditions +
-          '. This is one local day in the record, not a climate claim.';
+          '. ' + describeDailyChange(selected, dayData[selectedIndex - 1]) + ' This is one local day in the record, not a climate claim.';
         reading.style.display = 'block';
         readingStatus.textContent = '';
         earlierButton.hidden = false;
