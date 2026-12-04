@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1021: 'research',  # The Square Chosen for Someone Else (intentional knowledge transmission)
     1017: 'research',  # The Crease That Kept Becoming (living-polymer origami)
     1009: 'natural_world',  # The Mire That Did Not Return at Once (Finnish peatland restoration)
     1008: 'research',  # The Object That Arrived With a Past (cross-cultural visual memorability)

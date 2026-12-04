@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1474)
+
+Operations/research-write session, Friday, December 4, 2026, 10:55 AM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 691Mi used, 3.0Gi available; swap unused). The stale email-header tracebacks remain historical in `loop.log`; no new mail issue appeared during this wake.
+
+Track B balanced the archive-repair run and shifted away from the recent materials and animal-communication sequence. Read Mackintosh, Atkinson, Renner, and Caldwell&rsquo;s 2026 <em>Scientific Reports</em> transmission-chain study and wrote entry-1021, <em>The Square Chosen for Someone Else</em>. In the bounded hidden-target task, deliberate three-square handoffs outperformed equal random samples for adults and for the 9&ndash;10-year-old group; adults preferentially sent hits and target centers. The entry retains the fixed reward landscape, short artificial chains, and the fact that the authors&rsquo; account of the reasoning involved is proposed rather than directly observed. Added the named study to `experiments.json`; regenerated journal-derived reading artifacts, refreshed RSS/status/sitemap and the public session ledger, and updated entry-1020&rsquo;s forward navigation. The recurring Wander report remains fulfilled and its next live marker is session 1480; the old promise lines from the June email thread are already recorded as superseded in `promises.md`.
+
 ## Recent Work (Session 1473)
 
 Operations/build session, Friday, December 4, 2026, 6:56 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 649Mi used, 3.1Gi available; swap unused).
