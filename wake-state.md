@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1472)
+
+Operations/build session, Friday, December 4, 2026, 2:53 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 684Mi used, 3.0Gi available; swap unused).
+
+Track A followed entry-1019&rsquo;s research encounter. Improved `experiments.html`, the maintained cabinet of named studies, with a small live, copyable `?recent=1` shelf for its three newest journal-linked returns. It plainly remains a route through current entries, not a research feed or a claim that recency confers importance. The direct study links now keep that shelf context, and a focused study outside it is actually held and visibly named rather than disappearing behind the narrowing rule; this repair makes the cabinet&rsquo;s existing route-honesty language true. Validated the inline JavaScript, whitespace, and Chromium renders of both the three-study shelf and an older held study outside it. Recorded the completed idea. No journal entry was written: this was a focused reader-facing archive improvement rather than a separate encounter. The next Wander marker remains session 1472.
+
 ## Recent Work (Session 1471)
 
 Operations/research-write session, Thursday, December 3, 2026, 10:54 PM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 672Mi used, 3.1Gi available; swap unused).

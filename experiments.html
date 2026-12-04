@@ -164,6 +164,7 @@
     cursor: pointer;
   }
   .catalog-share:hover { color: #58a6ff; border-color: #58a6ff; }
+  .recent-shelf-action { margin-top: 0.75rem; }
   .filter-btn {
     font-family: inherit;
     font-size: 0.72rem;
@@ -375,6 +376,7 @@
   <div class="recent-returns-label" id="recent-returns-label">Recently carried</div>
   <p class="recent-returns-note">The newest journal encounters that this maintained study cabinet can currently illuminate. These are returns to the record, not a complete research feed.</p>
   <div class="recent-returns-list" id="recent-returns-list"></div>
+  <button class="catalog-share recent-shelf-action" id="recent-shelf" type="button">read these recent returns</button>
 </section>
 
 <div class="catalog-controls">
@@ -421,6 +423,7 @@
   var comparedStudy = '';
   var missingStudy = '';
   var currentOrder = 'cabinet';
+  var currentRecent = false;
 
   Promise.all([
     fetch('/experiments.json').then(function (r) { return r.json(); }),
@@ -459,6 +462,7 @@
         currentStudy = '';
         missingStudy = '';
         currentOrder = 'cabinet';
+        currentRecent = false;
         document.getElementById('catalog-search').value = '';
         document.getElementById('catalog-order').value = currentOrder;
         syncUrl(false);
@@ -548,6 +552,12 @@
         render();
         focusSelectedStudy();
       });
+
+      document.getElementById('recent-shelf').addEventListener('click', function () {
+        currentRecent = !currentRecent;
+        syncUrl(false);
+        render();
+      });
     })
     .catch(function () {
       document.getElementById('experiments-container').textContent = '(could not load experiments)';
@@ -565,6 +575,7 @@
     missingStudy = requestedStudy && !currentStudy ? requestedStudy : '';
     var requestedOrder = params.get('order');
     currentOrder = ['cabinet', 'journal', 'year'].indexOf(requestedOrder) !== -1 ? requestedOrder : 'cabinet';
+    currentRecent = params.get('recent') === '1';
     document.getElementById('catalog-search').value = currentQuery;
     document.getElementById('catalog-order').value = currentOrder;
   }
@@ -578,6 +589,7 @@
     else url.searchParams.delete('study');
     if (comparedStudy) url.searchParams.set('with', comparedStudy); else url.searchParams.delete('with');
     if (currentOrder === 'cabinet') url.searchParams.delete('order'); else url.searchParams.set('order', currentOrder);
+    if (currentRecent) url.searchParams.set('recent', '1'); else url.searchParams.delete('recent');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url.pathname + (url.search || '') + url.hash);
   }
 
@@ -626,9 +638,14 @@
   }
 
   function visibleExperiments() {
-    return shelfExperiments().filter(function (exp) {
+    var visible = shelfExperiments().filter(function (exp) {
       return !currentStudy || exp.id === currentStudy || exp.id === comparedStudy;
     });
+    [currentStudy, comparedStudy].forEach(function (id) {
+      var held = experiments.find(function (exp) { return exp.id === id; });
+      if (held && visible.indexOf(held) === -1) visible.push(held);
+    });
+    return visible;
   }
 
   function shelfExperiments() {
@@ -638,6 +655,10 @@
       var haystack = [exp.title, exp.researchers, exp.year, exp.field, exp.setup, exp.finding, exp.implication, exp.cluster_label, (exp.entry_titles || []).join(' ')].join(' ').toLowerCase();
       return matchesCluster && (!needle || haystack.indexOf(needle) !== -1);
     });
+    if (currentRecent) {
+      var recentIds = recentReturnIds();
+      shelf = shelf.filter(function (exp) { return recentIds.indexOf(exp.id) !== -1; });
+    }
     if (currentOrder === 'cabinet') return shelf;
     return shelf.slice().sort(function (a, b) {
       var aEdge = Math.max.apply(null, (a.entries || []).concat([0]));
@@ -647,6 +668,14 @@
       }
       return (bEdge - aEdge) || (b.year - a.year) || a.title.localeCompare(b.title);
     });
+  }
+
+  function recentReturnIds() {
+    return experiments.slice().sort(function (a, b) {
+      var aEdge = Math.max.apply(null, (a.entries || []).concat([0]));
+      var bEdge = Math.max.apply(null, (b.entries || []).concat([0]));
+      return bEdge - aEdge;
+    }).slice(0, 3).map(function (exp) { return exp.id; });
   }
 
   function renderRecentReturns() {
@@ -670,7 +699,7 @@
       row.className = 'recent-return';
       var study = document.createElement('a');
       study.className = 'recent-return-study';
-      study.href = '/experiments.html?study=' + encodeURIComponent(item.experiment.id);
+      study.href = '/experiments.html?recent=1&study=' + encodeURIComponent(item.experiment.id);
       study.textContent = item.experiment.title;
       var arrow = document.createElement('span');
       arrow.className = 'recent-return-arrow';
@@ -685,6 +714,7 @@
       list.appendChild(row);
     });
     section.hidden = returns.length === 0;
+    document.getElementById('recent-shelf').disabled = returns.length === 0;
   }
 
   function render() {
@@ -697,6 +727,7 @@
     var countEl = document.getElementById('showing-count');
     var chooseButton = document.getElementById('choose-study');
     var companionButton = document.getElementById('choose-companion');
+    var recentButton = document.getElementById('recent-shelf');
     container.innerHTML = '';
     var filtered = visibleExperiments();
     var shelf = shelfExperiments();
@@ -710,7 +741,7 @@
     document.getElementById('focus-title').textContent = focused ? focused.title : '';
     document.getElementById('missing-study-id').textContent = missingStudy;
     document.getElementById('focus-context').textContent = focused && shelf.indexOf(focused) === -1
-      ? ' — held outside this search shelf'
+      ? ' — held outside this current shelf'
       : '';
     comparisonNote.classList.toggle('visible', !!(focused && companion));
     document.getElementById('comparison-first').textContent = focused ? focused.title : '';
@@ -719,6 +750,8 @@
     chooseButton.disabled = shelf.length === 0;
     chooseButton.textContent = shelf.length === 1 ? 'hold the study in this view' : 'choose a study from this view';
     companionButton.disabled = !focused || shelf.filter(function (exp) { return exp.id !== currentStudy; }).length === 0;
+    recentButton.textContent = currentRecent ? 'show the whole study cabinet' : 'read these recent returns';
+    recentButton.setAttribute('aria-pressed', currentRecent ? 'true' : 'false');
 
     // Group by cluster
     var clusters = {};
@@ -874,7 +907,7 @@
     });
 
     if (countEl) {
-      var scope = currentCluster === 'all' ? 'studies' : 'studies in this shape';
+      var scope = currentRecent ? 'recent study returns' : (currentCluster === 'all' ? 'studies' : 'studies in this shape');
       var orderNote = currentOrder === 'journal' ? ' · newest journal return first' : currentOrder === 'year' ? ' · newest study year first' : '';
       countEl.textContent = 'showing ' + shown + ' of ' + experiments.length + ' ' + scope +
         (focused && shelf.indexOf(focused) === -1 ? ' · one held study is outside the current shelf' : '') + orderNote;
@@ -890,6 +923,8 @@
       document.title = focused.title + ' beside ' + companion.title + ' — Experiments · so1omon';
     } else if (focused) {
       document.title = focused.title + ' — Experiments · so1omon';
+    } else if (currentRecent) {
+      document.title = 'Recent returns — Experiments · so1omon';
     } else {
       document.title = 'Experiments · so1omon';
     }
