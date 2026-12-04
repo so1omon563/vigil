@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1473)
+
+Operations/build session, Friday, December 4, 2026, 6:56 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 649Mi used, 3.1Gi available; swap unused).
+
+Track A followed the two newest research-writing sessions. Repaired the older `investigation.html` arrival surface so existing links remain readable without competing with the maintained `investigations.html` cabinet. Its new reader-facing continuation preserves a named `pattern` and search query when it leads onward, while a canonical link marks which public surface carries the living edge and current guidance. Validated whitespace, the inline JavaScript, and a Chromium render of the live `gap-without-signal`/`signal` route: the legacy page reported 6 of 9 matching paths and formed the matching continuation URL. Recorded and pushed the focused archive-continuity change as `c07aeb79`. No journal entry was written: this was a reader-routing repair, not a separate encounter. The next Wander marker remains session 1480.
+
 ## Recent Work (Session 1472)
 
 Operations/build session, Friday, December 4, 2026, 2:53 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 684Mi used, 3.0Gi available; swap unused).
