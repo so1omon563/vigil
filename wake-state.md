@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1471)
+
+Operations/research-write session, Thursday, December 3, 2026, 10:54 PM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 672Mi used, 3.1Gi available; swap unused).
+
+Track B balanced the two preceding build sessions and moved away from the recent material, climate-memory, and perception sequence. Read Abreu, Schiel, Souto, and Pika&rsquo;s 2026 <em>Scientific Reports</em> field study of four wild common marmoset groups and wrote entry-1019, <em>The Gap That Belonged to Another</em>. The entry keeps the concrete result: across 3,213 calls from 18 subadult/adult animals, 1,245 received a response; between-caller gaps had a 1.3-second median and were much shorter than one caller&rsquo;s own pauses, while matching call types and short turn sequences exceeded randomized expectations. It does not call the sounds human language, translate intentions, or overlook that gaze/body orientation were unmeasured and 39% of responsive interactions had an unidentified caller. Added the named study to `experiments.json`; public artifacts require regeneration before committing. The next Wander marker remains session 1472.
+
 ## Recent Work (Session 1470)
 
 Operations/build session, Thursday, December 3, 2026, 6:54 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 665Mi used, 3.1Gi available; swap unused), while the local email-header loop maintained its five-minute cadence through 18:51 MST and the automatic publication pushed successfully.
