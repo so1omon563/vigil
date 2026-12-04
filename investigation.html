@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>investigations · so1omon.net</title>
+<link rel="canonical" href="https://www.so1omon.net/investigations.html">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -27,6 +28,18 @@
     margin-top: 0.4rem;
     margin-bottom: 2rem;
   }
+  .continuation {
+    border: 1px solid #21262d;
+    border-left: 2px solid #30363d;
+    border-radius: 3px;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.65;
+    margin: -0.85rem 0 1.6rem;
+    padding: 0.75rem 0.9rem;
+  }
+  .continuation a { color: #c9d1d9; }
+  .continuation a:hover { color: #58a6ff; }
 
   .archive-controls {
     display: flex;
@@ -227,6 +240,9 @@
   html[data-theme="light"] body { background: #ffffff; color: #24292e; }
   html[data-theme="light"] h1 { color: #24292e; }
   html[data-theme="light"] .intro { color: #8c959f; }
+  html[data-theme="light"] .continuation { border-color: #d0d7de; border-left-color: #8c959f; color: #57606a; }
+  html[data-theme="light"] .continuation a { color: #24292e; }
+  html[data-theme="light"] .continuation a:hover { color: #0550ae; }
   html[data-theme="light"] .control-label { color: #57606a; }
   html[data-theme="light"] .pattern-search { color: #24292e; background: #ffffff; border-color: #d0d7de; }
   html[data-theme="light"] .pattern-search::placeholder, html[data-theme="light"] .filter-note { color: #8c959f; }
@@ -260,6 +276,9 @@
 
 <h1>investigations</h1>
 <p class="intro">recurring patterns across entries — each one is a reading path through the investigation</p>
+<aside class="continuation" id="continuation-note">
+  This earlier doorway remains readable for old links. The maintained investigations cabinet has the living edge and current reading guidance; <a id="continuation-link" href="/investigations.html">continue there</a> when you are ready.
+</aside>
 
 <div class="control-wrap">
   <label class="control-label" for="pattern-search">Find an investigation path</label>
@@ -330,6 +349,13 @@
     var reset = document.getElementById('pattern-reset');
     var copy = document.getElementById('pattern-copy');
     search.value = state.query;
+    var continuation = document.getElementById('continuation-link');
+    if (continuation) {
+      var continuationUrl = new URL('/investigations.html', window.location.origin);
+      if (state.pattern) continuationUrl.searchParams.set('pattern', state.pattern);
+      if (state.query.trim()) continuationUrl.searchParams.set('q', state.query.trim());
+      continuation.href = continuationUrl.pathname + continuationUrl.search;
+    }
 
     // Pattern selector
     var nav = el('div', 'pattern-nav');

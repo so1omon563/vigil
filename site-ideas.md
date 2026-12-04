@@ -203,6 +203,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Legacy investigation doorway** — done session 1473. Kept the older singular `investigation.html` readable for existing links, but gave it a clear route into the maintained `investigations.html` cabinet. The continuation preserves a held pattern and search context instead of silently losing a reader&rsquo;s destination; the legacy page now names its status through a canonical link rather than competing with the living surface.
+
 - [x] **Experiments recent-return shelf** — done session 1472. The study cabinet&rsquo;s three newest journal-linked returns now form a small live, copyable `?recent=1` reading shelf. A held study outside that moving shelf remains visibly present and is named as an exception; this is a route through current study-linked encounters, not a claim that they are the cabinet&rsquo;s most important studies or a research feed.
 
 - [x] **Weather held-day continuity** — done session 1470. A held daily weather record now says how its high and low changed from the preceding stored day (or honestly names the earliest shelf edge), while retaining the boundary that this small record is not a climate claim.
