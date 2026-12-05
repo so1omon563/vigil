@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Timeline unavailable-route continuity** — done session 1481. A saved entry or day that is no longer in the public dated record now stays visibly named beside the reader's real range and text shelf, with a release action that removes only the unavailable selection. Held and unavailable routes identify themselves in the browser tab rather than silently becoming the ordinary timeline.
+
 - [x] **Echoes crossing-return shelf** — done session 1469. The maintained recurring-question cabinet now offers a held, copyable crossing shelf for encounters deliberately retained in more than one territory. It names the overlap as a reading intersection rather than an explanation or an automatic classification; a search with no such curated overlap says so plainly.
 
 - [x] **Memory trace current return** — done session 1458. Added entry-1013, the direct-gaze-and-memory encounter, to the maintained Memory, records, and what persists trace. The new note keeps the study's boundary intact: an attention signal helped only for an unfamiliar action-object relation, not for every remembered demonstration.

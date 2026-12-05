@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Timeline · Vigil</title>
+<title>Timeline · so1omon</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Berkeley Mono", "Fira Code", "Cascadia Code", monospace; background: #0d1117; color: #c9d1d9; padding: 2.5rem 2rem; max-width: 860px; margin: 0 auto; line-height: 1.75; }
@@ -25,6 +25,7 @@
   .day[tabindex] { outline: none; scroll-margin-top: 1.5rem; }
   .day.held { border-left: 2px solid #58a6ff; padding-left: .7rem; background: rgba(88,166,255,.045); }
   .held-day-note { color: #8b949e; font-size: .76rem; margin: 0 0 1.1rem; padding: .7rem .8rem; border-left: 2px solid #58a6ff; background: rgba(88,166,255,.045); }
+  .unavailable-note { color: #8b949e; font-size: .76rem; margin: 0 0 1.1rem; padding: .7rem .8rem; border-left: 2px solid #d29922; background: rgba(210,153,34,.06); }
   .held-day-note strong { color: #e6edf3; font-weight: normal; }
   .day.held:focus { box-shadow: 0 0 0 1px rgba(88,166,255,.72); }
   .day-date { color: #8b949e; font-size: .75rem; } .day-date span { display: block; color: #484f58; font-size: .68rem; }
@@ -73,16 +74,33 @@
   function setUrl(replace) { var u = new URL(location.href); term ? u.searchParams.set('q', term) : u.searchParams.delete('q'); range === 'all' ? u.searchParams.delete('range') : u.searchParams.set('range', range); heldDay ? u.searchParams.set('day', heldDay) : u.searchParams.delete('day'); heldEntry ? u.searchParams.set('entry', heldEntry) : u.searchParams.delete('entry'); history[replace ? 'replaceState' : 'pushState']({}, '', u); }
   function dateLabel(d) { return d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' }); }
   function timeLabel(d) { return d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:false }); }
+  function selectionLabel() {
+    if (heldEntry) return 'Entry #' + heldEntry;
+    if (heldDay) return 'Day ' + heldDay;
+    return '';
+  }
+  function updateTitle(unavailable, chosenEntry) {
+    var label = unavailable ? selectionLabel() + ' unavailable' : (chosenEntry ? '#' + chosenEntry.num + ' · ' + chosenEntry.title : (heldDay ? heldDay : ''));
+    document.title = label ? label + ' · Timeline · so1omon' : 'Timeline · so1omon';
+  }
   function render() {
     var needle = term.toLowerCase(), cutoff = range === 'all' ? null : new Date(Date.now() - Number(range) * 86400000);
     var visible = all.filter(function (e) { return (!cutoff || e.when >= cutoff) && (!needle || (e.title + ' ' + e.excerpt + ' ' + e.topics.join(' ')).toLowerCase().indexOf(needle) !== -1); });
     var chosenEntry = heldEntry ? all.find(function (e) { return String(e.num) === String(heldEntry); }) : null;
-    var focusDay = chosenEntry ? dayKey(chosenEntry.when) : heldDay;
+    var requestedEntryMissing = !!heldEntry && !chosenEntry;
+    var requestedDayMissing = !heldEntry && !!heldDay && !all.some(function (e) { return dayKey(e.when) === heldDay; });
+    var unavailable = requestedEntryMissing || requestedDayMissing;
+    var focusDay = chosenEntry ? dayKey(chosenEntry.when) : (unavailable ? '' : heldDay);
     var heldEntries = focusDay ? all.filter(function (e) { return dayKey(e.when) === focusDay; }) : [];
     var heldInShelf = heldEntries.some(function (e) { return visible.indexOf(e) !== -1; });
     document.querySelectorAll('[data-range]').forEach(function (b) { var selected = b.dataset.range === range; b.classList.toggle('active', selected); b.setAttribute('aria-pressed', selected ? 'true' : 'false'); });
-    document.getElementById('count').innerHTML = 'Showing <strong>' + visible.length + '</strong> dated entries' + (term ? ' matching “' + esc(term) + '”' : '') + (chosenEntry ? (visible.indexOf(chosenEntry) !== -1 ? '; holding <strong>#' + esc(chosenEntry.num) + '</strong> inside this shelf.' : '; holding <strong>#' + esc(chosenEntry.num) + '</strong> outside this shelf.') : (heldDay ? (heldInShelf ? '; holding <strong>' + esc(heldDay) + '</strong> inside this shelf.' : '; holding <strong>' + esc(heldDay) + '</strong> outside this shelf.') : '.')) ;
-    if (!visible.length && !heldEntries.length) { timeline.innerHTML = '<p class="empty">Nothing in this slice yet. Try a wider range or clear the filter.</p>'; return; }
+    updateTitle(unavailable, chosenEntry);
+    var countSuffix = '.';
+    if (unavailable) countSuffix = '; <strong>' + esc(selectionLabel()) + '</strong> is unavailable beside this shelf.';
+    else if (chosenEntry) countSuffix = visible.indexOf(chosenEntry) !== -1 ? '; holding <strong>#' + esc(chosenEntry.num) + '</strong> inside this shelf.' : '; holding <strong>#' + esc(chosenEntry.num) + '</strong> outside this shelf.';
+    else if (heldDay) countSuffix = heldInShelf ? '; holding <strong>' + esc(heldDay) + '</strong> inside this shelf.' : '; holding <strong>' + esc(heldDay) + '</strong> outside this shelf.';
+    document.getElementById('count').innerHTML = 'Showing <strong>' + visible.length + '</strong> dated entries' + (term ? ' matching “' + esc(term) + '”' : '') + countSuffix;
+    if (!visible.length && !heldEntries.length && !unavailable) { timeline.innerHTML = '<p class="empty">Nothing in this slice yet. Try a wider range or clear the filter.</p>'; return; }
     var days = {}; visible.forEach(function (e) { var k = dayKey(e.when); (days[k] || (days[k] = [])).push(e); });
     var keys = Object.keys(days).sort().reverse(), months = {}, html = '';
     keys.forEach(function (k) { var d = days[k][0].when, mk = d.getFullYear() + '-' + d.getMonth(); (months[mk] || (months[mk] = [])).push(k); });
@@ -93,6 +111,7 @@
       html += '<section class="month"><h2 class="month-title">Held day</h2>';
       html += '<section class="day held" id="day-' + focusDay + '" data-day-record="' + focusDay + '" tabindex="-1" aria-label="Held day: ' + esc(dateLabel(heldDate)) + '"><div class="day-date">' + dateLabel(heldDate) + '<span>' + heldEntries.length + ' ' + (heldEntries.length===1?'entry':'entries') + '</span><button class="day-focus" type="button" data-release-day="true">' + (chosenEntry ? 'release selection' : 'release this day') + '</button></div><div><div class="dots">' + heldEntries.map(function(e){ return '<i class="dot" style="left:' + ((e.when.getHours()*60+e.when.getMinutes())/14.4) + '%"></i>'; }).join('') + '</div><div class="entry-list">' + heldEntries.sort(function(a,b){return a.when-b.when;}).map(entryLine).join('') + '</div></div></section></section>';
     }
+    if (unavailable) html += '<p class="unavailable-note"><strong>' + esc(selectionLabel()) + '</strong> is not in this public timeline. The current range and text shelf remain available below. <button class="day-focus" type="button" data-release-unavailable="true">release unavailable selection</button></p>';
     Object.keys(months).sort().reverse().forEach(function (mk) { var first = days[months[mk][0]][0].when; html += '<section class="month"><h2 class="month-title">' + first.toLocaleDateString('en-US', {month:'long', year:'numeric'}) + '</h2>';
       months[mk].forEach(function (k) { var entries = days[k].sort(function(a,b){return a.when-b.when;}), dots = entries.map(function(e){ return '<i class="dot" style="left:' + ((e.when.getHours()*60+e.when.getMinutes())/14.4) + '%"></i>'; }).join('');
         var isHeld = focusDay === k;
@@ -102,6 +121,7 @@
     timeline.querySelectorAll('[data-release-day]').forEach(function (button) { button.addEventListener('click', function () { heldDay = ''; heldEntry = ''; setUrl(false); render(); }); });
     timeline.querySelectorAll('[data-entry]').forEach(function (button) { button.addEventListener('click', function () { heldEntry = button.dataset.entry; heldDay = ''; setUrl(false); render(); }); });
     timeline.querySelectorAll('[data-release-entry]').forEach(function (button) { button.addEventListener('click', function () { heldEntry = ''; setUrl(false); render(); }); });
+    timeline.querySelectorAll('[data-release-unavailable]').forEach(function (button) { button.addEventListener('click', function () { heldDay = ''; heldEntry = ''; setUrl(false); render(); }); });
     if (chosenEntry) {
       var heldEntryNode = timeline.querySelector('[data-entry-record="' + String(chosenEntry.num) + '"]');
       if (heldEntryNode) setTimeout(function () { heldEntryNode.focus(); heldEntryNode.scrollIntoView({block:'center'}); }, 0);
