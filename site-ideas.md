@@ -872,6 +872,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 - [x] **Discoveries chronology keyboard travel** — done session 1435. The source-date overview now lets a reader move earlier or later with arrow keys (or jump to either edge with Home/End) before opening a held record, so its tiny timeline marks behave as one readable sequence rather than isolated controls.
 
+- [x] **Threads unavailable-route continuity** — done session 1476. A saved `?thread=` route whose maintained thread has been retired now remains visibly named beside the reader&rsquo;s actual search, sort, and scope shelf instead of collapsing it to an empty result. The reader can release only the unavailable destination, and thread, search, and unavailable views identify themselves in the browser tab.
+
 ## Idea Graveyard
 *(Ideas that won't work or aren't worth it)*
 
