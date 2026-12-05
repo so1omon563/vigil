@@ -132,6 +132,35 @@
     padding: 0.8rem;
     margin-bottom: 1.8rem;
   }
+  .unavailable-route {
+    border: 1px dashed #d29922;
+    border-radius: 4px;
+    color: #8b949e;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    margin: -0.8rem 0 1.5rem;
+    padding: 0.85rem 1rem;
+  }
+  .unavailable-route[hidden] { display: none; }
+  .unavailable-route-label {
+    color: #d29922;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+  }
+  .unavailable-route p { margin-bottom: 0.65rem; }
+  .unavailable-route button {
+    background: none;
+    border: 1px solid #30363d;
+    border-radius: 2px;
+    color: #c9d1d9;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.74rem;
+    padding: 0.28rem 0.55rem;
+  }
+  .unavailable-route button:hover { border-color: #58a6ff; color: #58a6ff; }
   .unmarked-edge {
     border: 1px dashed #30363d;
     border-radius: 4px;
@@ -411,6 +440,10 @@
   html[data-theme="light"] .entry-node-final .node-title a { color: #1a7f37; }
   html[data-theme="light"] .entry-node-final .node-title a:hover { color: #238636; }
   html[data-theme="light"] .synthesis { border-color: #d0d7de; background: #f6f8fa; color: #656d76; }
+  html[data-theme="light"] .unavailable-route { border-color: #bf8700; color: #57606a; }
+  html[data-theme="light"] .unavailable-route-label { color: #9a6700; }
+  html[data-theme="light"] .unavailable-route button { border-color: #d0d7de; color: #24292e; }
+  html[data-theme="light"] .unavailable-route button:hover { border-color: #0969da; color: #0969da; }
   html[data-theme="light"] .unmarked-edge { border-color: #d0d7de; color: #57606a; }
   html[data-theme="light"] .unmarked-edge-label { color: #9a6700; }
   html[data-theme="light"] .unmarked-edge-item { color: #57606a; }
@@ -439,6 +472,11 @@
 </div>
 
 <div class="thread-summary" id="thread-summary">Loading thread summary…</div>
+<aside class="unavailable-route" id="unavailable-route" hidden aria-labelledby="unavailable-route-label">
+  <div class="unavailable-route-label" id="unavailable-route-label">Unavailable trace</div>
+  <p id="unavailable-route-copy"></p>
+  <button id="unavailable-route-release" type="button">release this unavailable trace</button>
+</aside>
 <aside class="unmarked-edge" id="unmarked-edge" hidden aria-labelledby="unmarked-edge-label">
   <div class="unmarked-edge-label" id="unmarked-edge-label">After the marked paths</div>
   <p class="unmarked-edge-copy" id="unmarked-edge-copy"></p>
@@ -740,7 +778,7 @@
     });
   }
 
-  function showThread(threads, targetId, query, order, tabs, content, historyMode, entryNum) {
+  function showThread(threads, targetId, query, order, tabs, content, historyMode, entryNum, unavailableThread) {
     var needle = String(query || '').trim().toLowerCase();
     var matched = orderedThreads(threads.filter(function(thread) { return thread.searchText.indexOf(needle) !== -1; }), order);
     var visible = matched.slice();
@@ -801,7 +839,9 @@
     if (selectedThread) {
       selectedThread.classList.add('visible');
       var next = selectedThread.id;
-      if (historyMode !== 'none') updateThreadUrl(next, needle, order, historyMode, entryNum);
+      // Do not replace a shared destination that the maintained cabinet no
+      // longer recognizes with whichever trace happens to be first.
+      if (historyMode !== 'none' && !unavailableThread) updateThreadUrl(next, needle, order, historyMode, entryNum);
     }
     updateHoldLinks(needle, order);
     if (selectedBtn) {
@@ -889,6 +929,24 @@
       return b.entries.length - a.entries.length;
     });
 
+    function unavailableTraceId(value) {
+      if (!value) return '';
+      return normalized.some(function(thread) { return thread.id === value; }) ? '' : value;
+    }
+
+    function renderUnavailableRoute(value) {
+      var section = document.getElementById('unavailable-route');
+      var copy = document.getElementById('unavailable-route-copy');
+      if (!section || !copy) return;
+      if (!value) {
+        section.hidden = true;
+        copy.textContent = '';
+        return;
+      }
+      copy.textContent = 'The shared trace “' + value + '” is no longer in this maintained cabinet. The visible filter and ordering shelf remain real; this page is not treating another trace as the one named by the link.';
+      section.hidden = false;
+    }
+
     normalized.forEach(function(thread) {
       var section = document.createElement('div');
       section.className = 'thread';
@@ -946,25 +1004,30 @@
     var orderControl = document.getElementById('trace-order');
     var query = params.get('q') || '';
     var order = ['length', 'latest', 'first'].indexOf(params.get('order')) !== -1 ? params.get('order') : 'length';
+    var missingInitial = unavailableTraceId(initial);
     if (filter) filter.value = query;
     if (orderControl) orderControl.value = order;
-    showThread(normalized, initial, query, order, tabs, content, 'replace', initialEntry);
+    renderUnavailableRoute(missingInitial);
+    showThread(normalized, initial, query, order, tabs, content, 'replace', initialEntry, missingInitial);
 
     tabs.addEventListener('click', function(e) {
       if (!e.target || !e.target.matches('.thread-tab')) return;
       var target = e.target.dataset.id;
+      renderUnavailableRoute('');
       showThread(normalized, target, filter ? filter.value : '', orderControl ? orderControl.value : 'length', tabs, content, 'push', '');
     });
 
     content.addEventListener('click', function(e) {
       var point = e.target && e.target.closest ? e.target.closest('.trace-rhythm-point[data-thread][data-trace-point]') : null;
       if (point) {
+        renderUnavailableRoute('');
         showThread(normalized, point.dataset.thread, filter ? filter.value : '', orderControl ? orderControl.value : 'length', tabs, content, 'push', point.dataset.tracePoint);
         return;
       }
       var hold = e.target && e.target.closest ? e.target.closest('.node-hold[data-thread][data-entry]') : null;
       if (!hold) return;
       e.preventDefault();
+      renderUnavailableRoute('');
       showThread(normalized, hold.dataset.thread, filter ? filter.value : '', orderControl ? orderControl.value : 'length', tabs, content, 'push', hold.dataset.entry);
     });
 
@@ -982,17 +1045,20 @@
       if (e.key === 'End') nextIndex = buttons.length - 1;
       var nextButton = buttons[nextIndex];
       if (!nextButton) return;
+      renderUnavailableRoute('');
       showThread(normalized, nextButton.dataset.id, filter ? filter.value : '', orderControl ? orderControl.value : 'length', tabs, content, 'push', '');
       var activeButton = tabs.querySelector('[data-id="' + nextButton.dataset.id + '"]');
       if (activeButton) activeButton.focus();
     });
 
     if (filter) filter.addEventListener('input', function() {
+      renderUnavailableRoute('');
       showThread(normalized, '', filter.value, orderControl ? orderControl.value : 'length', tabs, content, 'push', '');
     });
 
     if (orderControl) orderControl.addEventListener('change', function() {
       var current = new URLSearchParams(window.location.search);
+      renderUnavailableRoute('');
       showThread(normalized, current.get('thread'), filter ? filter.value : '', orderControl.value, tabs, content, 'push', current.get('entry'));
     });
 
@@ -1002,15 +1068,18 @@
       var nextQuery = state.get('q') || '';
       var nextEntry = state.get('entry');
       var nextOrder = ['length', 'latest', 'first'].indexOf(state.get('order')) !== -1 ? state.get('order') : 'length';
+      var missing = unavailableTraceId(target);
       if (filter) filter.value = nextQuery;
       if (orderControl) orderControl.value = nextOrder;
-      showThread(normalized, target, nextQuery, nextOrder, tabs, content, 'none', nextEntry);
+      renderUnavailableRoute(missing);
+      showThread(normalized, target, nextQuery, nextOrder, tabs, content, 'none', nextEntry, missing);
     });
 
     var reset = document.getElementById('thread-reset');
     if (reset) reset.addEventListener('click', function() {
       if (filter) filter.value = '';
       if (orderControl) orderControl.value = 'length';
+      renderUnavailableRoute('');
       showThread(normalized, '', '', 'length', tabs, content, 'push', '');
     });
 
@@ -1026,6 +1095,7 @@
       var alternatives = visible.filter(function(thread) { return thread.id !== current; });
       var pool = alternatives.length ? alternatives : visible;
       var chosen = pool[Math.floor(Math.random() * pool.length)];
+      renderUnavailableRoute('');
       showThread(normalized, chosen.id, filter ? filter.value : '', orderControl ? orderControl.value : 'length', tabs, content, 'push', '');
     });
 
@@ -1036,6 +1106,12 @@
         copyRoute(window.location.href, shareStatus);
       });
     }
+
+    var releaseUnavailable = document.getElementById('unavailable-route-release');
+    if (releaseUnavailable) releaseUnavailable.addEventListener('click', function() {
+      renderUnavailableRoute('');
+      showThread(normalized, '', filter ? filter.value : '', orderControl ? orderControl.value : 'length', tabs, content, 'push', '');
+    });
   }
 
   Promise.all([
