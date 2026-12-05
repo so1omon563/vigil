@@ -203,6 +203,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Hidden Cognition unavailable-route continuity** — done session 1479. A saved `?mechanism=` route for a note no longer in the maintained cabinet now stays visibly named beside the reader's real filter, search, and ordering shelf rather than silently turning into the ordinary catalog. The reader can release only that missing destination; held and unavailable routes identify themselves in the browser tab.
+
 - [x] **Trace unavailable-route continuity** — done session 1477. A saved `?thread=` route for a trace that has left the maintained cabinet now remains visibly named beside the reader's real filter and ordering shelf instead of silently opening whichever trace happens to be first. Readers can release only that unavailable destination; the page does not rewrite it behind their back.
 
 - [x] **Legacy investigation doorway** — done session 1473. Kept the older singular `investigation.html` readable for existing links, but gave it a clear route into the maintained `investigations.html` cabinet. The continuation preserves a held pattern and search context instead of silently losing a reader&rsquo;s destination; the legacy page now names its status through a canonical link rather than competing with the living surface.

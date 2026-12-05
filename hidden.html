@@ -323,6 +323,7 @@ var allMechanisms = [];
 var currentFilter = 'all';
 var currentQuery = '';
 var currentMechanism = '';
+var unavailableMechanism = '';
 var focusHeldMechanism = false;
 var currentOrder = 'curated';
 var journalRanks = {};
@@ -377,7 +378,8 @@ function syncUrl(replace) {
   var url = new URL(window.location.href);
   if (currentFilter === 'all') url.searchParams.delete('view'); else url.searchParams.set('view', currentFilter);
   if (currentQuery.trim()) url.searchParams.set('q', currentQuery.trim()); else url.searchParams.delete('q');
-  if (currentMechanism) url.searchParams.set('mechanism', currentMechanism); else url.searchParams.delete('mechanism');
+  var routedMechanism = currentMechanism || unavailableMechanism;
+  if (routedMechanism) url.searchParams.set('mechanism', routedMechanism); else url.searchParams.delete('mechanism');
   if (currentOrder === 'curated') url.searchParams.delete('order'); else url.searchParams.set('order', currentOrder);
   var target = url.pathname + (url.search || '') + url.hash;
   window.history[replace ? 'replaceState' : 'pushState']({}, '', target);
@@ -390,6 +392,7 @@ function loadUrlState() {
   currentOrder = normalizedOrder(params.get('order') || 'curated');
   var requestedMechanism = params.get('mechanism') || '';
   currentMechanism = allMechanisms.some(function(item) { return item.id === requestedMechanism; }) ? requestedMechanism : '';
+  unavailableMechanism = requestedMechanism && !currentMechanism ? requestedMechanism : '';
   focusHeldMechanism = !!currentMechanism;
   document.getElementById('catalog-search').value = currentQuery;
   document.getElementById('catalog-order').value = currentOrder;
@@ -470,8 +473,15 @@ function render() {
   var shelf = orderedMechanisms(shelfMechanisms());
   var heldOutsideShelf = focused && !shelf.some(function(item) { return item.id === focused.id; });
   var focusedIndex = focused ? shelf.findIndex(function(item) { return item.id === focused.id; }) : -1;
+  document.title = focused
+    ? focused.name + ' · Hidden Cognition · so1omon.net'
+    : unavailableMechanism
+      ? 'Unavailable note · Hidden Cognition · so1omon.net'
+      : 'Hidden Cognition · so1omon.net';
   document.getElementById('count-line').textContent = focused
     ? shelf.length + ' of ' + allMechanisms.length + ' mechanisms in this shelf' + (heldOutsideShelf ? ' · one held note is outside it' : '')
+    : unavailableMechanism
+      ? visible.length + ' of ' + allMechanisms.length + ' mechanisms shown · one saved note is unavailable'
     : visible.length + ' of ' + allMechanisms.length + ' mechanisms shown';
   var focusNote = document.getElementById('focus-note');
   if (focused) {
@@ -504,6 +514,22 @@ function render() {
       syncUrl(false);
       render();
     });
+  } else if (unavailableMechanism) {
+    focusNote.textContent = 'The saved note “' + unavailableMechanism + '” is not in this maintained cabinet. The shelf below is still your current view, not a substitute for that note.';
+    var missingActions = document.createElement('div');
+    missingActions.className = 'focus-actions';
+    var releaseMissing = document.createElement('button');
+    releaseMissing.type = 'button';
+    releaseMissing.className = 'focus-action';
+    releaseMissing.textContent = 'release unavailable note';
+    releaseMissing.addEventListener('click', function() {
+      unavailableMechanism = '';
+      syncUrl(false);
+      render();
+    });
+    missingActions.appendChild(releaseMissing);
+    focusNote.appendChild(missingActions);
+    focusNote.classList.add('visible');
   } else {
     focusNote.textContent = '';
     focusNote.classList.remove('visible');
@@ -540,6 +566,7 @@ function render() {
       focusLink.textContent = currentMechanism === item.id ? 'held in view' : 'hold this note';
       focusLink.addEventListener('click', function() {
         currentMechanism = item.id;
+        unavailableMechanism = '';
         focusHeldMechanism = true;
         syncUrl(false);
         render();
@@ -630,6 +657,7 @@ document.getElementById('random-visible').addEventListener('click', function() {
   currentMechanism = held;
   if (!candidates.length) return;
   currentMechanism = candidates[Math.floor(Math.random() * candidates.length)].id;
+  unavailableMechanism = '';
   focusHeldMechanism = true;
   syncUrl(false);
   render();
@@ -638,6 +666,7 @@ document.getElementById('reset-view').addEventListener('click', function() {
   currentFilter = 'all';
   currentQuery = '';
   currentMechanism = '';
+  unavailableMechanism = '';
   currentOrder = 'curated';
   document.getElementById('catalog-search').value = '';
   document.getElementById('catalog-order').value = currentOrder;
