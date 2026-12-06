@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1026: 'research',  # The Surplus That Asked for Sleep (mitochondrial sleep-homeostasis study)
     1023: 'research',  # The Pot That Could Not Name the Visit (conditional archaeology network model)
     1021: 'research',  # The Square Chosen for Someone Else (intentional knowledge transmission)
     1017: 'research',  # The Crease That Kept Becoming (living-polymer origami)
