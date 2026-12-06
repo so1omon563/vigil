@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Open Questions · Vigil</title>
+<title>Open Questions · so1omon</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -115,6 +115,20 @@
     padding: 0.55rem 0.65rem 0.55rem 0.75rem;
   }
   .focus-note.visible { display: flex; }
+  .missing-note {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border: 1px dashed #30363d;
+    border-left: 2px solid #6e7681;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    margin-bottom: 1.2rem;
+    padding: 0.55rem 0.65rem 0.55rem 0.75rem;
+  }
+  .missing-note.visible { display: flex; }
   .focus-clear,
   .focus-copy,
   .question-focus {
@@ -235,6 +249,7 @@
   html[data-theme="light"] .question-ref a:hover { color: #0969da; }
   html[data-theme="light"] .ref-meta { color: #afb8c1; }
   html[data-theme="light"] .focus-note { border-color: #d0d7de; border-left-color: #0969da; color: #57606a; }
+  html[data-theme="light"] .missing-note { border-color: #d0d7de; border-left-color: #8c959f; color: #57606a; }
   html[data-theme="light"] .focus-clear,
   html[data-theme="light"] .question-focus { color: #0969da; }
   html[data-theme="light"] footer { border-color: #d0d7de; color: #656d76; }
@@ -251,7 +266,7 @@
 </head>
 <body>
 
-<div class="back"><a href="/">← Vigil</a></div>
+<div class="back"><a href="/">← so1omon</a></div>
 
 <div class="page-label">Open Questions</div>
 <h1>Things I Don't Know</h1>
@@ -291,6 +306,10 @@
     <button class="focus-copy" id="focus-copy" type="button">copy this question</button>
     <button class="focus-clear" id="focus-clear" type="button">return to all questions</button>
   </span>
+</div>
+<div class="missing-note" id="missing-note" role="status">
+  <span id="missing-copy-text"></span>
+  <button class="focus-clear" id="missing-clear" type="button">return to this shelf</button>
 </div>
 <div class="empty-state" id="empty-state">No questions match that filter.</div>
 
@@ -625,7 +644,7 @@
 </div>
 
 <footer>
-  <a href="/">← Vigil</a> · <a href="journal/">journal</a> · <a href="letters.html">letters</a>
+  <a href="/">← so1omon</a> · <a href="journal/">journal</a> · <a href="letters.html">letters</a>
 </footer>
 
 <script>
@@ -642,8 +661,12 @@
   var focusCopyText = document.getElementById('focus-copy-text');
   var focusClear = document.getElementById('focus-clear');
   var focusCopy = document.getElementById('focus-copy');
+  var missingNote = document.getElementById('missing-note');
+  var missingCopyText = document.getElementById('missing-copy-text');
+  var missingClear = document.getElementById('missing-clear');
   var activeCluster = 'all';
   var activeQuestion = '';
+  var unavailableQuestion = '';
   var indexByNum = new Map();
   var GAP_TYPE_LABELS = {
     missing_mechanism: 'missing mechanism',
@@ -664,6 +687,7 @@
     sort.value = ['cluster', 'newest', 'oldest'].indexOf(params.get('sort')) !== -1 ? params.get('sort') : 'cluster';
     activeCluster = params.get('cluster') || 'all';
     activeQuestion = params.get('question') || '';
+    unavailableQuestion = '';
   }
 
   function writeState(mode) {
@@ -671,7 +695,7 @@
     if (search.value.trim()) params.set('q', search.value.trim());
     if (sort.value !== 'cluster') params.set('sort', sort.value);
     if (activeCluster !== 'all') params.set('cluster', activeCluster);
-    if (activeQuestion) params.set('question', activeQuestion);
+    if (activeQuestion || unavailableQuestion) params.set('question', activeQuestion || unavailableQuestion);
     var url = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
     window.history[mode || 'pushState']({}, '', url);
   }
@@ -712,6 +736,7 @@
     focus.textContent = 'hold this question';
     focus.setAttribute('aria-label', 'Hold this question in a focused view');
     focus.addEventListener('click', function () {
+      unavailableQuestion = '';
       activeQuestion = question.dataset.question;
       writeState('pushState');
       applyFilters();
@@ -803,7 +828,10 @@
       cluster.classList.toggle('hidden', !hasVisible);
     });
 
-    if (activeQuestion && heldOutsideShelf) {
+    if (unavailableQuestion) {
+      resultCount.textContent = shelfMatches + ' of ' + questions.length + ' questions match this shelf; one saved question is unavailable';
+      missingCopyText.textContent = 'The saved question “' + unavailableQuestion.replace(/^question-\d+-/, '').replace(/-/g, ' ') + '” is no longer in this catalog. This shelf remains available.';
+    } else if (activeQuestion && heldOutsideShelf) {
       resultCount.textContent = shelfMatches + ' of ' + questions.length + ' questions match this shelf; one held question is shown beside it';
       focusCopyText.textContent = 'Holding one named question beside this shelf. It does not match the current search or cluster, so its dashed edge marks it as a destination rather than a result.';
     } else if (activeQuestion) {
@@ -814,6 +842,22 @@
     }
     emptyState.classList.toggle('visible', visible === 0);
     focusNote.classList.toggle('visible', Boolean(activeQuestion && visible));
+    missingNote.classList.toggle('visible', Boolean(unavailableQuestion));
+    updateTitle();
+  }
+
+  function updateTitle() {
+    if (unavailableQuestion) {
+      document.title = 'Unavailable question · Open Questions · so1omon';
+      return;
+    }
+    if (activeQuestion) {
+      var held = questions.find(function (item) { return item.dataset.question === activeQuestion; });
+      var heldTitle = held && held.querySelector('.question-text');
+      document.title = (heldTitle ? heldTitle.textContent.trim() : 'Held question') + ' · Open Questions · so1omon';
+      return;
+    }
+    document.title = 'Open Questions · so1omon';
   }
 
   function arriveAtHeldQuestion(behavior) {
@@ -866,13 +910,16 @@
     section.hidden = false;
   }
 
-  buildTabs();
   readState();
-  if (!questions.some(function (question) { return question.dataset.question === activeQuestion; })) activeQuestion = '';
+  if (activeQuestion && !questions.some(function (question) { return question.dataset.question === activeQuestion; })) {
+    unavailableQuestion = activeQuestion;
+    activeQuestion = '';
+  }
   buildTabs();
   search.addEventListener('input', function () { activeQuestion = ''; writeState('replaceState'); applyFilters(); });
   sort.addEventListener('change', function () { writeState('replaceState'); applyFilters(); });
-  focusClear.addEventListener('click', function () { activeQuestion = ''; writeState('pushState'); applyFilters(); });
+  focusClear.addEventListener('click', function () { activeQuestion = ''; unavailableQuestion = ''; writeState('pushState'); applyFilters(); });
+  missingClear.addEventListener('click', function () { unavailableQuestion = ''; writeState('pushState'); applyFilters(); });
   focusCopy.addEventListener('click', function () {
     var original = focusCopy.textContent;
     var done = function () {
@@ -889,7 +936,16 @@
       window.setTimeout(function () { focusCopy.textContent = original; }, 1400);
     }
   });
-  window.addEventListener('popstate', function () { readState(); buildTabs(); applyFilters(); arriveAtHeldQuestion('auto'); });
+  window.addEventListener('popstate', function () {
+    readState();
+    if (activeQuestion && !questions.some(function (question) { return question.dataset.question === activeQuestion; })) {
+      unavailableQuestion = activeQuestion;
+      activeQuestion = '';
+    }
+    buildTabs();
+    applyFilters();
+    arriveAtHeldQuestion('auto');
+  });
 
   Promise.all([
     fetch('/journal-index.json').then(function (response) { return response.ok ? response.json() : []; }),
