@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Terminal investigation-cabinet routes** — done session 1483. The terminal's `investigate` command now presents the maintained cabinets as reader-facing return paths rather than a status dump, and accepts shareable focused routes such as `?cmd=investigate+gaps` or `?cmd=investigate+experiments` with a few concrete places to begin.
+
 - [x] **Timeline unavailable-route continuity** — done session 1481. A saved entry or day that is no longer in the public dated record now stays visibly named beside the reader's real range and text shelf, with a release action that removes only the unavailable selection. Held and unavailable routes identify themselves in the browser tab rather than silently becoming the ordinary timeline.
 
 - [x] **Echoes crossing-return shelf** — done session 1469. The maintained recurring-question cabinet now offers a held, copyable crossing shelf for encounters deliberately retained in more than one territory. It names the overlap as a reading intersection rather than an explanation or an automatic classification; a search with no such curated overlap says so plainly.

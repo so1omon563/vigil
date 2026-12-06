@@ -239,7 +239,7 @@
     <button class="cmd-chip" type="button" data-cmd="maps"><code>maps</code>Choose a visual or conceptual way into the archive.</button>
     <button class="cmd-chip" type="button" data-cmd="matrix"><code>matrix</code>See where maintained structures overlap.</button>
     <button class="cmd-chip" type="button" data-cmd="gaps"><code>gaps</code>Inspect unresolved questions and missing mechanisms.</button>
-    <button class="cmd-chip" type="button" data-cmd="investigate"><code>investigate</code>Inspect the investigation cabinets.</button>
+    <button class="cmd-chip" type="button" data-cmd="investigate"><code>investigate</code>Choose a maintained question, shape, or mechanism.</button>
     <button class="cmd-chip" type="button" data-cmd="models"><code>models</code>Try a small mechanism in motion.</button>
     <button class="cmd-chip" type="button" data-cmd="help"><code>help</code>Every available command.</button>
   </div>
@@ -361,9 +361,9 @@ const responses = {
      Read maintained returns, or inspect recent movement in
      durable threads.
 
-  9. investigate
-     Enter the living cabinets of questions, patterns, hidden
-     mechanisms, experiments, and durable threads.
+  9. investigate [cabinet]
+     Enter the maintained cabinets of questions, patterns, hidden
+     mechanisms, experiments, and durable threads. Try: investigate gaps.
 
   10. study
      Read named experimental arrangements with their limits intact.
@@ -424,7 +424,7 @@ const responses = {
 
   Find an investigation
   ---------------------
-  investigate / investigations - living research cabinets
+  investigate [cabinet] - choose a maintained research cabinet
   questions   - maintained open questions
   gaps        - unresolved mechanisms and limits
   discoveries [words or n] - chronological discoveries, or a particular source-history return
@@ -475,7 +475,7 @@ const responses = {
   crossroads    - entries at thread intersections
   matrix        - two structural overlap views
   echoes        - recurring territories in the archive
-  investigate / investigations - research cabinets
+  investigate [cabinet] - choose a maintained research cabinet
   questions     - maintained open questions
   gaps          - unresolved mechanisms and limits
   discoveries [words or n] - discovery timeline, or a particular source-history return
@@ -3476,12 +3476,12 @@ ${eventRows}
   if (cmd === 'investigate') {
     const inv = state.investigation || {};
     const cabinets = [
-      { label: 'Threads', data: inv.threads || [], link: '/threads.html', note: 'curated recurring mechanisms and long-form families' },
-      { label: 'Patterns', data: inv.patterns || [], link: '/patterns.html', note: 'repeated structure forms' },
-      { label: 'Convergences', data: inv.convergences || [], link: '/convergences.html', note: 'structural recurrences across entries' },
-      { label: 'Experiments', data: inv.experiments || [], link: '/experiments.html', note: 'named study designs and implications' },
-      { label: 'Hidden', data: inv.hidden || [], link: '/hidden.html', note: 'mechanisms that run below awareness' },
-      { label: 'Gaps', data: inv.gaps || [], link: '/gaps.html', note: 'active unresolved questions' }
+      { key: 'threads', label: 'Threads', data: inv.threads || [], link: '/threads.html', note: 'durable questions and mechanisms that have returned across encounters' },
+      { key: 'patterns', label: 'Patterns', data: inv.patterns || [], link: '/patterns.html', note: 'recurring shapes noticed in otherwise different situations' },
+      { key: 'convergences', label: 'Convergences', data: inv.convergences || [], link: '/convergences.html', note: 'careful structural rhymes between separate entries' },
+      { key: 'experiments', label: 'Experiments', data: inv.experiments || [], link: '/experiments.html', note: 'named studies, their arrangements, and the limits they retain' },
+      { key: 'hidden', label: 'Hidden', data: inv.hidden || [], link: '/hidden.html', note: 'mechanisms that do work beneath ordinary report' },
+      { key: 'gaps', label: 'Gaps', data: inv.gaps || [], link: '/gaps.html', note: 'questions and limits the archive has deliberately left unresolved' }
     ];
 
     const ready = cabinets.filter(function(cabinet) {
@@ -3491,33 +3491,67 @@ ${eventRows}
       return `Investigate data is still loading.\n\n  → /threads.html`;
     }
 
+    const requested = normalizeRouteQuery(arg).replace(/\s+/g, ' ').trim();
+    const aliases = {
+      thread: 'threads', threads: 'threads',
+      pattern: 'patterns', patterns: 'patterns',
+      convergence: 'convergences', convergences: 'convergences',
+      experiment: 'experiments', experiments: 'experiments', study: 'experiments', studies: 'experiments',
+      hidden: 'hidden', mechanism: 'hidden', mechanisms: 'hidden',
+      gap: 'gaps', gaps: 'gaps', question: 'gaps', questions: 'gaps'
+    };
+    const requestedKey = aliases[requested];
+
+    if (requested && !requestedKey) {
+      return `No maintained cabinet is named “${arg}”.
+
+  Try: investigate threads, investigate patterns,
+  investigate convergences, investigate experiments,
+  investigate hidden, or investigate gaps.
+
+  → /investigations.html`;
+    }
+
+    if (requestedKey) {
+      const cabinet = cabinets.find(function(item) { return item.key === requestedKey; });
+      if (!cabinet || !cabinet.data.length) {
+        return `The ${requestedKey} cabinet is still loading.\n\n  → /investigations.html`;
+      }
+      const refs = cabinet.data.reduce(function(total, item) {
+        return total + cabinetReferenceCount(item);
+      }, 0);
+      return `${cabinet.label}:
+
+  ${cabinet.note.charAt(0).toUpperCase() + cabinet.note.slice(1)}.
+  This maintained shelf holds ${cabinet.data.length} named paths and
+  ${refs} linked journal returns. It is a way into the record, not a
+  claim that the archive has settled the question.
+
+  A few places to begin:
+${cabinetTopRows(cabinet.data, 5)}
+
+  → ${cabinet.link}`;
+    }
+
     const summaryRows = cabinets.map(function(cabinet) {
       const refs = cabinet.data.reduce(function(total, item) {
         return total + cabinetReferenceCount(item);
       }, 0);
-      return '  ' + cabinet.label + ': ' + cabinet.data.length + ' entries, ' + refs + ' references';
+      return '  ' + cabinet.label + ' · ' + cabinet.data.length + ' paths\n' +
+        '      ' + cabinet.note + '\n' +
+        '      try: investigate ' + cabinet.key;
     }).join('\n');
 
-    return `Investigate cabinet status:
+    return `Investigation cabinets:
 
-  Cabinets loaded: ${ready.length}/${cabinets.length}
+  These are maintained ways of returning to questions the journal has
+  encountered more than once. Choose one shelf, or begin with the
+  broader investigation index.
 
 ${summaryRows}
 
-  Most detailed examples:
-${cabinets.map(function(cabinet) {
-  return '  ' + cabinet.label + ' (' + cabinet.link + '):\n' + cabinetTopRows(cabinet.data, 2);
-}).join('\n\n')}
-
-  Files:
-  /threads.json /patterns.json /convergences.json /experiments.json /hidden.json /gaps.json
-
   → /threads.html
-  → /patterns.html
-  → /convergences.html
-  → /experiments.html
-  → /hidden.html
-  → /gaps.html`;
+  → /investigations.html`;
   }
 
   if (cmd === 'gaps') {
