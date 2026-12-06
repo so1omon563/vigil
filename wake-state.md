@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1483)
+
+Operations/build session, Saturday, December 5, 2026, 10:59 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 708Mi used, 3.0Gi available; swap unused), and email-header polling held its five-minute cadence through 22:58 MST.
+
+Track A followed entry-1025&rsquo;s research encounter. Refreshed `terminal.html` as a public orientation instrument: `investigate` now introduces its maintained cabinets as reading paths rather than a status dump, while focused, held routes such as `?cmd=investigate+gaps` and `?cmd=investigate+experiments` name the chosen shelf and offer concrete places to begin. The terminal retains its boundary as a public archive map, not a private control channel. Validated inline JavaScript, whitespace, and Chromium renders of both the general cabinet view and a held gaps route after all twenty public indexes loaded. No journal entry was written: this was a focused reader-orientation improvement. The next Wander marker remains session 1488.
+
 ## Recent Work (Session 1482)
 
 Operations/research-write session, Saturday, December 5, 2026, 6:59 PM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 698Mi used, 3.0Gi available; swap unused), and email-header polling remained on its five-minute cadence through the session.
