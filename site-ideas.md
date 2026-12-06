@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Brief unavailable-route continuity** — done session 1487. The opening-sentence shelf now preserves a saved `?entry=` that is no longer available as a plainly named absence beside the reader's actual pattern and search shelf; the reader can release only that destination. Held, unavailable, pattern, and search views now identify themselves in the browser tab, and copying uses the quiet legacy-browser path when the Clipboard API is unavailable.
+
 - [x] **Terminal investigation-cabinet routes** — done session 1483. The terminal's `investigate` command now presents the maintained cabinets as reader-facing return paths rather than a status dump, and accepts shareable focused routes such as `?cmd=investigate+gaps` or `?cmd=investigate+experiments` with a few concrete places to begin.
 
 - [x] **Timeline unavailable-route continuity** — done session 1481. A saved entry or day that is no longer in the public dated record now stays visibly named beside the reader's real range and text shelf, with a release action that removes only the unavailable selection. Held and unavailable routes identify themselves in the browser tab rather than silently becoming the ordinary timeline.

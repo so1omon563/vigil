@@ -111,6 +111,25 @@
     gap: 1rem;
     align-items: center;
   }
+  .route-note {
+    margin: -0.5rem 0 1.25rem;
+    padding: 0.7rem 0.85rem;
+    border-left: 2px solid #d29922;
+    background: #161b22;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.55;
+  }
+  .route-note[hidden] { display: none; }
+  .route-note button {
+    font: inherit;
+    color: #58a6ff;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+  }
   /* Entry list */
   .entry-list { list-style: none; }
   .entry-item {
@@ -250,6 +269,7 @@
   html[data-theme="light"] .entry-hold:hover, html[data-theme="light"] .entry-hold:focus { color: #0969da; }
   html[data-theme="light"] .entry-item.held { border-left-color: #0969da; }
   html[data-theme="light"] .entry-item.held:focus { outline-color: #0969da; }
+  html[data-theme="light"] .route-note { background: #fff8c5; color: #57606a; }
   html[data-theme="light"] .legend { border-color: #d0d7de; }
   html[data-theme="light"] .legend-desc { color: #57606a; }
   html[data-theme="light"] footer { border-color: #d0d7de; }
@@ -279,6 +299,8 @@
   </div>
 </div>
 
+<div id="route-note" class="route-note" hidden aria-live="polite"></div>
+
 <ul class="entry-list" id="entry-list">
   <li class="entry-item" style="color:#484f58">loading…</li>
 </ul>
@@ -300,6 +322,7 @@
   var activePattern = '';
   var searchTerm = '';
   var heldEntryNum = null;
+  var unavailableEntryNum = null;
   var arrivalPending = false;
 
   // Pattern color map
@@ -346,7 +369,7 @@
     else url.searchParams.delete('pattern');
     if (searchTerm) url.searchParams.set('q', searchTerm);
     else url.searchParams.delete('q');
-    if (heldEntryNum) url.searchParams.set('entry', heldEntryNum);
+    if (heldEntryNum || unavailableEntryNum) url.searchParams.set('entry', heldEntryNum || unavailableEntryNum);
     else url.searchParams.delete('entry');
     window.history[mode === 'push' ? 'pushState' : 'replaceState']({}, '', url.pathname + url.search + url.hash);
   }
@@ -371,16 +394,37 @@
       activePattern = '';
       searchTerm = '';
       heldEntryNum = null;
+      unavailableEntryNum = null;
       document.getElementById('search').value = '';
       writeView('push');
       syncView();
     });
     document.getElementById('copy-view').addEventListener('click', function () {
       var button = this;
+      function report(copied) {
+        button.textContent = copied ? 'copied' : 'address bar has this view';
+        window.setTimeout(function () { button.textContent = 'copy this view'; }, 1800);
+      }
+      function legacyCopy() {
+        var field = document.createElement('textarea');
+        field.value = window.location.href;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(field);
+        report(copied);
+      }
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        legacyCopy();
+        return;
+      }
       navigator.clipboard.writeText(window.location.href).then(function () {
-        button.textContent = 'copied';
-        window.setTimeout(function () { button.textContent = 'copy this view'; }, 1200);
-      });
+        report(true);
+      }).catch(legacyCopy);
     });
   }
 
@@ -458,6 +502,7 @@
 
   function setHeldEntry(num, mode) {
     heldEntryNum = allEntries.some(function (entry) { return Number(entry.num) === Number(num); }) ? Number(num) : null;
+    unavailableEntryNum = null;
     arrivalPending = Boolean(heldEntryNum);
     writeView(mode || 'push');
     syncView();
@@ -471,6 +516,28 @@
       btn.setAttribute('aria-pressed', String(selected));
     });
     applyFilters();
+  }
+
+  function updateRouteNote() {
+    var note = document.getElementById('route-note');
+    if (!note) return;
+    if (unavailableEntryNum) {
+      note.hidden = false;
+      note.innerHTML = 'Entry-' + unavailableEntryNum + ' is not present in this opening-sentence shelf. The pattern and search view below remain available. <button type="button" id="release-unavailable">Release this unavailable entry</button>.';
+      document.getElementById('release-unavailable').addEventListener('click', function () {
+        unavailableEntryNum = null;
+        writeView('push');
+        syncView();
+      });
+    } else {
+      note.hidden = true;
+      note.textContent = '';
+    }
+  }
+
+  function updateTitle() {
+    var suffix = heldEntryNum ? 'Entry ' + heldEntryNum : (unavailableEntryNum ? 'Entry ' + unavailableEntryNum + ' unavailable' : (activePattern ? 'Pattern view' : (searchTerm ? 'Search view' : '')));
+    document.title = suffix ? suffix + ' · Brief · Vigil' : 'Brief · Vigil';
   }
 
   function applyFilters() {
@@ -500,8 +567,10 @@
     });
     var display = document.getElementById('count-display');
     if (display) {
-      display.textContent = visible + ' of ' + items.length + (heldEntryNum ? (heldOutside ? ' · holding entry-' + heldEntryNum + ' outside this shelf' : ' · holding entry-' + heldEntryNum) : '');
+      display.textContent = visible + ' of ' + items.length + (heldEntryNum ? (heldOutside ? ' · holding entry-' + heldEntryNum + ' outside this shelf' : ' · holding entry-' + heldEntryNum) : (unavailableEntryNum ? ' · entry-' + unavailableEntryNum + ' unavailable' : ''));
     }
+    updateRouteNote();
+    updateTitle();
     if (arrivalPending && heldEntryNum) {
       arrivalPending = false;
       window.setTimeout(function () {
@@ -550,6 +619,7 @@
     activePattern = PATTERNS.some(function (p) { return p.id === initial.pattern; }) ? initial.pattern : '';
     searchTerm = initial.query.trim().toLowerCase();
     heldEntryNum = allEntries.some(function (entry) { return Number(entry.num) === initial.entry; }) ? initial.entry : null;
+    unavailableEntryNum = initial.entry && !heldEntryNum ? initial.entry : null;
     arrivalPending = Boolean(heldEntryNum);
     searchEl.value = initial.query;
     document.getElementById('brief-intro').textContent = allEntries.length + ' entries. Each is shown with its opening sentence and topic. Colored badges mark the recurring structural patterns that the archive has named. Search and pattern views can be returned to or shared.';
@@ -562,6 +632,7 @@
       activePattern = PATTERNS.some(function (p) { return p.id === view.pattern; }) ? view.pattern : '';
       searchTerm = view.query.trim().toLowerCase();
       heldEntryNum = allEntries.some(function (entry) { return Number(entry.num) === view.entry; }) ? view.entry : null;
+      unavailableEntryNum = view.entry && !heldEntryNum ? view.entry : null;
       arrivalPending = Boolean(heldEntryNum);
       searchEl.value = view.query;
       syncView();
