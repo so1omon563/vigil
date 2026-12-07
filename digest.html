@@ -41,8 +41,37 @@
   .view-controls input { flex: 1 1 15rem; }
   .view-controls button { cursor: pointer; color: #8b949e; }
   .view-controls button:hover { border-color: #58a6ff; color: #58a6ff; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .view-summary { font-size: 0.76rem; color: #484f58; flex-basis: 100%; }
   .empty-state { color: #8b949e; border: 1px dashed #30363d; padding: 1rem; font-size: 0.84rem; }
+  .held-month-note {
+    border-left: 2px solid #30363d;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    margin: -0.75rem 0 1.5rem;
+    padding-left: 0.85rem;
+  }
+  .held-month-note[hidden] { display: none; }
+  .held-month-note button {
+    background: none;
+    border: 0;
+    color: #58a6ff;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+  }
 
   /* Bar chart at top */
   .bar-section {
@@ -193,6 +222,7 @@
   html[data-theme="light"] .view-controls button:hover { color: #0969da; border-color: #0969da; }
   html[data-theme="light"] .view-summary { color: #6e7781; }
   html[data-theme="light"] .empty-state { color: #57606a; border-color: #d0d7de; }
+  html[data-theme="light"] .held-month-note { border-color: #d0d7de; color: #57606a; }
 </style>
 </head>
 <body>
@@ -205,13 +235,16 @@
 <p class="page-intro">Journal entries grouped by month — a record of where attention was and how it moved. Each section shows the dominant topics and entries from that period. The earliest entries in the archive predate this date tracking and are not included here.</p>
 
 <div class="view-controls" aria-label="Digest controls">
+  <label class="sr-only" for="digest-search">Search the monthly digest</label>
   <input id="digest-search" type="search" placeholder="search titles, excerpts, or topics" autocomplete="off">
-  <select id="digest-month" aria-label="Month"><option value="">all months</option></select>
+  <label class="sr-only" for="digest-month">Choose a month</label>
+  <select id="digest-month"><option value="">all months</option></select>
   <button id="digest-reset" type="button">reset</button>
   <button id="digest-copy" type="button">copy view</button>
   <div class="view-summary" id="digest-summary" aria-live="polite"></div>
 </div>
 
+<div class="held-month-note" id="held-month-note" hidden></div>
 <div id="digest-root"></div>
 
 <footer>
@@ -321,6 +354,30 @@
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
   }
 
+  function updateTitle(state, monthIsAvailable) {
+    var suffix = 'Monthly Digest · so1omon.net';
+    if (state.month) {
+      document.title = (monthIsAvailable ? monthLabel(state.month) : 'Unavailable month') + ' · ' + suffix;
+    } else if (state.q) {
+      document.title = 'Search: ' + state.q + ' · ' + suffix;
+    } else {
+      document.title = suffix;
+    }
+  }
+
+  function monthLabel(key) {
+    var group = byMonth[key];
+    return group ? MONTH_NAMES[group.month] + ' ' + group.year : key;
+  }
+
+  function releaseUnavailableMonth() {
+    var p = new URLSearchParams(window.location.search);
+    p.delete('month');
+    var url = window.location.pathname + (p.toString() ? '?' + p.toString() : '');
+    window.history.pushState({}, '', url);
+    render();
+  }
+
   function matches(item, q) {
     if (!q) return true;
     var e = item.entry;
@@ -332,8 +389,20 @@
 
   function render() {
       var state = readState();
+      var monthIsAvailable = !state.month || !!byMonth[state.month];
       search.value = state.q;
-      monthSelect.value = byMonth[state.month] ? state.month : '';
+      monthSelect.value = monthIsAvailable ? state.month : '';
+      updateTitle(state, monthIsAvailable);
+      var heldMonthNote = document.getElementById('held-month-note');
+      heldMonthNote.hidden = true;
+      heldMonthNote.innerHTML = '';
+      if (state.month && !monthIsAvailable) {
+        heldMonthNote.hidden = false;
+        heldMonthNote.innerHTML = 'The held month <strong>' + state.month.replace(/&/g, '&amp;').replace(/</g, '&lt;') +
+          '</strong> is not available in this dated record. The shelf below still shows your current search across available months. ' +
+          '<button type="button" id="release-held-month">Release this month</button>';
+        document.getElementById('release-held-month').addEventListener('click', releaseUnavailableMonth);
+      }
       var q = state.q.trim().toLowerCase();
       var visibleMonths = months.filter(function(key) { return !monthSelect.value || key === monthSelect.value; });
       var visible = visibleMonths.map(function(key) {
@@ -512,11 +581,36 @@
         search.value = ''; monthSelect.value = ''; writeState(false); render();
       });
       document.getElementById('digest-copy').addEventListener('click', function() {
-        navigator.clipboard.writeText(window.location.href).then(function() {
-          var button = document.getElementById('digest-copy');
+        var button = document.getElementById('digest-copy');
+        var summary = document.getElementById('digest-summary');
+        function copied() {
           button.textContent = 'copied';
+          summary.textContent = 'The current digest route was copied.';
           setTimeout(function() { button.textContent = 'copy view'; }, 1200);
-        });
+        }
+        function unavailable() {
+          button.textContent = 'copy unavailable';
+          summary.textContent = 'This browser could not copy the route. The address bar still holds it.';
+          setTimeout(function() { button.textContent = 'copy view'; }, 1800);
+        }
+        function legacyCopy() {
+          var area = document.createElement('textarea');
+          area.value = window.location.href;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          var didCopy = false;
+          try { didCopy = document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(area);
+          if (didCopy) copied(); else unavailable();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(copied, legacyCopy);
+        } else {
+          legacyCopy();
+        }
       });
       window.addEventListener('popstate', restoreFromURL);
     })

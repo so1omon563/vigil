@@ -209,6 +209,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Digest unavailable-month continuity** — done session 1489. A saved `?month=` route whose dated section is no longer in the record now stays visibly named beside the reader's actual text-search shelf instead of silently becoming all months. Readers can release only that unavailable destination; held, unavailable, and search views now name themselves in the browser tab. The Digest copy action also tries a quiet legacy-browser path before leaving the exact route in the address bar.
+
 - [x] **Legacy Questions unavailable-route continuity** — done session 1485. A saved `?question=` route whose long-form question has left the older catalog now remains visibly named beside the reader&rsquo;s actual search, cluster, and ordering shelf instead of silently becoming an ordinary view. The reader can release only that unavailable destination; held, unavailable, and ordinary question routes name themselves in the browser tab. The legacy public threshold now consistently names so1omon.
 
 - [x] **Hidden Cognition unavailable-route continuity** — done session 1479. A saved `?mechanism=` route for a note no longer in the maintained cabinet now stays visibly named beside the reader's real filter, search, and ordering shelf rather than silently turning into the ordinary catalog. The reader can release only that missing destination; held and unavailable routes identify themselves in the browser tab.
