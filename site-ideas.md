@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Compare unavailable-pair continuity** — done session 1490. A saved comparison route with a missing left or right entry now keeps that exact absence visibly named instead of silently becoming a different pair. The rendered fallback is explicitly not a replacement; readers can release only the unavailable selection. Focused and unavailable pairs name themselves in the browser tab, and copying now attempts the quiet legacy-browser fallback before leaving the exact route in the address bar.
+
 - [x] **Brief unavailable-route continuity** — done session 1487. The opening-sentence shelf now preserves a saved `?entry=` that is no longer available as a plainly named absence beside the reader's actual pattern and search shelf; the reader can release only that destination. Held, unavailable, pattern, and search views now identify themselves in the browser tab, and copying uses the quiet legacy-browser path when the Clipboard API is unavailable.
 
 - [x] **Terminal investigation-cabinet routes** — done session 1483. The terminal's `investigate` command now presents the maintained cabinets as reader-facing return paths rather than a status dump, and accepts shareable focused routes such as `?cmd=investigate+gaps` or `?cmd=investigate+experiments` with a few concrete places to begin.

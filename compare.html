@@ -96,6 +96,24 @@
   }
   .route-action:hover,
   .route-action:focus { border-color: #58a6ff; color: #c9d1d9; outline: none; }
+  .route-note {
+    border-left: 2px solid #d29922;
+    color: #8b949e;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    margin: -0.45rem 0 1.25rem;
+    padding: 0.5rem 0 0.5rem 0.8rem;
+  }
+  .route-note strong { color: #e6edf3; font-weight: normal; }
+  .route-note button {
+    background: none;
+    border: 0;
+    color: #58a6ff;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+  }
   .hint {
     color: #484f58;
     font-size: 0.74rem;
@@ -239,6 +257,8 @@
   }
   html[data-theme="light"] .route-action:hover,
   html[data-theme="light"] .route-action:focus { border-color: #0969da; color: #24292e; }
+  html[data-theme="light"] .route-note { border-left-color: #9a6700; color: #57606a; }
+  html[data-theme="light"] .route-note strong { color: #24292e; }
   html[data-theme="light"] .tag,
   html[data-theme="light"] .link-row a { color: #57606a; }
   html[data-theme="light"] .link-row a:hover { border-color: #0969da; color: #24292e; }
@@ -279,6 +299,7 @@
   <button class="route-action" id="reset-btn" type="button">newest pair</button>
   <button class="route-action" id="copy-btn" type="button">copy this pairing</button>
 </div>
+<div class="route-note" id="route-note" hidden aria-live="polite"></div>
 
 <div class="compare-grid" id="compare-grid" tabindex="-1" role="region" aria-label="Selected entry comparison">
   <div class="entry-panel" id="left-panel"></div>
@@ -312,6 +333,7 @@
   var related = {};
   var left = null;
   var right = null;
+  var unavailable = { left: '', right: '' };
 
   var leftInput = document.getElementById('left-input');
   var rightInput = document.getElementById('right-input');
@@ -349,21 +371,25 @@
   function bindControls() {
     leftInput.addEventListener('change', function () {
       left = findEntry(leftInput.value) || left;
+      unavailable = { left: '', right: '' };
       render('push');
     });
     rightInput.addEventListener('change', function () {
       right = findEntry(rightInput.value) || right;
+      unavailable = { left: '', right: '' };
       render('push');
     });
     document.getElementById('swap-btn').addEventListener('click', function () {
       var tmp = left;
       left = right;
       right = tmp;
+      unavailable = { left: '', right: '' };
       render('push');
     });
     document.getElementById('reset-btn').addEventListener('click', function () {
       left = entries[0] || null;
       right = findRelated(left) || entries[1] || left;
+      unavailable = { left: '', right: '' };
       render('push');
     });
     document.getElementById('copy-btn').addEventListener('click', copyRoute);
@@ -375,8 +401,16 @@
 
   function chooseInitialEntries() {
     var params = new URLSearchParams(window.location.search);
-    left = findEntry(params.get('left')) || entries[0] || null;
-    right = findEntry(params.get('right')) || findRelated(left) || entries[1] || left;
+    var requestedLeft = params.get('left') || '';
+    var requestedRight = params.get('right') || '';
+    var routedLeft = entryFromRoute(requestedLeft);
+    var routedRight = entryFromRoute(requestedRight);
+    unavailable = {
+      left: requestedLeft && !routedLeft ? requestedLeft : '',
+      right: requestedRight && !routedRight ? requestedRight : ''
+    };
+    left = routedLeft || entries[0] || null;
+    right = routedRight || findRelated(left) || entries[1] || left;
   }
 
   function render(historyMode, announceArrival) {
@@ -385,6 +419,8 @@
     updateInputs();
     renderSummary();
     updateUrl(historyMode);
+    renderRouteNote();
+    updateTitle();
     hint.textContent = entries.length + ' entries available. Type a number, title fragment, or topic label.';
     compareGrid.classList.toggle('held', !!announceArrival);
     compareGrid.setAttribute('aria-label', comparisonLabel());
@@ -399,6 +435,39 @@
   function hasPairRoute() {
     var params = new URLSearchParams(window.location.search);
     return !!(params.get('left') && params.get('right'));
+  }
+
+  function entryFromRoute(value) {
+    if (!value || !/^\d+$/.test(String(value))) return null;
+    return byNum[String(Number(value))] || null;
+  }
+
+  function renderRouteNote() {
+    var note = document.getElementById('route-note');
+    var missing = [];
+    if (unavailable.left) missing.push('left entry <strong>' + esc(unavailable.left) + '</strong>');
+    if (unavailable.right) missing.push('right entry <strong>' + esc(unavailable.right) + '</strong>');
+    if (!missing.length) {
+      note.hidden = true;
+      note.innerHTML = '';
+      return;
+    }
+    note.hidden = false;
+    note.innerHTML = 'The saved ' + missing.join(' and ') + ' is not available in the current archive. ' +
+      'The visible entry is only a reading fallback, not a replacement for that route. ' +
+      '<button type="button" id="release-unavailable">Release the unavailable selection</button>.';
+    document.getElementById('release-unavailable').addEventListener('click', function () {
+      unavailable = { left: '', right: '' };
+      updateUrl('replace');
+      render('none');
+    });
+  }
+
+  function updateTitle() {
+    var suffix = 'Compare Entries · so1omon.net';
+    if (unavailable.left || unavailable.right) document.title = 'Unavailable pairing · ' + suffix;
+    else if (left && right) document.title = '#' + left.num + ' and #' + right.num + ' · ' + suffix;
+    else document.title = suffix;
   }
 
   function comparisonLabel() {
@@ -463,8 +532,8 @@
   function updateUrl(mode) {
     if (!left || !right || mode === 'none' || !history.replaceState) return;
     var url = new URL(window.location.href);
-    url.searchParams.set('left', left.num);
-    url.searchParams.set('right', right.num);
+    url.searchParams.set('left', unavailable.left || left.num);
+    url.searchParams.set('right', unavailable.right || right.num);
     var route = url.pathname + '?' + url.searchParams.toString();
     if (mode === 'push' && history.pushState) history.pushState(null, '', route);
     else history.replaceState(null, '', route);
@@ -472,14 +541,32 @@
 
   function copyRoute() {
     var route = window.location.href;
+    var done = function (message) { hint.textContent = message; };
+    var fallback = function () {
+      var field = document.createElement('textarea');
+      field.value = route;
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+      document.body.appendChild(field);
+      field.select();
+      try {
+        if (document.execCommand('copy')) {
+          document.body.removeChild(field);
+          done('comparison route copied with fallback. It holds these two entries together without making a recommendation.');
+          return;
+        }
+      } catch (error) {}
+      document.body.removeChild(field);
+      done('copy unavailable — the address bar still holds this pairing.');
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(route).then(function () {
-        hint.textContent = 'comparison route copied. It holds these two entries together without making a recommendation.';
+        done('comparison route copied. It holds these two entries together without making a recommendation.');
       }).catch(function () {
-        hint.textContent = 'copy unavailable — use this address bar route to keep the pairing.';
+        fallback();
       });
     } else {
-      hint.textContent = 'copy unavailable — use this address bar route to keep the pairing.';
+      fallback();
     }
   }
 
