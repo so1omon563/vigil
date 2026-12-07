@@ -171,6 +171,9 @@
     margin-left: -0.85rem;
   }
   .fragment.focused:focus { outline: 1px solid #58a6ff; outline-offset: 0.35rem; }
+  .fragment.held-outside {
+    border-left-style: dashed;
+  }
   .fragment-link {
     font-size: 0.68rem;
     margin-left: 0.45rem;
@@ -205,6 +208,7 @@
   html[data-theme="light"] .fragment-nav-status { color: #57606a; }
   html[data-theme="light"] .fragment.highlight { border-left-color: #0969da; }
   html[data-theme="light"] .fragment.focused { border-left-color: #0969da; }
+  html[data-theme="light"] .fragment.held-outside { border-left-color: #0969da; }
   html[data-theme="light"] .fragment.focused:focus { outline-color: #0969da; }
 </style>
 </head>
@@ -2928,9 +2932,9 @@
       // A held fragment remains legible even when its surrounding search
       // would omit it; the query gives context but does not block arrival.
       var matchesQuery = !q || f.dataset.fragment === focused || f.textContent.toLowerCase().indexOf(q) !== -1;
-      var matchesFocus = !focused || f.dataset.fragment === focused;
       f.classList.toggle('focused', !!focused && f.dataset.fragment === focused);
-      if (matchesQuery && matchesFocus) {
+      f.classList.toggle('held-outside', !!focused && f.dataset.fragment === focused && !!q && f.textContent.toLowerCase().indexOf(q) === -1);
+      if (matchesQuery) {
         f.classList.remove('hidden');
         visible++;
       } else {
@@ -2941,9 +2945,9 @@
       countEl.textContent = 'fragment ' + unavailable + ' is not available in this shelf. The surrounding search remains open.';
     } else if (focused) {
       var inShelf = matchingFragments(q).some(function (f) { return f.dataset.fragment === focused; });
-      countEl.textContent = visible
-        ? 'fragment ' + focused + (inShelf ? ' · focused reading view' : ' · held outside this search shelf')
-        : 'fragment ' + focused + ' was not found';
+      countEl.textContent = inShelf
+        ? visible + (visible === 1 ? ' fragment in this search shelf · ' : ' fragments in this search shelf · ') + 'fragment ' + focused + ' focused'
+        : (visible - 1) + ((visible - 1) === 1 ? ' fragment matches this search shelf · ' : ' fragments match this search shelf · ') + 'fragment ' + focused + ' held outside it';
     } else if (q) {
       countEl.textContent = visible === 0
         ? 'No fragments match this shelf.'
