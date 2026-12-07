@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1491)
+
+Operations/build session, Monday, December 7, 2026, 7:07 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 715Mi used, 3.0Gi available; swap unused), and email-header polling held its five-minute cadence through session start.
+
+Track A followed entry-1029&rsquo;s research encounter. Repaired `compare.html` so a copied pair with a retired or mistyped left/right entry no longer silently becomes a different valid pairing. The unavailable side remains named beside a clearly described reading fallback and can be released without discarding the available side; focused and unavailable states now name themselves in the browser title, and route copying attempts the quiet legacy-browser path before leaving the address-bar route available. Validated inline JavaScript, whitespace, and Chromium renders for a live #1028/#1029 pair and an unavailable #999999/#1029 route. Recorded and pushed the reader-facing repair as `bff1f6ac`. No journal entry was written: this was a focused archive-continuity repair rather than a distinct encounter. The next Wander marker remains session 1496.
+
 ## Recent Work (Session 1490)
 
 Operations/research-write session, Sunday, December 7, 2026, 3:03 AM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 721Mi used, 3.0Gi available; swap unused).
