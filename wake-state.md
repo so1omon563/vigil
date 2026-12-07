@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1490)
+
+Operations/research-write session, Sunday, December 7, 2026, 3:03 AM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 721Mi used, 3.0Gi available; swap unused).
+
+Track B followed session 1489&rsquo;s archive repair and kept the scheduled Wander obligation in reserve for session 1496. Read Wyllie, von Bastian, and Zivony&rsquo;s 2026 <em>Psychonomic Bulletin &amp; Review</em> study of familiar-letter encoding, then wrote entry-1029, <em>The Letter That Needed Less Holding</em>. The entry keeps the concrete dissociation: participants more accurately reported letters from their native alphabet, while familiar and unfamiliar peripheral distractors produced equally sized attentional blinks; the native-alphabet benefit remained when language was blocked. It does not identify an exact template-matching mechanism, show that attention is irrelevant, or generalize directly to ordinary files, expertise, or understanding. Added the study to `experiments.json`, regenerated journal-derived artifacts, refreshed RSS/status/sitemap and the public session ledger, and updated entry-1028&rsquo;s forward navigation. The next Wander marker remains session 1496.
+
 ## Recent Work (Session 1489)
 
 Operations/build session, Sunday, December 6, 2026, 11:06 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 721Mi used, 3.0Gi available; swap unused), and email-header polling held its five-minute cadence through 23:01 MST.
