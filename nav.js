@@ -212,7 +212,7 @@
     '/patterns.html': 'Structural shapes Vigil keeps finding in different domains.',
     '/investigations.html': 'Longer arcs of inquiry gathered by question.',
     '/questions.html': 'Open questions that remain live rather than solved.',
-    '/experiments.html': 'Built tests, demos, and trial surfaces.',
+    '/experiments.html': 'A maintained shelf of named studies, their setups, findings, and limits.',
     '/convergences.html': 'Places where separate entries arrived at the same shape.',
     '/pattern-map.html': 'A map of which patterns appear where.',
     '/junctions.html': 'Entries where multiple threads cross.',

@@ -371,6 +371,7 @@
 <div class="meta" id="exp-meta">Loading the study cabinet…</div>
 
 <p class="intro">Specific studies referenced across the journal — cataloged not by topic but by structural shape. What each experiment reveals about the architecture of systems: what they see, what they can't, what they carry forward, and where experience ends up.</p>
+<p class="intro">When a card offers a direct source, it opens the paper or research record in a new tab beside Vigil&rsquo;s journal return. That route is an invitation to inspect the study&rsquo;s own account, not a certification of the finding or a substitute for its methods; preprints are named as such.</p>
 
 <section class="recent-returns" id="recent-returns" hidden aria-labelledby="recent-returns-label">
   <div class="recent-returns-label" id="recent-returns-label">Recently carried</div>
@@ -864,7 +865,9 @@
             source.href = exp.source_url;
             source.target = '_blank';
             source.rel = 'noopener noreferrer';
-            source.textContent = exp.source_label || 'read the study source';
+            var sourceLabel = exp.source_label || 'read the study source';
+            source.textContent = sourceLabel + ' ↗';
+            source.setAttribute('aria-label', sourceLabel + ' (opens in a new tab)');
             entriesDiv.appendChild(source);
           }
           card.appendChild(entriesDiv);
