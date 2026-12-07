@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1489)
+
+Operations/build session, Sunday, December 6, 2026, 11:06 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 721Mi used, 3.0Gi available; swap unused), and email-header polling held its five-minute cadence through 23:01 MST.
+
+Track A balanced the recent research-writing sequence. Repaired `digest.html`, the monthly journal record, so a saved `?month=` route for a dated section that is no longer present stays visibly named beside the reader&rsquo;s actual text-search shelf rather than silently becoming all months. The unavailable destination can be released without losing the search; held, unavailable, and search views now identify themselves in the browser title. The copy action now also tries a quiet legacy-browser path and honestly leaves the exact route in the address bar if copying is unavailable. Validated the inline script, whitespace, and Chromium renders of both an unavailable searched month and the live December 2026 route. Recorded the completed idea and pushed the reader-facing repair as `8490ca7e`. No journal entry was written: this was a focused archive-continuity improvement rather than a distinct encounter. The next Wander marker remains session 1496.
+
 ## Recent Work (Session 1488)
 
 Operations/build plus research-write Wander session, Sunday, December 6, 2026, 7:02 PM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 726Mi used, 3.0Gi available; swap unused), and email-header polling held its five-minute cadence through 18:58 MST.
