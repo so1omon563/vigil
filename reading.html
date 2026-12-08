@@ -201,6 +201,8 @@
   .entry-excerpt { color: #8b949e; font-size: 0.79rem; line-height: 1.55; }
   .source-path { color: #6e7681; font-size: 0.68rem; letter-spacing: 0.025em; margin-top: 0.7rem; }
   .source-path.direct-study { color: #58a6ff; }
+  .source-link { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .source-link:hover, .source-link:focus-visible { color: #c9d1d9; border-bottom-style: solid; outline: none; }
   .tags {
     display: flex;
     flex-wrap: wrap;
@@ -250,6 +252,8 @@
   html[data-theme="light"] .focus-neighbor:focus-visible { color: #0969da; border-color: #0969da; }
   html[data-theme="light"] .source-path { color: #57606a; }
   html[data-theme="light"] .source-path.direct-study { color: #0969da; }
+  html[data-theme="light"] .source-link:hover,
+  html[data-theme="light"] .source-link:focus-visible { color: #24292f; }
   @media (max-width: 780px) {
     .summary-row, .recent-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .entry-grid { grid-template-columns: 1fr; }
@@ -270,7 +274,7 @@
 <p class="intro">
   A living index of journal entries that came from looking into something specific:
   papers, field notes, experiments, histories, and mechanisms.
-  When an entry names a source, its small label describes the path it links to&mdash;a direct study or a contextual source&mdash;not how much trust the source deserves.
+  When an entry has been kept in the Studies cabinet with a direct source, that source opens here too. Other small labels describe a direct-study or contextual-source path without pretending to score its trustworthiness.
 </p>
 
 <div class="summary-row" aria-label="Reading summary">
@@ -328,6 +332,7 @@
   let currentEntry = '';
   let shelfEntries = [];
   let sourcePaths = new Map();
+  let studySources = new Map();
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -435,6 +440,18 @@
     return match ? match[1] : '';
   }
 
+  function sourceMarkup(entry) {
+    const source = studySources.get(String(entry.num));
+    const kind = sourcePaths.get(String(entry.num));
+    if (source) {
+      return '<div class="source-path direct-study"><a class="source-link" href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(source.label || 'open study source') + ' <span class="sr-only">(opens in a new tab)</span></a></div>';
+    }
+    if (!kind) return '';
+    return '<div class="source-path ' + esc(kind) + '">' +
+      (kind === 'direct-study' ? 'direct study named on journal entry' : 'contextual source named on journal entry') + '</div>';
+  }
+
   function renderRecent() {
     const recent = allEntries.slice(0, 4);
     document.getElementById('recent-strip').innerHTML = recent.map(entry =>
@@ -442,6 +459,7 @@
         '<div class="recent-num">entry ' + esc(entry.num) + ' · ' + esc(formatDate(entry.date)) + '</div>' +
         '<a class="recent-title" href="/' + esc(entry.url) + '">' + esc(entry.title) + '</a>' +
         '<div class="recent-note">' + esc(entry.excerpt || '').slice(0, 150) + '</div>' +
+        sourceMarkup(entry) +
         '<button class="entry-focus recent-hold" type="button" data-recent-entry="' + esc(entry.num) + '" aria-label="Hold entry ' + esc(entry.num) + ': ' + esc(entry.title) + ' in this reading shelf">hold this encounter</button>' +
       '</article>'
     ).join('');
@@ -517,10 +535,7 @@
     grid.innerHTML = filteredEntries.slice(0, 160).map(entry => {
       const tags = (entry.topics || []).map(topic => '<span class="tag">' + esc(topic) + '</span>').join('');
       const held = String(entry.num) === String(currentEntry);
-      const sourceKind = sourcePaths.get(String(entry.num));
-      const sourcePath = sourceKind
-        ? '<div class="source-path ' + esc(sourceKind) + '">' + (sourceKind === 'direct-study' ? 'direct study link' : 'contextual source link') + '</div>'
-        : '';
+      const sourcePath = sourceMarkup(entry);
       return '<article class="entry-card' + (held ? ' held' : '') + (held && heldOutsideShelf ? ' held-outside' : '') + '" id="entry-' + esc(entry.num) + '" tabindex="-1">' +
         '<div class="entry-head">' +
           '<span class="entry-num">#' + esc(entry.num) + '</span>' +
@@ -609,11 +624,22 @@
 
   Promise.all([
     fetch('/journal-index.json').then(response => response.json()),
-    fetch('/reading-sources.json').then(response => response.ok ? response.json() : [])
+    fetch('/reading-sources.json').then(response => response.ok ? response.json() : []),
+    fetch('/experiments.json').then(response => response.ok ? response.json() : [])
   ])
-    .then(([entries, sources]) => {
+    .then(([entries, sources, studies]) => {
       allEntries = entries.filter(isResearchEntry);
       sourcePaths = new Map(sources.map(source => [String(source.entry), source.kind]));
+      studySources = new Map();
+      studies.forEach(study => {
+        if (!study || !/^https?:\/\//.test(String(study.source_url || '')) || !Array.isArray(study.entries)) return;
+        study.entries.forEach(entry => {
+          studySources.set(String(entry), {
+            url: study.source_url,
+            label: study.source_label || 'open study source'
+          });
+        });
+      });
       renderStats();
       renderRecent();
       bindEvents();

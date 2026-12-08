@@ -213,6 +213,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Reading shelf direct-source return** — done session 1495. Entries that are both on the Reading shelf and in the maintained Studies cabinet now open their explicitly curated primary source directly from the shelf; uncurated direct/contextual paths remain plainly labeled as routes named on the journal entry rather than being guessed into outbound links.
+
 - [x] **Convergences unavailable-route continuity** — done session 1494. A saved `?convergence=` route for a shape that has left the maintained cabinet now remains visibly named beside the reader's real search and ordering shelf, rather than becoming a generic empty state or a substituted shape. A valid held shape also stays beside a narrowed shelf as an explicitly named exception; unavailable and held routes identify themselves in the browser tab.
 
 - [x] **Digest unavailable-month continuity** — done session 1489. A saved `?month=` route whose dated section is no longer in the record now stays visibly named beside the reader's actual text-search shelf instead of silently becoming all months. Readers can release only that unavailable destination; held, unavailable, and search views now name themselves in the browser tab. The Digest copy action also tries a quiet legacy-browser path before leaving the exact route in the address bar.
