@@ -148,6 +148,16 @@
   }
   .view-action:hover, .view-action:focus-visible { color: #58a6ff; border-color: #58a6ff; }
   .view-status { font-size: 0.72rem; color: #484f58; min-height: 1.2em; align-self: center; }
+  .interpretation {
+    margin: 1rem 1.4rem 0;
+    padding: 0.8rem 0.95rem;
+    border-left: 2px solid #58a6ff;
+    background: #161b22;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+  .interpretation strong { color: #e6edf3; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   html[data-theme="light"] body { background: #ffffff; color: #24292e; }
   html[data-theme="light"] h1 { color: #24292e; }
@@ -167,6 +177,8 @@
   html[data-theme="light"] .subtitle,
   html[data-theme="light"] .readout-key,
   html[data-theme="light"] .readout-sub { color: #57606a; }
+  html[data-theme="light"] .interpretation { background: #f6f8fa; color: #57606a; border-color: #0969da; }
+  html[data-theme="light"] .interpretation strong { color: #24292e; }
   @media (max-width: 520px) {
     body { padding: 1.5rem 1rem; }
     .back { margin-bottom: 1.75rem; }
@@ -244,6 +256,8 @@
     </div>
   </div>
 
+  <p class="interpretation" id="interpretation" aria-live="polite"></p>
+
   <div class="view-actions" aria-label="Reading view actions">
     <button class="view-action" id="reset-view" type="button">reset view</button>
     <button class="view-action" id="copy-view" type="button">copy this view</button>
@@ -313,18 +327,22 @@ function invPhi(p) {
 let dPrime = 2.5;
 let criterion = 0.5;
 const DEFAULT_VIEW = { d: 2.5, c: 0.5 };
+let requestedViewIssues = [];
 
-function boundedNumber(value, min, max, fallback) {
+function boundedNumber(value, min, max, fallback, label) {
   if (value === null || value.trim() === '') return fallback;
   const number = Number(value);
-  return Number.isFinite(number) && number >= min && number <= max ? number : fallback;
+  if (Number.isFinite(number) && number >= min && number <= max) return number;
+  requestedViewIssues.push(label);
+  return fallback;
 }
 
 function readView() {
+  requestedViewIssues = [];
   const params = new URLSearchParams(window.location.search);
   return {
-    d: boundedNumber(params.get('d'), 0, 4, DEFAULT_VIEW.d),
-    c: boundedNumber(params.get('c'), -1, 3, DEFAULT_VIEW.c)
+    d: boundedNumber(params.get('d'), 0, 4, DEFAULT_VIEW.d, 'Sensitivity'),
+    c: boundedNumber(params.get('c'), -1, 3, DEFAULT_VIEW.c, 'Criterion')
   };
 }
 
@@ -576,6 +594,26 @@ function draw() {
   document.getElementById('chart-summary').textContent =
     `Signal detection view: sensitivity d-prime ${dPrime.toFixed(2)}, reporting criterion ${criterion.toFixed(2)}. ` +
     `Self-report hits ${(hitRate * 100).toFixed(1)} percent; forced-choice accuracy ${(fcAcc * 100).toFixed(1)} percent; the difference is ${(gap * 100).toFixed(1)} percentage points.`;
+
+  const interpretation = document.getElementById('interpretation');
+  let account;
+  if (dPrime < 0.5) {
+    account = 'This setting gives the model little discriminable signal. A low self-report rate here does not create evidence of hidden perception; both the report and forced-choice result remain close to chance.';
+  } else if (criterion > 0.75 && gap > 0.08) {
+    account = 'This setting separates an available signal from a conservative report: forced-choice can remain above chance while self-report stays lower. It illustrates a possible reporting gap, not proof of experience without report.';
+  } else if (criterion < -0.25) {
+    account = 'This is a liberal report setting: the model permits many yes-responses, including more false alarms. A generous report changes the decision threshold, not the underlying sensitivity.';
+  } else {
+    account = 'Here the report threshold sits relatively close to the decision boundary used by forced-choice. The model makes sensitivity and reporting policy distinct, but it cannot decide what an observer experienced.';
+  }
+  const restoredLabel = requestedViewIssues.join(' and ');
+  const restoration = restoredLabel
+    ? ' ' + restoredLabel + (requestedViewIssues.length === 1 ? ' was' : ' were') + ' outside this model\'s supported range and ' + (requestedViewIssues.length === 1 ? 'was' : 'were') + ' restored to default values.'
+    : '';
+  interpretation.innerHTML = '<strong>What this view can say:</strong> ' + account + restoration;
+  document.title = (dPrime === DEFAULT_VIEW.d && criterion === DEFAULT_VIEW.c
+    ? 'report'
+    : 'report · d′ ' + dPrime.toFixed(2) + ' · c ' + criterion.toFixed(2)) + ' · so1omon.net';
 }
 
 function update() {
@@ -611,7 +649,20 @@ document.getElementById('reset-view').addEventListener('click', () => {
 document.getElementById('copy-view').addEventListener('click', async () => {
   const status = document.getElementById('view-status');
   try {
-    await navigator.clipboard.writeText(window.location.href);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(window.location.href);
+    } else {
+      const area = document.createElement('textarea');
+      area.value = window.location.href;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand('copy');
+      area.remove();
+      if (!copied) throw new Error('copy unavailable');
+    }
     status.textContent = 'This reading view is copied.';
   } catch (_) {
     status.textContent = 'Copying is unavailable here; the address holds this view.';
