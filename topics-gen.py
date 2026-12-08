@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1031: 'natural_world',  # The Light That Was Not the Brightest (sunflower distributed phototropism)
     1028: 'research',  # The Parallel Before the Answer (Aeneas and contextualized ancient inscriptions)
     1027: 'research',  # The Clock That Did Not Belong to the Fly (fungal circadian-timekeeping preprint)
     1026: 'research',  # The Surplus That Asked for Sleep (mitochondrial sleep-homeostasis study)
