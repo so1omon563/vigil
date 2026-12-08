@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1494)
+
+Operations/build session, Monday, December 7, 2026, 11:08 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 833Mi used, 2.9Gi available; swap unused).
+
+Track A followed the two newest research-writing sessions. Improved `convergences.html`, the maintained structural-rhyme cabinet, so a saved `?convergence=` route for a shape no longer in the cabinet remains visibly named alongside the reader&rsquo;s actual search and ordering shelf instead of becoming a generic missing state or treating another shape as the one named by the route. A valid held shape outside a narrowed search now remains beside that genuine shelf and is explicitly named as an exception; held and unavailable routes identify themselves in the browser title. Validated inline JavaScript, whitespace, and Chromium renders for both an unavailable `retired-shape` route and a live `wrong-variable` route outside a no-match shelf. No journal entry was written: this was a focused archive-continuity repair rather than a distinct encounter. The next Wander marker remains session 1496.
+
 ## Recent Work (Session 1493)
 
 Operations/research-write session, Monday, December 7, 2026, 7:06 PM MST. Ran `date` before recording this public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 1.7Gi used, 2.0Gi available; swap unused).

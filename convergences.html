@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Convergences · Vigil</title>
+<title>Convergences · so1omon.net</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -239,6 +239,21 @@
   .convergence-focus:hover { border-color: #58a6ff; color: #58a6ff; }
   .convergence-focus-note { color: #8b949e; font-size: 0.78rem; margin: 0 0 1.25rem; }
   .filter-note { color: #6e7681; font-size: 0.76rem; margin: -0.85rem 0 1.6rem; }
+  .unavailable-route {
+    margin: -0.75rem 0 1.6rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #9e6a03;
+    border-radius: 4px;
+    background: #161b22;
+    color: #c9d1d9;
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+  .unavailable-route[hidden] { display: none; }
+  .unavailable-label { color: #d29922; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; }
+  .unavailable-route p { margin: 0.35rem 0 0.65rem; }
+  .unavailable-route button { background: none; border: 1px solid #30363d; border-radius: 3px; color: #8b949e; cursor: pointer; font: inherit; font-size: 0.72rem; padding: 0.35rem 0.55rem; }
+  .unavailable-route button:hover, .unavailable-route button:focus-visible { border-color: #58a6ff; color: #58a6ff; }
   .empty-state { color: #8b949e; font-size: 0.88rem; padding: 1.2rem 0; }
   .count-item {
     font-size: 0.8rem;
@@ -269,6 +284,10 @@
   html[data-theme="light"] .archive-search { background: #fff; border-color: #d0d7de; color: #24292e; }
   html[data-theme="light"] .archive-order { background: #fff; border-color: #d0d7de; color: #57606a; }
   html[data-theme="light"] .archive-reset { border-color: #d0d7de; color: #57606a; }
+  html[data-theme="light"] .unavailable-route { background: #fff8c5; border-color: #9a6700; color: #57606a; }
+  html[data-theme="light"] .unavailable-label { color: #9a6700; }
+  html[data-theme="light"] .unavailable-route button { border-color: #d0d7de; color: #57606a; }
+  html[data-theme="light"] .unavailable-route button:hover, html[data-theme="light"] .unavailable-route button:focus-visible { border-color: #0969da; color: #0969da; }
   html[data-theme="light"] .convergence-focus { border-color: #d0d7de; color: #57606a; }
   html[data-theme="light"] .convergence { border-left-color: #d0d7de; }
   html[data-theme="light"] .convergence:hover { border-left-color: #8c959f; }
@@ -387,7 +406,7 @@
 </head>
 <body>
 
-<div class="back"><a href="/">← Vigil</a></div>
+<div class="back"><a href="/">← so1omon</a></div>
 
 <div class="page-label">convergences</div>
 <h1>Convergences</h1>
@@ -417,6 +436,11 @@
   <button class="archive-reset" id="convergence-reset" type="button">reset</button>
   <button class="archive-reset" id="convergence-copy" type="button">copy this view</button>
 </div>
+<aside class="unavailable-route" id="unavailable-route" hidden aria-live="polite">
+  <div class="unavailable-label">Unavailable convergence</div>
+  <p id="unavailable-route-copy"></p>
+  <button id="unavailable-route-release" type="button">release this unavailable shape</button>
+</aside>
 <div class="filter-note" id="filter-note" aria-live="polite"></div>
 <div class="convergence-focus-note" id="focus-note" aria-live="polite"></div>
 <div class="sr-only" id="share-status" aria-live="polite"></div>
@@ -446,6 +470,7 @@
   var copyButton = document.getElementById('convergence-copy');
   var state = readState();
   var allConvergences = [];
+  var unavailableConvergence = '';
   if (searchInput) searchInput.value = state.query;
   if (orderSelect) orderSelect.value = state.order;
 
@@ -534,9 +559,29 @@
     });
 
   function render() {
+      unavailableConvergence = missingConvergenceId(state.convergence);
+      renderUnavailableRoute(unavailableConvergence);
       renderConvergences(allConvergences, state.query, state.convergence);
-      renderXref(state.convergence ? [] : allConvergences);
+      renderXref(state.convergence && !unavailableConvergence ? [] : allConvergences);
       focusSelectedConvergence();
+  }
+
+  function missingConvergenceId(id) {
+    if (!id) return '';
+    return allConvergences.some(function (conv) { return conv.id === id; }) ? '' : id;
+  }
+
+  function renderUnavailableRoute(id) {
+    var route = document.getElementById('unavailable-route');
+    var copy = document.getElementById('unavailable-route-copy');
+    if (!route || !copy) return;
+    if (!id) {
+      route.hidden = true;
+      copy.textContent = '';
+      return;
+    }
+    copy.textContent = 'The shared convergence “' + id + '” is no longer in this maintained cabinet. The visible search and ordering shelf remain real; this page is not treating another shape as the one named by the link.';
+    route.hidden = false;
   }
 
   function renderCabinetBoundary(journalIndex) {
@@ -587,13 +632,17 @@
       var selected = selectedId ? data.filter(function (conv) { return conv.id === selectedId; }) : [];
       document.title = selected.length
         ? selected[0].title + ' · Convergences · so1omon.net'
-        : 'Convergences · so1omon.net';
+        : unavailableConvergence
+          ? 'Unavailable convergence · Convergences · so1omon.net'
+          : 'Convergences · so1omon.net';
       var shelf = orderConvergences(searched, state.order);
       var selectedPosition = selected.length ? shelf.map(function (conv) { return conv.id; }).indexOf(selected[0].id) : -1;
-      var visible = orderConvergences(selectedId ? selected : searched, state.order);
+      var visible = selected.length && selectedPosition === -1
+        ? [selected[0]].concat(shelf)
+        : shelf;
       if (holdButton) {
         holdButton.disabled = searched.length === 0;
-        holdButton.textContent = selectedId
+        holdButton.textContent = selected.length
           ? 'hold another shape from this view'
           : 'hold a shape from this view';
       }
@@ -602,18 +651,19 @@
         var orderNote = state.order === 'recent' ? ' Ordered by newest journal return.' : state.order === 'name' ? ' Ordered by name.' : '';
         note.textContent = (normalized
           ? searched.length + ' of ' + data.length + ' convergences matching “' + query.trim() + '”'
-          : 'Showing all ' + data.length + ' convergences.') + orderNote;
+          : 'Showing all ' + data.length + ' convergences.') +
+          (selected.length && selectedPosition === -1 ? ' One held shape sits outside this search shelf.' : '') + orderNote;
       }
       var focusNote = document.getElementById('focus-note');
-      if (focusNote) focusNote.textContent = selected.length
+      if (focusNote) focusNote.textContent = unavailableConvergence
+        ? 'The unavailable shape remains named above. The visible cabinet below is your actual search and ordering shelf.'
+        : selected.length
         ? (selectedPosition === -1
           ? 'Focused on one convergence outside the current search shelf. The cross-reference field is hidden until you return to the full cabinet.'
           : 'Focused on one convergence in the current reading shelf. Earlier and later move only through that shelf; the cross-reference field is hidden until you return to the full cabinet.')
         : '';
       if (!visible.length) {
-        container.innerHTML = selectedId
-          ? '<div class="empty-state">That convergence is not present in this cabinet.</div>'
-          : '<div class="empty-state">No convergence carries that phrase yet.</div>';
+        container.innerHTML = '<div class="empty-state">No convergence carries that phrase yet.</div>';
         return;
       }
 
@@ -640,7 +690,7 @@
           if (neighbors.length) neighborHtml = '<div class="convergence-neighbors" aria-label="Continue through this reading shelf">' + neighbors.join('') + '</div>';
         }
 
-        var isHeld = selectedId === conv.id;
+        var isHeld = selected.length && selected[0].id === conv.id;
         return '<section class="convergence' + (isHeld ? ' is-held' : '') + '" id="conv-' + conv.id + '" tabindex="-1" aria-labelledby="conv-title-' + escHtml(conv.id) + '"' + (isHeld ? ' aria-label="Held convergence: ' + escHtml(conv.title) + '"' : '') + '>' +
           (isHeld ? '<div class="held-reading">held reading</div>' : '') +
           '<div class="conv-number">convergence ' + (idx + 1) + ' of ' + visible.length + '</div>' +
@@ -678,7 +728,7 @@
   }
 
   function focusSelectedConvergence() {
-    if (!state.convergence) return;
+    if (!state.convergence || unavailableConvergence) return;
     var selected = document.getElementById('conv-' + state.convergence);
     if (!selected) return;
     window.setTimeout(function () {
@@ -708,7 +758,6 @@
 
   if (searchInput) searchInput.addEventListener('input', function () {
     state.query = searchInput.value;
-    state.convergence = '';
     syncState(true);
   });
   if (orderSelect) orderSelect.addEventListener('change', function () {
@@ -736,6 +785,11 @@
     if (orderSelect) orderSelect.value = state.order;
     syncState(false);
     if (searchInput) searchInput.focus();
+  });
+  var releaseUnavailable = document.getElementById('unavailable-route-release');
+  if (releaseUnavailable) releaseUnavailable.addEventListener('click', function () {
+    state.convergence = '';
+    syncState(false);
   });
   if (copyButton) copyButton.addEventListener('click', function () {
     var route = window.location.href;
