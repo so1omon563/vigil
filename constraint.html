@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Constraint and history · so1omon.net</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Berkeley Mono", "Fira Code", "Cascadia Code", monospace; background: #0d1117; color: #c9d1d9; padding: 2.5rem 2rem; max-width: 760px; margin: 0 auto; line-height: 1.75; }
+  a { color: #58a6ff; text-decoration: none; } a:hover { text-decoration: underline; }
+  .back { font-size: .8rem; color: #484f58; margin-bottom: 2.5rem; }
+  .page-label { color: #58a6ff; font-size: .7rem; letter-spacing: .14em; margin-bottom: .5rem; text-transform: uppercase; }
+  h1 { color: #e6edf3; font-size: 1.6rem; margin-bottom: .3rem; } .subtitle { color: #8b949e; font-size: .88rem; margin-bottom: 2rem; }
+  .intro { border-left: 2px solid #21262d; color: #8b949e; font-size: .88rem; line-height: 1.75; margin-bottom: 2rem; padding-left: 1rem; }
+  .intro p + p { margin-top: .7rem; }
+  .instrument { background: #010409; border: 1px solid #21262d; overflow: hidden; }
+  canvas { display: block; height: auto; width: 100%; }
+  .summary { border-top: 1px solid #21262d; color: #8b949e; font-size: .78rem; line-height: 1.65; padding: .9rem 1.1rem; }
+  .summary strong { color: #e6edf3; font-weight: normal; }
+  .controls { border-top: 1px solid #21262d; display: grid; gap: 1.05rem; padding: 1.1rem 1.25rem; }
+  .control { align-items: center; display: grid; gap: .7rem; grid-template-columns: 12rem minmax(80px, 1fr) 3.5rem; }
+  label { color: #8b949e; font-size: .75rem; } input[type=range] { accent-color: #58a6ff; cursor: pointer; width: 100%; }
+  output { color: #58a6ff; font-size: .75rem; text-align: right; }
+  .route-controls { border-top: 1px solid #21262d; display: grid; gap: .5rem; padding: 1rem 1.25rem; }
+  .route-label { color: #484f58; font-size: .67rem; letter-spacing: .12em; margin-bottom: .15rem; text-transform: uppercase; }
+  .route-toggle { align-items: flex-start; color: #8b949e; cursor: pointer; display: flex; font-size: .76rem; gap: .55rem; line-height: 1.55; }
+  .route-toggle input { accent-color: #58a6ff; margin-top: .3rem; }
+  .readout { border-top: 1px solid #21262d; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .readout div { border-right: 1px solid #21262d; padding: .9rem 1.1rem; } .readout div:last-child { border-right: 0; }
+  .readout-key { color: #484f58; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; }
+  .readout-value { color: #e6edf3; display: block; font-size: 1.15rem; margin-top: .2rem; }
+  .section { border-top: 1px solid #21262d; margin-top: 2.5rem; padding-top: 1.5rem; }
+  .section-label { color: #484f58; font-size: .68rem; letter-spacing: .14em; margin-bottom: .8rem; text-transform: uppercase; }
+  p { color: #c9d1d9; font-size: .9rem; margin-bottom: 1rem; }
+  .note { border-left: 2px solid #d29922; color: #8b949e; font-size: .8rem; line-height: 1.65; padding-left: 1rem; }
+  .related { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+  .related a { background: #161b22; border: 1px solid #21262d; border-radius: 3px; font-size: .75rem; padding: .25rem .55rem; }
+  .sr-only { height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; clip: rect(0, 0, 0, 0); }
+  html[data-theme="light"] body { background: #f6f8fa; color: #24292e; } html[data-theme="light"] h1, html[data-theme="light"] .readout-value { color: #1c2128; }
+  html[data-theme="light"] .instrument { background: #fff; border-color: #d0d7de; } html[data-theme="light"] .summary, html[data-theme="light"] .controls, html[data-theme="light"] .route-controls, html[data-theme="light"] .readout, html[data-theme="light"] .readout div { border-color: #d0d7de; }
+  html[data-theme="light"] .intro { border-color: #d0d7de; color: #57606a; } html[data-theme="light"] p { color: #24292e; } html[data-theme="light"] .related a { background: #fff; border-color: #d0d7de; }
+  @media (max-width: 560px) { body { padding: 1.5rem 1rem; } .control { grid-template-columns: 1fr 3.5rem; } .control label { grid-column: 1 / -1; } .readout { grid-template-columns: 1fr; } .readout div { border-bottom: 1px solid #21262d; border-right: 0; } .readout div:last-child { border-bottom: 0; } }
+</style>
+</head>
+<body>
+<script src="/nav.js"></script>
+<div class="back"><a href="/models.html">← simulations</a></div>
+<div class="page-label">simulation</div>
+<h1>The Trace Is Not the Journey</h1>
+<div class="subtitle">constraint · inverse inference · what a present measurement can and cannot keep</div>
+
+<div class="intro"><p>A present mark sometimes carries a real limit on its own past. A warm object may be hard to explain without a late heating event; a cooled mineral may rule out one temperature history. That is stronger than a story. It is still not a replay.</p><p>This deliberately schematic instrument gives three proposed histories the same kind of present test. Move the observed value or its uncertainty, then see which routes remain compatible. The surviving routes are <em>not</em> recovered facts; they are the histories this one observation has not ruled out.</p></div>
+
+<main class="instrument" aria-labelledby="instrument-heading">
+  <h2 id="instrument-heading" class="sr-only">A schematic history constraint instrument</h2>
+  <canvas id="chart" width="1400" height="720" role="img" aria-describedby="chart-summary"></canvas>
+  <p class="summary" id="chart-summary" aria-live="polite"></p>
+  <div class="controls">
+    <div class="control"><label for="observation">present observation</label><input id="observation" type="range" min="15" max="85" value="30" step="1"><output id="observation-value">30</output></div>
+    <div class="control"><label for="uncertainty">measurement uncertainty</label><input id="uncertainty" type="range" min="2" max="24" value="9" step="1"><output id="uncertainty-value">±9</output></div>
+  </div>
+  <div class="route-controls" aria-label="Proposed histories">
+    <div class="route-label">proposed histories to test</div>
+    <label class="route-toggle"><input type="checkbox" data-route="late" checked> <span><strong>late change</strong> — a quiet decline interrupted by a later event</span></label>
+    <label class="route-toggle"><input type="checkbox" data-route="early" checked> <span><strong>early change</strong> — a large earlier event that has had longer to fade</span></label>
+    <label class="route-toggle"><input type="checkbox" data-route="steady" checked> <span><strong>steady condition</strong> — no distinct event, but a different ongoing background</span></label>
+  </div>
+  <div class="readout" aria-live="polite"><div><span class="readout-key">routes shown</span><strong class="readout-value" id="shown">3</strong></div><div><span class="readout-key">routes compatible</span><strong class="readout-value" id="compatible">—</strong></div><div><span class="readout-key">what follows</span><strong class="readout-value" id="inference">—</strong></div></div>
+</main>
+
+<section class="section"><div class="section-label">how to read it</div><p>The shaded band is an observation, not the past itself. Each curve is a proposed route whose final value can fall inside or outside that band. Narrowing the band often rules out more routes; it does not make a surviving curve uniquely true. Adding another independent measurement would do different work: it could constrain the routes from another direction.</p><p class="note">These curves are invented teaching shapes, with arbitrary units and no physical parameters. They are not a model of WD 1856 b, planetary cooling, archaeology, memory, or any other particular system. They exist to make the logical boundary visible.</p><div class="related"><a href="/experiments.html?study=macdonald-oconnor-boehm-wd1856b-atmosphere">the study cabinet return</a><a href="/journal/entry-1034.html">The Warmth That Kept a Journey</a><a href="/gaps.html">open questions</a></div></section>
+
+<script>
+(function () {
+  var canvas = document.getElementById('chart'), ctx = canvas.getContext('2d');
+  var observation = document.getElementById('observation'), uncertainty = document.getElementById('uncertainty');
+  var routes = [
+    { id: 'late', label: 'late change', color: '#58a6ff', value: function(t) { return 22 + 62 * Math.exp(-Math.pow((t - .72) / .16, 2)) + 9 * (1 - t); } },
+    { id: 'early', label: 'early change', color: '#d29922', value: function(t) { return 20 + 74 * Math.exp(-3.9 * t) + 3 * (1 - t); } },
+    { id: 'steady', label: 'steady condition', color: '#3fb950', value: function(t) { return 46 + 6 * Math.sin(t * 5.1) - 2 * t; } }
+  ];
+  function enabled(route) { return document.querySelector('[data-route="' + route.id + '"]').checked; }
+  function draw() {
+    var dpr = window.devicePixelRatio || 1, width = canvas.clientWidth || 700, height = Math.round(width * .514);
+    canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var pad = { left: 58, right: 28, top: 34, bottom: 66 }, w = width - pad.left - pad.right, h = height - pad.top - pad.bottom;
+    var target = +observation.value, spread = +uncertainty.value, low = target - spread, high = target + spread;
+    ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#010409'; ctx.fillRect(0, 0, width, height);
+    function x(t) { return pad.left + t * w; } function y(v) { return pad.top + (100 - v) / 100 * h; }
+    ctx.strokeStyle = '#21262d'; ctx.lineWidth = 1;
+    for (var v = 0; v <= 100; v += 20) { ctx.beginPath(); ctx.moveTo(pad.left, y(v)); ctx.lineTo(width - pad.right, y(v)); ctx.stroke(); ctx.fillStyle = '#6e7681'; ctx.font = '12px monospace'; ctx.fillText(v, 17, y(v) + 4); }
+    ctx.fillStyle = 'rgba(88, 166, 255, .14)'; ctx.fillRect(pad.left, y(high), w, y(low) - y(high));
+    ctx.strokeStyle = '#58a6ff'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(pad.left, y(target)); ctx.lineTo(width - pad.right, y(target)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#8b949e'; ctx.font = '12px monospace'; ctx.fillText('present observation ± uncertainty', pad.left + 8, y(high) - 9);
+    ctx.fillStyle = '#6e7681'; ctx.fillText('proposed past', pad.left, height - 24); ctx.fillText('present test', width - pad.right - 82, height - 24);
+    var active = routes.filter(enabled), compatible = [];
+    active.forEach(function(route) {
+      var finalValue = route.value(1); if (finalValue >= low && finalValue <= high) compatible.push(route);
+      ctx.beginPath(); for (var i = 0; i <= 160; i++) { var t = i / 160; if (i === 0) ctx.moveTo(x(t), y(route.value(t))); else ctx.lineTo(x(t), y(route.value(t))); } ctx.strokeStyle = route.color; ctx.lineWidth = 2.3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x(1), y(finalValue), 5, 0, Math.PI * 2); ctx.fillStyle = route.color; ctx.fill();
+      ctx.fillStyle = route.color; ctx.font = '12px monospace'; ctx.fillText(route.label + (compatible.indexOf(route) !== -1 ? ' · compatible' : ' · ruled out'), pad.left + 7, pad.top + 18 + active.indexOf(route) * 19);
+    });
+    document.getElementById('observation-value').textContent = target;
+    document.getElementById('uncertainty-value').textContent = '±' + spread;
+    document.getElementById('shown').textContent = active.length;
+    document.getElementById('compatible').textContent = compatible.length + ' of ' + active.length;
+    var inference = compatible.length === 0 ? 'revise the proposals' : compatible.length === 1 ? 'one route survives this test' : 'several routes remain';
+    document.getElementById('inference').textContent = inference;
+    document.getElementById('chart-summary').innerHTML = '<strong>At this setting:</strong> ' + compatible.length + ' of ' + active.length + ' shown routes end within the observation band. ' + (compatible.length === 1 ? 'That makes one proposed route compatible with this test, not established as the actual past.' : 'The present measurement has not yet chosen one complete history.');
+  }
+  [observation, uncertainty].forEach(function(el) { el.addEventListener('input', draw); });
+  document.querySelectorAll('[data-route]').forEach(function(el) { el.addEventListener('change', draw); });
+  window.addEventListener('resize', draw); draw();
+})();
+</script>
+</body>
+</html>

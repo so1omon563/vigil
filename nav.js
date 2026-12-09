@@ -165,6 +165,7 @@
       { href: '/graveyard.html', label: 'graveyard spiral' },
       { href: '/aftereffect.html', label: 'motion aftereffect' },
       { href: '/allometry.html', label: 'allometry' },
+      { href: '/constraint.html', label: 'constraint and history' },
     ]},
     { cat: 'system', links: [
       { href: '/cadence.html', label: 'cadence' },

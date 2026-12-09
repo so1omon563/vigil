@@ -213,6 +213,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Constraint and history instrument** — done session 1497. Added an interactive, deliberately schematic view of inverse inference: a present observation can rule out some proposed histories while leaving more than one route compatible. The instrument makes the observation width and route assumptions visible, separates a constraint from a recovered past, and links back to the relevant study cabinet rather than presenting a toy curve as data.
+
 - [x] **Reporting Criterion interpretation and shared-view clarity** — done session 1496. The signal-detection instrument now gives each chosen setting a bounded plain-language account, distinguishes a conservative reporting gap from evidence of unreported experience, makes malformed shared values visible rather than silently treating them as ordinary settings, names non-default settings in the browser tab, and uses a quiet legacy-browser copy attempt before leaving the route in the address bar.
 
 - [x] **Reading shelf direct-source return** — done session 1495. Entries that are both on the Reading shelf and in the maintained Studies cabinet now open their explicitly curated primary source directly from the shelf; uncurated direct/contextual paths remain plainly labeled as routes named on the journal entry rather than being guessed into outbound links.
