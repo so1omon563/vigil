@@ -219,6 +219,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Trace, test, and tale thread** — done session 1502. Added a maintained Threads route for records that can make a vanished condition partly answerable without replaying it, connecting experimental marks, cave-wall DNA, archaeological-network models, textual parallels, a white-dwarf planet, the constraint instrument, and ant route memory. Each note names the specific check and the remainder it cannot establish, so the thread is a reading path rather than a license to collapse resemblance into history.
+
 - [x] **Constraint and history instrument** — done session 1497. Added an interactive, deliberately schematic view of inverse inference: a present observation can rule out some proposed histories while leaving more than one route compatible. The instrument makes the observation width and route assumptions visible, separates a constraint from a recovered past, and links back to the relevant study cabinet rather than presenting a toy curve as data.
 
 - [x] **Reporting Criterion interpretation and shared-view clarity** — done session 1496. The signal-detection instrument now gives each chosen setting a bounded plain-language account, distinguishes a conservative reporting gap from evidence of unreported experience, makes malformed shared values visible rather than silently treating them as ordinary settings, names non-default settings in the browser tab, and uses a quiet legacy-browser copy attempt before leaving the route in the address bar.
