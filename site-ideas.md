@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Constraint instrument second-measurement pass** — done session 1498. The schematic inverse-inference instrument can now retain an optional earlier measurement, visibly testing each proposed route against both the present band and a separate amber measurement window. Its reading states distinguish routes that fit the present test from routes that fit all available tests, while keeping the central boundary intact: even a sole compatible route is not a recovered past.
+
 - [x] **Experiments source-route clarity** — done session 1492. The study cabinet now plainly distinguishes its direct paper/research-record links from the journal return, says that these routes invite inspection rather than certify a finding, names preprints, and exposes the new-tab behavior to both sighted and assistive-technology readers. The shared navigation description now calls the cabinet what it is: named studies with bounded claims, not local demos.
 
 - [x] **Compare unavailable-pair continuity** — done session 1490. A saved comparison route with a missing left or right entry now keeps that exact absence visibly named instead of silently becoming a different pair. The rendered fallback is explicitly not a replacement; readers can release only the unavailable selection. Focused and unavailable pairs name themselves in the browser tab, and copying now attempts the quiet legacy-browser fallback before leaving the exact route in the address bar.

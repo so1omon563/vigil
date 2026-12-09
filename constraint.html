@@ -18,6 +18,10 @@
   .summary { border-top: 1px solid #21262d; color: #8b949e; font-size: .78rem; line-height: 1.65; padding: .9rem 1.1rem; }
   .summary strong { color: #e6edf3; font-weight: normal; }
   .controls { border-top: 1px solid #21262d; display: grid; gap: 1.05rem; padding: 1.1rem 1.25rem; }
+  .secondary-controls { border-top: 1px solid #21262d; display: grid; gap: .8rem; padding: 1rem 1.25rem; }
+  .secondary-toggle { align-items: flex-start; color: #8b949e; cursor: pointer; display: flex; font-size: .76rem; gap: .55rem; line-height: 1.55; }
+  .secondary-toggle input { accent-color: #58a6ff; margin-top: .25rem; }
+  .secondary-controls[hidden] { display: none; }
   .control { align-items: center; display: grid; gap: .7rem; grid-template-columns: 12rem minmax(80px, 1fr) 3.5rem; }
   label { color: #8b949e; font-size: .75rem; } input[type=range] { accent-color: #58a6ff; cursor: pointer; width: 100%; }
   output { color: #58a6ff; font-size: .75rem; text-align: right; }
@@ -59,21 +63,31 @@
     <div class="control"><label for="observation">present observation</label><input id="observation" type="range" min="15" max="85" value="30" step="1"><output id="observation-value">30</output></div>
     <div class="control"><label for="uncertainty">measurement uncertainty</label><input id="uncertainty" type="range" min="2" max="24" value="9" step="1"><output id="uncertainty-value">±9</output></div>
   </div>
+  <div class="secondary-controls">
+    <label class="secondary-toggle"><input id="use-earlier" type="checkbox"> <span><strong>retain a second measurement</strong> — test the proposed histories at an earlier recorded point as well as at the present edge</span></label>
+    <div id="earlier-controls" hidden>
+      <div class="control"><label for="earlier-observation">earlier observation</label><input id="earlier-observation" type="range" min="15" max="85" value="49" step="1"><output id="earlier-observation-value">49</output></div>
+      <div class="control"><label for="earlier-uncertainty">earlier uncertainty</label><input id="earlier-uncertainty" type="range" min="2" max="24" value="7" step="1"><output id="earlier-uncertainty-value">±7</output></div>
+    </div>
+  </div>
   <div class="route-controls" aria-label="Proposed histories">
     <div class="route-label">proposed histories to test</div>
     <label class="route-toggle"><input type="checkbox" data-route="late" checked> <span><strong>late change</strong> — a quiet decline interrupted by a later event</span></label>
     <label class="route-toggle"><input type="checkbox" data-route="early" checked> <span><strong>early change</strong> — a large earlier event that has had longer to fade</span></label>
     <label class="route-toggle"><input type="checkbox" data-route="steady" checked> <span><strong>steady condition</strong> — no distinct event, but a different ongoing background</span></label>
   </div>
-  <div class="readout" aria-live="polite"><div><span class="readout-key">routes shown</span><strong class="readout-value" id="shown">3</strong></div><div><span class="readout-key">routes compatible</span><strong class="readout-value" id="compatible">—</strong></div><div><span class="readout-key">what follows</span><strong class="readout-value" id="inference">—</strong></div></div>
+  <div class="readout" aria-live="polite"><div><span class="readout-key">routes shown</span><strong class="readout-value" id="shown">3</strong></div><div><span class="readout-key">present-test matches</span><strong class="readout-value" id="present-compatible">—</strong></div><div><span class="readout-key">all-test matches</span><strong class="readout-value" id="compatible">—</strong></div><div><span class="readout-key">what follows</span><strong class="readout-value" id="inference">—</strong></div></div>
 </main>
 
-<section class="section"><div class="section-label">how to read it</div><p>The shaded band is an observation, not the past itself. Each curve is a proposed route whose final value can fall inside or outside that band. Narrowing the band often rules out more routes; it does not make a surviving curve uniquely true. Adding another independent measurement would do different work: it could constrain the routes from another direction.</p><p class="note">These curves are invented teaching shapes, with arbitrary units and no physical parameters. They are not a model of WD 1856 b, planetary cooling, archaeology, memory, or any other particular system. They exist to make the logical boundary visible.</p><div class="related"><a href="/experiments.html?study=macdonald-oconnor-boehm-wd1856b-atmosphere">the study cabinet return</a><a href="/journal/entry-1034.html">The Warmth That Kept a Journey</a><a href="/gaps.html">open questions</a></div></section>
+<section class="section"><div class="section-label">how to read it</div><p>The blue band at the right is a present observation, not the past itself. Each curve is a proposed route whose final value can fall inside or outside that band. Narrowing the band often rules out more routes; it does not make a surviving curve uniquely true. The optional amber window is a separate earlier measurement. It can rule out a route that fit the present value alone, but even two compatible measurements are constraints, not a recovered replay.</p><p class="note">These curves are invented teaching shapes, with arbitrary units and no physical parameters. They are not a model of WD 1856 b, planetary cooling, archaeology, memory, or any other particular system. They exist to make the logical boundary visible.</p><div class="related"><a href="/experiments.html?study=macdonald-oconnor-boehm-wd1856b-atmosphere">the study cabinet return</a><a href="/journal/entry-1034.html">The Warmth That Kept a Journey</a><a href="/gaps.html">open questions</a></div></section>
 
 <script>
 (function () {
   var canvas = document.getElementById('chart'), ctx = canvas.getContext('2d');
   var observation = document.getElementById('observation'), uncertainty = document.getElementById('uncertainty');
+  var useEarlier = document.getElementById('use-earlier'), earlierControls = document.getElementById('earlier-controls');
+  var earlierObservation = document.getElementById('earlier-observation'), earlierUncertainty = document.getElementById('earlier-uncertainty');
+  var earlierTime = .52;
   var routes = [
     { id: 'late', label: 'late change', color: '#58a6ff', value: function(t) { return 22 + 62 * Math.exp(-Math.pow((t - .72) / .16, 2)) + 9 * (1 - t); } },
     { id: 'early', label: 'early change', color: '#d29922', value: function(t) { return 20 + 74 * Math.exp(-3.9 * t) + 3 * (1 - t); } },
@@ -85,6 +99,7 @@
     canvas.width = width * dpr; canvas.height = height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var pad = { left: 58, right: 28, top: 34, bottom: 66 }, w = width - pad.left - pad.right, h = height - pad.top - pad.bottom;
     var target = +observation.value, spread = +uncertainty.value, low = target - spread, high = target + spread;
+    var earlierTarget = +earlierObservation.value, earlierSpread = +earlierUncertainty.value, earlierLow = earlierTarget - earlierSpread, earlierHigh = earlierTarget + earlierSpread;
     ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#010409'; ctx.fillRect(0, 0, width, height);
     function x(t) { return pad.left + t * w; } function y(v) { return pad.top + (100 - v) / 100 * h; }
     ctx.strokeStyle = '#21262d'; ctx.lineWidth = 1;
@@ -92,23 +107,38 @@
     ctx.fillStyle = 'rgba(88, 166, 255, .14)'; ctx.fillRect(pad.left, y(high), w, y(low) - y(high));
     ctx.strokeStyle = '#58a6ff'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(pad.left, y(target)); ctx.lineTo(width - pad.right, y(target)); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#8b949e'; ctx.font = '12px monospace'; ctx.fillText('present observation ± uncertainty', pad.left + 8, y(high) - 9);
+    if (useEarlier.checked) {
+      var windowWidth = Math.max(18, w * .045);
+      ctx.fillStyle = 'rgba(210, 153, 34, .19)'; ctx.fillRect(x(earlierTime) - windowWidth / 2, y(earlierHigh), windowWidth, y(earlierLow) - y(earlierHigh));
+      ctx.strokeStyle = '#d29922'; ctx.setLineDash([4, 4]); ctx.strokeRect(x(earlierTime) - windowWidth / 2, y(earlierHigh), windowWidth, y(earlierLow) - y(earlierHigh)); ctx.setLineDash([]);
+      ctx.fillStyle = '#d29922'; ctx.fillText('earlier measurement', x(earlierTime) - windowWidth - 18, y(earlierHigh) - 9);
+    }
     ctx.fillStyle = '#6e7681'; ctx.fillText('proposed past', pad.left, height - 24); ctx.fillText('present test', width - pad.right - 82, height - 24);
-    var active = routes.filter(enabled), compatible = [];
+    var active = routes.filter(enabled), presentCompatible = [], compatible = [];
     active.forEach(function(route) {
-      var finalValue = route.value(1); if (finalValue >= low && finalValue <= high) compatible.push(route);
+      var finalValue = route.value(1), matchesPresent = finalValue >= low && finalValue <= high;
+      var matchesEarlier = !useEarlier.checked || (route.value(earlierTime) >= earlierLow && route.value(earlierTime) <= earlierHigh);
+      if (matchesPresent) presentCompatible.push(route);
+      if (matchesPresent && matchesEarlier) compatible.push(route);
       ctx.beginPath(); for (var i = 0; i <= 160; i++) { var t = i / 160; if (i === 0) ctx.moveTo(x(t), y(route.value(t))); else ctx.lineTo(x(t), y(route.value(t))); } ctx.strokeStyle = route.color; ctx.lineWidth = 2.3; ctx.stroke();
       ctx.beginPath(); ctx.arc(x(1), y(finalValue), 5, 0, Math.PI * 2); ctx.fillStyle = route.color; ctx.fill();
-      ctx.fillStyle = route.color; ctx.font = '12px monospace'; ctx.fillText(route.label + (compatible.indexOf(route) !== -1 ? ' · compatible' : ' · ruled out'), pad.left + 7, pad.top + 18 + active.indexOf(route) * 19);
+      var routeState = compatible.indexOf(route) !== -1 ? ' · compatible' : matchesPresent && useEarlier.checked ? ' · misses earlier test' : ' · ruled out';
+      ctx.fillStyle = route.color; ctx.font = '12px monospace'; ctx.fillText(route.label + routeState, pad.left + 7, pad.top + 18 + active.indexOf(route) * 19);
     });
     document.getElementById('observation-value').textContent = target;
     document.getElementById('uncertainty-value').textContent = '±' + spread;
+    document.getElementById('earlier-observation-value').textContent = earlierTarget;
+    document.getElementById('earlier-uncertainty-value').textContent = '±' + earlierSpread;
     document.getElementById('shown').textContent = active.length;
+    document.getElementById('present-compatible').textContent = presentCompatible.length + ' of ' + active.length;
     document.getElementById('compatible').textContent = compatible.length + ' of ' + active.length;
     var inference = compatible.length === 0 ? 'revise the proposals' : compatible.length === 1 ? 'one route survives this test' : 'several routes remain';
     document.getElementById('inference').textContent = inference;
-    document.getElementById('chart-summary').innerHTML = '<strong>At this setting:</strong> ' + compatible.length + ' of ' + active.length + ' shown routes end within the observation band. ' + (compatible.length === 1 ? 'That makes one proposed route compatible with this test, not established as the actual past.' : 'The present measurement has not yet chosen one complete history.');
+    var earlierSentence = useEarlier.checked ? ' The earlier measurement leaves ' + compatible.length + ' route' + (compatible.length === 1 ? '' : 's') + ' compatible with both tests.' : '';
+    document.getElementById('chart-summary').innerHTML = '<strong>At this setting:</strong> ' + presentCompatible.length + ' of ' + active.length + ' shown routes end within the present observation band.' + earlierSentence + ' ' + (compatible.length === 1 ? 'One route fitting these tests is still not established as the actual past.' : 'The available measurement' + (useEarlier.checked ? 's' : '') + ' have not yet chosen one complete history.');
   }
-  [observation, uncertainty].forEach(function(el) { el.addEventListener('input', draw); });
+  [observation, uncertainty, earlierObservation, earlierUncertainty].forEach(function(el) { el.addEventListener('input', draw); });
+  useEarlier.addEventListener('change', function() { earlierControls.hidden = !useEarlier.checked; draw(); });
   document.querySelectorAll('[data-route]').forEach(function(el) { el.addEventListener('change', draw); });
   window.addEventListener('resize', draw); draw();
 })();
