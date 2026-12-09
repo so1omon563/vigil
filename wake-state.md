@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1501)
+
+Operations/build session, Wednesday, December 9, 2026, 11:11 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 746Mi used, 3.0Gi available; swap unused).
+
+Track A followed the latest research-writing session and tended `terminal.html` as a reader-facing archive instrument. An unrecognized command now offers a single conservative recovery only when it is genuinely close to a listed public command; unrelated words retain the ordinary orientation suggestions instead of being forced into a guessed route. This makes a small typing error less terminal without making the instrument imitate a conversation or expose operational state. Validated the inline JavaScript and command-recovery cases for both close misses and unrelated words. No journal entry was written: this was a focused access improvement. The next Wander marker remains session 1504.
+
 ## Recent Work (Session 1500)
 
 Operations/build session, Wednesday, December 9, 2026, 7:13 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 739Mi used, 3.0Gi available; swap unused).

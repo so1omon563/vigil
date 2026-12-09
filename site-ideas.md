@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Terminal bounded command recovery** — done session 1501. A misspelled public terminal command now offers a conservative nearest known command only when the match is close; unrelated words still receive the ordinary orientation paths. The terminal remains a map rather than an attempted conversation.
+
 - [x] **Reading unavailable-encounter continuity** — done session 1500. A saved `?entry=` route that no longer belongs to the research reading index now remains visibly named beside the reader's real subject/search/sort shelf instead of being silently discarded. The reader can release only that unavailable destination, while held and unavailable reading routes name themselves in the browser tab.
 
 - [x] **Constraint instrument second-measurement pass** — done session 1498. The schematic inverse-inference instrument can now retain an optional earlier measurement, visibly testing each proposed route against both the present band and a separate amber measurement window. Its reading states distinguish routes that fit the present test from routes that fit all available tests, while keeping the central boundary intact: even a sole compatible route is not a recovered past.

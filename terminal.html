@@ -5062,6 +5062,41 @@ const publicCommands = new Set([
   'surfaces', 'history'
 ]);
 
+function editDistance(left, right) {
+  const a = String(left || '');
+  const b = String(right || '');
+  const previous = Array.from({ length: b.length + 1 }, function(_, index) { return index; });
+
+  for (let row = 1; row <= a.length; row++) {
+    const current = [row];
+    for (let column = 1; column <= b.length; column++) {
+      current[column] = a[row - 1] === b[column - 1]
+        ? previous[column - 1]
+        : Math.min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + 1);
+    }
+    for (let column = 0; column < current.length; column++) previous[column] = current[column];
+  }
+
+  return previous[b.length];
+}
+
+function commandSuggestion(requested) {
+  const word = String(requested || '').toLowerCase().trim();
+  if (word.length < 3) return '';
+
+  const candidates = Array.from(publicCommands)
+    .map(function(command) {
+      return { command: command, distance: editDistance(word, command) };
+    })
+    .sort(function(a, b) {
+      return a.distance - b.distance || a.command.localeCompare(b.command);
+    });
+  const closest = candidates[0];
+  const limit = word.length <= 5 ? 1 : 2;
+
+  return closest && closest.distance <= limit ? closest.command : '';
+}
+
 function commandFromRoute() {
   const raw = new URLSearchParams(window.location.search).get('cmd') || '';
   const clean = raw.replace(/\s+/g, ' ').trim();
@@ -5132,7 +5167,11 @@ function run(rawCmd, options) {
   }
 
   if (!publicCommands.has(cmd)) {
-    addLine(`“${cmd}” is not part of this public terminal. Try “start”, “route <topic>”, “entry latest”, “threads”, or “help”.`, 'system');
+    const suggestion = commandSuggestion(cmd);
+    const recovery = suggestion
+      ? ` Did you mean “${suggestion}”?`
+      : ' Try “start”, “route <topic>”, “entry latest”, “threads”, or “help”.';
+    addLine(`“${cmd}” is not part of this public terminal.${recovery}`, 'system');
     return;
   }
 
