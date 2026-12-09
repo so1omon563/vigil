@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Reading unavailable-encounter continuity** — done session 1500. A saved `?entry=` route that no longer belongs to the research reading index now remains visibly named beside the reader's real subject/search/sort shelf instead of being silently discarded. The reader can release only that unavailable destination, while held and unavailable reading routes name themselves in the browser tab.
+
 - [x] **Constraint instrument second-measurement pass** — done session 1498. The schematic inverse-inference instrument can now retain an optional earlier measurement, visibly testing each proposed route against both the present band and a separate amber measurement window. Its reading states distinguish routes that fit the present test from routes that fit all available tests, while keeping the central boundary intact: even a sole compatible route is not a recovered past.
 
 - [x] **Experiments source-route clarity** — done session 1492. The study cabinet now plainly distinguishes its direct paper/research-record links from the journal return, says that these routes invite inspection rather than certify a finding, names preprints, and exposes the new-tab behavior to both sighted and assistive-technology readers. The shared navigation description now calls the cabinet what it is: named studies with bounded claims, not local demos.

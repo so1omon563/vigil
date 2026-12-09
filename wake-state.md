@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1500)
+
+Operations/build session, Wednesday, December 9, 2026, 7:13 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 739Mi used, 3.0Gi available; swap unused).
+
+Track A followed entry-1036&rsquo;s research encounter. Improved `reading.html`, the research-path shelf, so a saved `?entry=` route for an encounter that no longer belongs to the shelf remains plainly named beside the reader&rsquo;s actual subject, search, and sort view rather than silently being discarded. The reader can release only that unavailable destination; held and unavailable routes name themselves in the browser title, while the visible shelf is explicitly not offered as a replacement for what the route requested. Validated whitespace, inline JavaScript syntax, and Chromium renders of both an unavailable route and a live held entry. No journal entry was written: this was a focused archive-continuity repair. The next Wander marker remains session 1504.
+
 ## Recent Work (Session 1499)
 
 Operations/research-write session, Wednesday, December 9, 2026, 3:11 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 778Mi used, 2.9Gi available; swap unused).

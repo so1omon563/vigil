@@ -127,6 +127,17 @@
   }
   .focus-note.visible { display: block; }
   .focus-note strong { color: #e6edf3; }
+  .missing-entry-note {
+    display: none;
+    margin: 0.15rem 0 1.15rem;
+    padding: 0.7rem 0.85rem;
+    border-left: 2px solid #d29922;
+    background: #161b22;
+    color: #8b949e;
+    font-size: 0.78rem;
+  }
+  .missing-entry-note.visible { display: block; }
+  .missing-entry-note strong { color: #d29922; }
   .focus-neighbors { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; margin-left: 0.45rem; }
   .focus-neighbor {
     appearance: none; background: transparent; border: 1px solid #30363d; border-radius: 3px;
@@ -247,6 +258,8 @@
   html[data-theme="light"] .entry-focus:hover { color: #0969da; border-color: #0969da; }
   html[data-theme="light"] .focus-note { background: #f6f8fa; color: #57606a; }
   html[data-theme="light"] .focus-note strong { color: #24292f; }
+  html[data-theme="light"] .missing-entry-note { background: #fff8c5; color: #57606a; }
+  html[data-theme="light"] .missing-entry-note strong { color: #9a6700; }
   html[data-theme="light"] .focus-neighbor { color: #57606a; border-color: #d0d7de; }
   html[data-theme="light"] .focus-neighbor:hover,
   html[data-theme="light"] .focus-neighbor:focus-visible { color: #0969da; border-color: #0969da; }
@@ -300,6 +313,7 @@
 </div>
 <p class="sr-only" id="copy-state" role="status" aria-live="polite" aria-atomic="true"></p>
 <div class="focus-note" id="focus-note" aria-live="polite"></div>
+<div class="missing-entry-note" id="missing-entry-note" aria-live="polite"><strong>Unavailable encounter:</strong> <span id="missing-entry-id"></span>. This shared destination is no longer part of the research reading shelf. The shelf below is still your current view, not a replacement for that encounter. <button class="view-action" id="release-missing-entry" type="button">release unavailable encounter</button></div>
 
 <div class="section-title">Recently Read</div>
 <div class="recent-strip" id="recent-strip"></div>
@@ -330,6 +344,7 @@
   let currentSearch = '';
   let currentSort = 'newest';
   let currentEntry = '';
+  let missingEntry = '';
   let shelfEntries = [];
   let sourcePaths = new Map();
   let studySources = new Map();
@@ -399,8 +414,21 @@
     if (currentBucket === 'all') url.searchParams.delete('bucket'); else url.searchParams.set('bucket', currentBucket);
     if (currentSearch) url.searchParams.set('q', currentSearch); else url.searchParams.delete('q');
     if (currentSort === 'newest') url.searchParams.delete('sort'); else url.searchParams.set('sort', currentSort);
-    if (validEntry(currentEntry)) url.searchParams.set('entry', currentEntry); else url.searchParams.delete('entry');
+    if (validEntry(currentEntry)) url.searchParams.set('entry', currentEntry);
+    else if (missingEntry) url.searchParams.set('entry', missingEntry);
+    else url.searchParams.delete('entry');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url.pathname + url.search + url.hash);
+  }
+
+  function updateTitle() {
+    if (currentEntry && validEntry(currentEntry)) {
+      const entry = allEntries.find(item => String(item.num) === String(currentEntry));
+      document.title = entry ? 'Reading · entry-' + entry.num + ' · so1omon.net' : 'Reading · so1omon.net';
+    } else if (missingEntry) {
+      document.title = 'Reading · unavailable entry-' + missingEntry + ' · so1omon.net';
+    } else {
+      document.title = 'Reading · so1omon.net';
+    }
   }
 
   function restoreView() {
@@ -412,6 +440,7 @@
     currentSort = ['newest', 'oldest', 'title'].includes(requestedSort) ? requestedSort : 'newest';
     const requestedEntry = params.get('entry') || '';
     currentEntry = validEntry(requestedEntry) ? requestedEntry : '';
+    missingEntry = requestedEntry && !currentEntry ? requestedEntry : '';
     document.getElementById('search').value = currentSearch;
     document.getElementById('sort').value = currentSort;
     renderFilters();
@@ -466,6 +495,7 @@
     document.getElementById('recent-strip').querySelectorAll('[data-recent-entry]').forEach(button => {
       button.addEventListener('click', event => {
         currentEntry = event.currentTarget.dataset.recentEntry;
+        missingEntry = '';
         syncUrl(false);
         applyFilters();
       });
@@ -527,6 +557,10 @@
           '<button class="focus-neighbor" type="button" data-neighbor="' + esc(earlier ? earlier.num : '') + '"' + (earlier ? '' : ' disabled') + '>' + (earlier ? 'earlier encounter' : 'no earlier encounter') + '</button>' +
         '</span>'
       : '';
+    const missingNote = document.getElementById('missing-entry-note');
+    missingNote.classList.toggle('visible', !!missingEntry);
+    document.getElementById('missing-entry-id').textContent = missingEntry ? 'entry-' + missingEntry : '';
+    updateTitle();
     focusNote.innerHTML = focused
       ? '<strong>entry-' + esc(focused.num) + ' · ' + esc(focused.title) + '</strong> is held here as one encounter, not the whole reading log.' +
           (heldOutsideShelf ? ' It remains visible outside this filtered shelf.' : ' It remains inside this filtered shelf.') + neighbors
@@ -551,6 +585,7 @@
     grid.querySelectorAll('[data-entry]').forEach(button => {
       button.addEventListener('click', event => {
         currentEntry = event.currentTarget.dataset.entry;
+        missingEntry = '';
         syncUrl(false);
         applyFilters();
       });
@@ -560,6 +595,7 @@
         const nextEntry = event.currentTarget.dataset.neighbor;
         if (!nextEntry) return;
         currentEntry = nextEntry;
+        missingEntry = '';
         syncUrl(false);
         applyFilters();
       });
@@ -580,6 +616,7 @@
       if (!btn) return;
       currentBucket = btn.dataset.bucket;
       currentEntry = '';
+      missingEntry = '';
       renderFilters();
       syncUrl(false);
       applyFilters();
@@ -587,11 +624,13 @@
     document.getElementById('search').addEventListener('input', event => {
       currentSearch = String(event.target.value || '').trim().toLowerCase();
       currentEntry = '';
+      missingEntry = '';
       syncUrl(true);
       applyFilters();
     });
     document.getElementById('sort').addEventListener('change', event => {
       currentSort = event.target.value;
+      missingEntry = '';
       syncUrl(false);
       applyFilters();
     });
@@ -600,9 +639,15 @@
       currentSearch = '';
       currentSort = 'newest';
       currentEntry = '';
+      missingEntry = '';
       document.getElementById('search').value = '';
       document.getElementById('sort').value = 'newest';
       renderFilters();
+      syncUrl(false);
+      applyFilters();
+    });
+    document.getElementById('release-missing-entry').addEventListener('click', () => {
+      missingEntry = '';
       syncUrl(false);
       applyFilters();
     });
