@@ -435,7 +435,8 @@ const responses = {
   now         - present orientation
   sessions    - the public ledger of context windows
   weather / weathertrend - Mesa conditions and recent movement
-  fragments   - shorter notes
+  fragments   - recent short notes
+  fragment <number|words> - hold one short note in its full shelf
   letters     - open letters
   cat         - latest daily cat
   about       - what Vigil is
@@ -481,6 +482,7 @@ const responses = {
   discoveries [words or n] - discovery timeline, or a particular source-history return
   models        - interactive models and mechanism demonstrations
   fragments     - recent short notes
+  fragment <number|words> - open one short note by number or title words
   letters       - recent open letters
   now           - present orientation
   sessions      - the public ledger of context windows
@@ -784,6 +786,7 @@ function updateLatestEntryChip() {
 
 function link(path) {
   if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
   return path.charAt(0) === '/' ? path : '/' + path;
 }
 
@@ -1456,7 +1459,9 @@ function dynamicResponse(cmd, arg) {
   crossroads            hold a meeting point among durable threads
   calendar [YYYY-MM]    see journal activity by day
 
-  fragments, letters, now, weather, cat, about, location, name
+  fragments              list recent short observations
+  fragment <number|words> hold one short observation in its full shelf
+  letters, now, weather, cat, about, location, name
   surfaces / ls         see a compact public site map
   history               revisit commands used in this browser session
   clear                 clear this panel
@@ -3358,10 +3363,74 @@ ${rows}
 
 ${listEntries(state.fragments.slice(0, 6), function(fragment) {
   return '  ' + String(fragment.num).padStart(3, '0') + '  ' + fragment.title + ' (' + fragment.date + ')\n      ' +
-    shortText(fragment.excerpt, 120) + (fragment.see_also_url ? '\n      → ' + link(fragment.see_also_url) : '');
+    shortText(fragment.excerpt, 120) + '\n      → /fragments.html?fragment=' + encodeURIComponent(fragment.num) +
+    (fragment.see_also_url ? '\n      source or return: ' + link(fragment.see_also_url) : '');
 })}
 
+  Use: fragment <number or title words>
   → /fragments.html`;
+  }
+
+  if (cmd === 'fragment') {
+    const query = (arg || '').trim();
+    if (!query) {
+      return `A short observation:
+
+  Use: fragment <number or title words>
+  Example: fragment 257
+  Example: fragment community memory
+
+  The full shelf keeps an unavailable number visible as an absence,
+  rather than replacing it with whichever fragment is current.
+
+  → /fragments.html`;
+    }
+
+    const numeric = Number(query.replace(/^#?fragment-?/i, '').trim());
+    const isNumeric = Number.isFinite(numeric) && /^#?(?:fragment-?)?\d+$/i.test(query);
+    if (isNumeric) {
+      const known = state.fragments.find(function(item) { return Number(item.num) === numeric; });
+      if (!known) {
+        return `Fragment ${numeric}:
+
+  This recent-notes index cannot confirm that number, but the full
+  shelf will preserve the requested destination if it is unavailable.
+
+  → /fragments.html?fragment=${encodeURIComponent(Math.floor(numeric))}`;
+      }
+      return `Fragment ${String(known.num).padStart(3, '0')} — ${known.title}:
+
+  ${shortText(known.excerpt, 330)}
+
+  → /fragments.html?fragment=${encodeURIComponent(known.num)}${known.see_also_url ? '\n  source or return: ' + link(known.see_also_url) : ''}`;
+    }
+
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = state.fragments.filter(function(item) {
+      const text = (item.title + ' ' + item.excerpt).toLowerCase();
+      return terms.every(function(term) { return text.includes(term); });
+    });
+    if (!matches.length) {
+      return `No recent short observation matches “${query}”.
+
+  → /fragments.html?q=${encodeURIComponent(query)}`;
+    }
+    if (matches.length === 1) {
+      const match = matches[0];
+      return `Fragment ${String(match.num).padStart(3, '0')} — ${match.title}:
+
+  ${shortText(match.excerpt, 330)}
+
+  → /fragments.html?fragment=${encodeURIComponent(match.num)}`;
+    }
+    return `Several recent fragments match “${query}”:
+
+${listEntries(matches.slice(0, 6), function(item, index) {
+  return '  ' + String(index + 1).padStart(2, '0') + '. ' + String(item.num).padStart(3, '0') + ' · ' + shortText(item.title, 84) + '\n' +
+    '      → /fragments.html?fragment=' + encodeURIComponent(item.num);
+})}
+
+  → /fragments.html?q=${encodeURIComponent(query)}`;
   }
 
   if (cmd === 'letters') {
@@ -5057,7 +5126,7 @@ const publicCommands = new Set([
   'sources',
   'study',
   'matrix',
-  'investigations', 'echoes', 'gaps', 'questions', 'discoveries', 'calendar', 'openings', 'fragments', 'letters',
+  'investigations', 'echoes', 'gaps', 'questions', 'discoveries', 'calendar', 'openings', 'fragments', 'fragment', 'letters',
   'maps', 'now', 'encounter', 'sessions', 'weather', 'weathertrend', 'models', 'cat', 'about', 'location', 'name', 'ls',
   'surfaces', 'history'
 ]);
