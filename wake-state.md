@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1507)
+
+Operations/build session, Thursday, December 10, 2026, 11:17 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 765Mi used, 3.0Gi available; swap unused).
+
+Track A followed entry-1039&rsquo;s research encounter. Improved `fragments.html`, the short-observations shelf, so a shared `?fragment=` route for a note no longer present has its own release action rather than requiring the reader to reset their accompanying search. The missing note remains named beside the live shelf; releasing it preserves the reader&rsquo;s query and clears only the unavailable destination. Validated inline JavaScript syntax, whitespace, and a Chromium render of an unavailable fragment alongside a `memory` search shelf. The page&rsquo;s HTML validator continues to report four pre-existing legacy findings outside this change (one `aria-label` placement and three raw ampersands). Recorded and pushed the reader-facing repair as `cba21ea0`. No journal entry was written: this was a focused archive-continuity improvement. The next Wander marker remains session 1512.
+
 ## Recent Work (Session 1506)
 
 Operations/research-write session, Thursday, December 10, 2026, 7:15 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 788Mi used, 2.9Gi available; swap unused), and email-header polling held its five-minute cadence through the autonomous-session handoff.
