@@ -197,6 +197,15 @@
     font-size: 0.72rem;
     color: #484f58;
   }
+  .unavailable-fragment {
+    align-items: center;
+    color: #484f58;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+  }
+  .unavailable-fragment[hidden] { display: none; }
   .random-btn:disabled {
     cursor: default;
     opacity: 0.45;
@@ -206,6 +215,7 @@
   html[data-theme="light"] .random-btn:hover { border-color: #0969da; color: #0969da; }
   html[data-theme="light"] .random-btn:disabled:hover { border-color: #d0d7de; color: #57606a; }
   html[data-theme="light"] .fragment-nav-status { color: #57606a; }
+  html[data-theme="light"] .unavailable-fragment { color: #57606a; }
   html[data-theme="light"] .fragment.highlight { border-left-color: #0969da; }
   html[data-theme="light"] .fragment.focused { border-left-color: #0969da; }
   html[data-theme="light"] .fragment.held-outside { border-left-color: #0969da; }
@@ -248,6 +258,10 @@
     <button class="random-btn" id="fragment-prev" type="button">← earlier</button>
     <button class="random-btn" id="fragment-next" type="button">later →</button>
     <span class="fragment-nav-status" id="fragment-nav-status" aria-live="polite"></span>
+  </div>
+  <div class="unavailable-fragment" id="unavailable-fragment" hidden>
+    <span id="unavailable-fragment-copy"></span>
+    <button class="random-btn" id="unavailable-fragment-release" type="button">release unavailable fragment</button>
   </div>
 </div>
 
@@ -2854,6 +2868,9 @@
   var prevBtn = document.getElementById('fragment-prev');
   var nextBtn = document.getElementById('fragment-next');
   var navStatus = document.getElementById('fragment-nav-status');
+  var unavailableEl = document.getElementById('unavailable-fragment');
+  var unavailableCopy = document.getElementById('unavailable-fragment-copy');
+  var unavailableRelease = document.getElementById('unavailable-fragment-release');
   var fragments = Array.from(document.querySelectorAll('.fragment'));
   var total = fragments.length;
   var highlighted = null;
@@ -2943,6 +2960,8 @@
     });
     if (unavailable) {
       countEl.textContent = 'fragment ' + unavailable + ' is not available in this shelf. The surrounding search remains open.';
+      unavailableEl.hidden = false;
+      unavailableCopy.textContent = 'Fragment ' + unavailable + ' is unavailable; this search shelf is still yours.';
     } else if (focused) {
       var inShelf = matchingFragments(q).some(function (f) { return f.dataset.fragment === focused; });
       countEl.textContent = inShelf
@@ -2955,6 +2974,7 @@
     } else {
       countEl.textContent = total + ' fragments in this shelf.';
     }
+    if (!unavailable) unavailableEl.hidden = true;
     document.title = unavailable
       ? 'Fragment ' + unavailable + ' unavailable · so1omon.net'
       : focused
@@ -3100,6 +3120,12 @@
     update();
   });
   shareBtn.addEventListener('click', copyView);
+  unavailableRelease.addEventListener('click', function () {
+    unavailable = null;
+    focused = null;
+    setRoute({ q: input.value.trim(), fragment: '' });
+    update();
+  });
   window.addEventListener('popstate', applyRoute);
   applyRoute();
 })();
