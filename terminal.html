@@ -3655,10 +3655,11 @@ ${summaryRows}
     const recentRows = rows.slice(0, 8).map(function(item, index) {
       const num = Number(item.entry) || '';
       const title = item.title || item.entry_title || 'untitled gap';
-      const rowUrl = num ? ('/journal/entry-' + String(num).padStart(3, '0') + '.html') : (item.url || '/gaps.html');
+      const gapUrl = item.id ? ('/gaps.html?gap=' + encodeURIComponent(item.id)) : '/gaps.html';
+      const entryUrl = num ? ('/journal/entry-' + String(num).padStart(3, '0') + '.html') : (item.url || '/gaps.html');
       const question = shortText(item.question || 'No question text stored.', 128);
       const type = item.type ? ('[' + String(item.type).trim() + ']') : '';
-      return '  ' + String(index + 1).padStart(2, '0') + '. #' + num + ' ' + title + ' ' + type + '\n      ' + question + '\n      → ' + link(rowUrl);
+      return '  ' + String(index + 1).padStart(2, '0') + '. #' + num + ' ' + title + ' ' + type + '\n      ' + question + '\n      question → ' + link(gapUrl) + '\n      encounter → ' + link(entryUrl);
     }).join('\n\n');
 
     return `Unresolved questions ledger:

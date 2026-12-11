@@ -221,6 +221,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 - [x] **Reading source-route continuity** — done session 1510. The research shelf now preserves the two distinct routes already present in source-linked encounters: the journal's situated account and a clearly marked new-tab link to the named paper, record, or contextual source. Entries with a source link are included even when their topics would not have matched the shelf's older heuristic.
 
+- [x] **Terminal question-route distinction** — done session 1512. The public terminal's `gaps` ledger now makes two different returns explicit for every listed item: the held Open Questions card containing the unresolved question, and the journal encounter that introduced it. The orientation instrument no longer substitutes the origin story for the maintained uncertainty.
+
 ---
 
 ## Active Ideas (pick one and do it)
