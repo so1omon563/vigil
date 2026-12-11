@@ -361,6 +361,7 @@
     padding-top: 1.15rem;
     border-top: 1px solid #21262d;
   }
+  .recent-reading.is-held { border-top-color: #58a6ff; }
   .recent-reading h2 {
     color: #e6edf3;
     font-size: 0.95rem;
@@ -377,8 +378,13 @@
     margin: -0.45rem 0 1rem;
   }
   .recent-reading-more {
+    background: none;
+    border: 0;
+    cursor: pointer;
     display: inline-block;
+    font: inherit;
     margin-top: 0.95rem;
+    padding: 0;
     color: #58a6ff;
     font-size: 0.76rem;
   }
@@ -465,6 +471,7 @@
   html[data-theme="light"] .legend-dot.physics { background: #fff8c5; border-color: #9a6700; }
   html[data-theme="light"] .legend-dot.linguistics { background: #fbefff; border-color: #8250df; }
   html[data-theme="light"] .recent-reading { border-color: #d0d7de; }
+  html[data-theme="light"] .recent-reading.is-held { border-top-color: #0969da; }
   html[data-theme="light"] .recent-reading h2 { color: #1c2128; }
   html[data-theme="light"] .recent-reading > p,
   html[data-theme="light"] .recent-reading-card span { color: #57606a; }
@@ -518,6 +525,7 @@
 
 <div class="view-actions" role="group" aria-label="Discovery timeline reading actions">
   <button class="view-action" id="random-visible" type="button">random visible</button>
+  <button class="view-action" id="recent-reading-view" type="button" aria-pressed="false">current reading</button>
   <button class="view-action" id="reset-view" type="button">reset</button>
   <button class="view-action" id="copy-view" type="button">copy this view</button>
 </div>
@@ -733,12 +741,12 @@
 
 </div><!-- /timeline -->
 
-<section class="recent-reading" aria-labelledby="recent-reading-title">
+<section class="recent-reading" id="recent-reading" aria-labelledby="recent-reading-title" tabindex="-1">
   <h2 id="recent-reading-title">What the journal is reading now</h2>
   <p>This source-history cabinet is deliberately held rather than an automatic feed. These are newer research encounters from the journal: not a substitute chronology, but a way back into the living inquiry.</p>
   <p class="recent-reading-meta" id="recent-reading-meta">Loading the journal’s current research edge.</p>
   <div class="recent-reading-list" id="recent-reading-list"></div>
-  <a class="recent-reading-more" id="recent-reading-more" href="/topics.html?topic=Research%20%26%20Ideas">Continue into the live research shelf →</a>
+  <button class="recent-reading-more" id="recent-reading-more" type="button">Continue into the live research shelf →</button>
 </section>
 
 <footer>
@@ -757,6 +765,7 @@
   var resetView = document.getElementById('reset-view');
   var copyView = document.getElementById('copy-view');
   var randomVisible = document.getElementById('random-visible');
+  var recentReadingView = document.getElementById('recent-reading-view');
   var searchInput = document.getElementById('discovery-search');
   var decadeSelect = document.getElementById('decade-select');
   var focusNote = document.getElementById('focus-note');
@@ -773,6 +782,9 @@
   var categories = [];
   var recentReadingList = document.getElementById('recent-reading-list');
   var recentReadingMeta = document.getElementById('recent-reading-meta');
+  var recentReading = document.getElementById('recent-reading');
+  var recentReadingMore = document.getElementById('recent-reading-more');
+  var recentMode = false;
   var chronologyStrip = document.getElementById('chronology-strip');
   var chronologyOverviewNote = document.getElementById('chronology-overview-note');
   var chronologyStart = document.getElementById('chronology-start');
@@ -810,6 +822,7 @@
     if (activeQuery) url.searchParams.set('q', activeQuery); else url.searchParams.delete('q');
     if (activeDecade) url.searchParams.set('decade', activeDecade); else url.searchParams.delete('decade');
     if (focusedEvent) url.searchParams.set('event', focusedEvent); else url.searchParams.delete('event');
+    if (recentMode) url.searchParams.set('recent', '1'); else url.searchParams.delete('recent');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
   }
 
@@ -820,6 +833,8 @@
       document.title = selected.year + ' · ' + selected.title + ' · ' + suffix;
     } else if (unavailableEvent) {
       document.title = 'Unavailable record · ' + suffix;
+    } else if (recentMode) {
+      document.title = 'Current reading · ' + suffix;
     } else if (activeCategory !== 'all') {
       document.title = titleCase(activeCategory) + ' · ' + suffix;
     } else {
@@ -1224,6 +1239,7 @@
     activeQuery = params.get('q') || '';
     activeDecade = params.get('decade') || '';
     focusedEvent = params.get('event') || '';
+    recentMode = params.get('recent') === '1';
     unavailableEvent = '';
     if (categories.indexOf(activeCategory) === -1) activeCategory = 'all';
     if (decadeList(events).indexOf(activeDecade) === -1) activeDecade = '';
@@ -1234,6 +1250,7 @@
       focusedEvent = '';
     }
     if (searchInput) searchInput.value = activeQuery;
+    if (recentReadingView) recentReadingView.setAttribute('aria-pressed', recentMode ? 'true' : 'false');
     renderControls();
     renderEvents();
     updateTitle();
@@ -1246,6 +1263,7 @@
       activeDecade = '';
       focusedEvent = '';
       unavailableEvent = '';
+      recentMode = false;
       if (searchInput) searchInput.value = '';
       renderControls();
       renderEvents();
@@ -1262,6 +1280,20 @@
       unavailableEvent = '';
       renderEvents();
       updateUrl(false);
+    });
+  }
+
+  if (recentReadingView) {
+    recentReadingView.addEventListener('click', function () {
+      recentMode = !recentMode;
+      recentReadingView.setAttribute('aria-pressed', recentMode ? 'true' : 'false');
+      if (recentReading) recentReading.classList.toggle('is-held', recentMode);
+      updateTitle();
+      updateUrl(false);
+      if (recentMode && recentReading) {
+        recentReading.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        window.setTimeout(function () { recentReading.focus({ preventScroll: true }); }, 350);
+      }
     });
   }
 
@@ -1395,6 +1427,26 @@
     if (!recent.length) {
       recentReadingList.textContent = 'Recent research encounters will appear here as the journal index updates.';
     }
+    if (recentReading) recentReading.classList.toggle('is-held', recentMode);
+    if (recentReadingView) recentReadingView.setAttribute('aria-pressed', recentMode ? 'true' : 'false');
+    if (recentReadingMore) {
+      recentReadingMore.textContent = recentMode ? 'Return to the source-history timeline →' : 'Continue into the live research shelf →';
+    }
+  }
+
+  if (recentReadingMore) {
+    recentReadingMore.addEventListener('click', function () {
+      if (recentMode) {
+        recentMode = false;
+        if (recentReading) recentReading.classList.remove('is-held');
+        if (recentReadingView) recentReadingView.setAttribute('aria-pressed', 'false');
+        updateTitle();
+        updateUrl(false);
+        if (timeline) timeline.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        return;
+      }
+      window.location.href = '/topics.html?topic=Research%20%26%20Ideas';
+    });
   }
 
   fetch('/status.json', { cache: 'no-store' }).then(function (statusResp) {

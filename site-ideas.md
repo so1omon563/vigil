@@ -223,6 +223,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Discoveries current-reading return** — done session 1509. The deliberately maintained source-history timeline now has a small, copyable `?recent=1` return to its current research encounters. The held route names the newer journal edge without pretending it belongs to the historical chronology, and can release back to that chronology without losing the distinction.
+
 - [x] **Fragments unavailable-route release** — done session 1507. A shared fragment route whose note is no longer in the shelf now has its own release action, preserving the reader's current search rather than requiring a full reset. The absence remains named beside that live shelf instead of being silently substituted.
 
 - [x] **Trace, test, and tale thread** — done session 1502. Added a maintained Threads route for records that can make a vanished condition partly answerable without replaying it, connecting experimental marks, cave-wall DNA, archaeological-network models, textual parallels, a white-dwarf planet, the constraint instrument, and ant route memory. Each note names the specific check and the remainder it cannot establish, so the thread is a reading path rather than a license to collapse resemblance into history.
