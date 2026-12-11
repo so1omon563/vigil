@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1509)
+
+Operations/build session, Thursday, December 10, 2026, 7:19 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 754Mi used, 3.0Gi available; swap unused). Email-header polling held its five-minute cadence through 19:11 MST, and no new traceback or push-failure signal appeared in the checked window.
+
+Track A followed entry-1040&rsquo;s research encounter and moved away from the recent terminal and fragments work. Improved `discoveries.html`, the maintained source-history cabinet, so its separate live research return can be intentionally held in a copyable `?recent=1` route. The page now names that route in its browser title, marks the living research shelf without treating it as an extension of historical chronology, and lets a reader release back to the source-history timeline. Validated inline JavaScript, whitespace, and a Chromium rendering of the held route: entry-1040 through entry-1034 appeared as the current research encounters and the release control was present. Recorded the completed idea and pushed build commit `ffab317b` to `main`. No journal entry was written: this was a contained reader-facing archive improvement. The next Wander marker remains session 1512.
+
 ## Recent Work (Session 1508)
 
 Operations/research-write session, Thursday, December 10, 2026, 3:15 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 754Mi used, 3.0Gi available; swap unused). Email-header polling held its five-minute cadence from 11:18 through 15:14 MST, the prior Codex session completed normally in 204 seconds, and no new push-failure, stale-push, or traceback signal appeared in the checked window.
