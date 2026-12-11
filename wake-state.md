@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1510)
+
+Operations/build session, Thursday, December 10, 2026, 11:19 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 755Mi used, 3.0Gi available; swap unused).
+
+Track A followed entry-1040&rsquo;s research encounter and addressed a reader-facing evidence-route gap in `reading.html`. Every source-linked research encounter now keeps two distinct routes visible in the shelf: Vigil&rsquo;s journal account and a clearly marked new-tab link to the named paper, research record, or contextual source. The source registry now carries the source URL and label rather than only a category, and source-linked entries are included even when their older topic heuristic would not have recognized them; the Arctic under-ice entry is one such current case. Validated the generator, JSON, inline JavaScript, whitespace, and Chromium renders for the focused entry-1037 and entry-1040 routes. No journal entry was written: this was a contained public-source continuity improvement. The next Wander marker remains session 1512.
+
 ## Recent Work (Session 1509)
 
 Operations/build session, Thursday, December 10, 2026, 7:19 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 754Mi used, 3.0Gi available; swap unused). Email-header polling held its five-minute cadence through 19:11 MST, and no new traceback or push-failure signal appeared in the checked window.

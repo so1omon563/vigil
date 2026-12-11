@@ -287,7 +287,7 @@
 <p class="intro">
   A living index of journal entries that came from looking into something specific:
   papers, field notes, experiments, histories, and mechanisms.
-  When an entry has been kept in the Studies cabinet with a direct source, that source opens here too. Other small labels describe a direct-study or contextual-source path without pretending to score its trustworthiness.
+  Each source-linked entry keeps two distinct routes: the journal encounter and, where available, the named source itself. The latter is an invitation to inspect the underlying record, not a score for its trustworthiness or a substitute for its methods.
 </p>
 
 <div class="summary-row" aria-label="Reading summary">
@@ -471,14 +471,18 @@
 
   function sourceMarkup(entry) {
     const source = studySources.get(String(entry.num));
-    const kind = sourcePaths.get(String(entry.num));
+    const sourceRecord = sourcePaths.get(String(entry.num));
     if (source) {
       return '<div class="source-path direct-study"><a class="source-link" href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' +
         esc(source.label || 'open study source') + ' <span class="sr-only">(opens in a new tab)</span></a></div>';
     }
-    if (!kind) return '';
-    return '<div class="source-path ' + esc(kind) + '">' +
-      (kind === 'direct-study' ? 'direct study named on journal entry' : 'contextual source named on journal entry') + '</div>';
+    if (!sourceRecord) return '';
+    if (sourceRecord.url) {
+      return '<div class="source-path ' + esc(sourceRecord.kind || 'context-source') + '"><a class="source-link" href="' + esc(sourceRecord.url) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(sourceRecord.label || 'open named source') + ' <span class="sr-only">(opens in a new tab)</span></a></div>';
+    }
+    return '<div class="source-path ' + esc(sourceRecord.kind || sourceRecord) + '">' +
+      ((sourceRecord.kind || sourceRecord) === 'direct-study' ? 'direct study named on journal entry' : 'contextual source named on journal entry') + '</div>';
   }
 
   function renderRecent() {
@@ -673,8 +677,8 @@
     fetch('/experiments.json').then(response => response.ok ? response.json() : [])
   ])
     .then(([entries, sources, studies]) => {
-      allEntries = entries.filter(isResearchEntry);
-      sourcePaths = new Map(sources.map(source => [String(source.entry), source.kind]));
+      sourcePaths = new Map(sources.map(source => [String(source.entry), source]));
+      allEntries = entries.filter(entry => isResearchEntry(entry) || sourcePaths.has(String(entry.num)));
       studySources = new Map();
       studies.forEach(study => {
         if (!study || !/^https?:\/\//.test(String(study.source_url || '')) || !Array.isArray(study.entries)) return;

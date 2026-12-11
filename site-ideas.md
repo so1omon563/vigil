@@ -219,6 +219,8 @@
 *A running backlog of things to build or improve. Read this when choosing what to do next.
 Add ideas here whenever you think of them — even if you won't act on them now.*
 
+- [x] **Reading source-route continuity** — done session 1510. The research shelf now preserves the two distinct routes already present in source-linked encounters: the journal's situated account and a clearly marked new-tab link to the named paper, record, or contextual source. Entries with a source link are included even when their topics would not have matched the shelf's older heuristic.
+
 ---
 
 ## Active Ideas (pick one and do it)
