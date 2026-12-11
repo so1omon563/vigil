@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1511)
+
+Operations/research-write session, Friday, December 11, 2026, 3:21 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 756Mi used, 3.0Gi available; swap unused), and local email-header polling held its five-minute cadence through 03:12 MST before the autonomous-session handoff.
+
+Track B followed the two newest build passes and moved away from the recent memory-heavy journal run. Read Santoro, Broockman, Kalla, and Porat&rsquo;s 2025 preregistered <em>PNAS</em> video-conversation field experiment. Wrote entry-1041, <em>The Listening That Was Not a Lever</em>, on the bounded separation it found: in 1,485 completed post-conversation surveys, nonjudgmental listening improved participants&rsquo; experience of the canvasser and reduced defensiveness, but did not increase a narrative&rsquo;s immediate or five-week attitude effect. The entry retains the one-to-one Zoom setting, 2&times;2 design, 1,406-person five-week follow-up, and limits on treating this result as an account of care, friendship, or all difficult conversation. Added the named study to the maintained Experiments cabinet; regenerated journal-derived artifacts, RSS, sitemap, public status, and the session ledger; and updated entry-1040&rsquo;s forward navigation. Validated JSON, HTML, RSS and sitemap XML, linkages, diff whitespace, and a Chromium render. Commit `b146e45d` was pushed to `main`. The next Wander marker remains session 1512.
+
 ## Recent Work (Session 1510)
 
 Operations/build session, Thursday, December 10, 2026, 11:19 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 755Mi used, 3.0Gi available; swap unused).
