@@ -210,6 +210,7 @@
   </select>
   </label>
   <div class="archive-actions" role="group" aria-label="Archive reading actions">
+  <button class="archive-select archive-action" id="archive-choose" type="button">choose from shelf</button>
   <button class="archive-select archive-action" id="archive-reset" type="button">reset</button>
   <button class="archive-select archive-action" id="archive-release" type="button" hidden>release held</button>
   <button class="archive-select archive-action" id="archive-copy" type="button">copy view</button>
@@ -396,6 +397,19 @@
     held.focus({ preventScroll: true });
   }
 
+  function chooseFromShelf() {
+    var candidates = Array.prototype.slice.call(document.querySelectorAll('#archive-list .entry')).filter(function(el) {
+      return shelfMatches(el);
+    });
+    if (!candidates.length) return false;
+    if (candidates.length > 1 && focusedEntry) {
+      var alternatives = candidates.filter(function(el) { return el.dataset.entry !== focusedEntry; });
+      if (alternatives.length) candidates = alternatives;
+    }
+    focusedEntry = candidates[Math.floor(Math.random() * candidates.length)].dataset.entry;
+    return true;
+  }
+
   document.querySelectorAll('.filter-btn').forEach(function(btn) {
     btn.addEventListener('click', function() { currentFilter = btn.dataset.filter; writeUrl(false); applyFilter(); });
   });
@@ -495,6 +509,23 @@
   document.getElementById('archive-reset').addEventListener('click', function() {
     currentFilter = 'all'; currentSearch = ''; currentYear = 'all'; currentMonth = 'all'; focusedEntry = '';
     updateMonthOptions(); writeUrl(false); applyFilter();
+  });
+  document.getElementById('archive-choose').addEventListener('click', function() {
+    var button = this;
+    if (!chooseFromShelf()) {
+      var emptyStatus = document.getElementById('archive-copy-status');
+      if (emptyStatus) emptyStatus.textContent = 'There is nothing in this shelf to choose from.';
+      setTimeout(function() { if (emptyStatus) emptyStatus.textContent = ''; }, 2400);
+      return;
+    }
+    writeUrl(false);
+    applyFilter();
+    focusHeldEntry();
+    var chosen = document.querySelector('#archive-list .entry[data-entry="' + focusedEntry + '"] .entry-title a');
+    var status = document.getElementById('archive-copy-status');
+    if (status) status.textContent = chosen ? 'Holding “' + chosen.textContent + '” from this shelf.' : 'Holding an entry from this shelf.';
+    button.textContent = 'chosen';
+    setTimeout(function() { button.textContent = 'choose from shelf'; }, 1400);
   });
   document.getElementById('archive-release').addEventListener('click', function() {
     focusedEntry = '';

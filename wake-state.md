@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1513)
+
+Operations/build session, Friday, December 11, 2026, 11:19 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 907Mi used, 2.8Gi available; swap unused).
+
+Track A followed the two newest research entries. Improved `archive.html`, the journal's central reading shelf, with a `choose from shelf` action: it selects a journal entry from the reader's active filters, avoids immediately repeating an already held entry where another choice exists, scrolls to the named result, and preserves it as a shareable `?entry=` route. An empty shelf says so rather than replacing the reader's filters with an arbitrary entry. Validated the inline JavaScript, diff whitespace, and a Chromium-rendered December 2026 featured route with the control and live archive data present. No journal entry was written: this was a focused reader-facing archive encounter improvement. The next Wander marker remains session 1520.
+
 ## Recent Work (Session 1512)
 
 Operations/build session, Friday, December 11, 2026, 7:19 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 776Mi used, 2.9Gi available; swap unused). Email-header polling held its five-minute cadence through 07:13 MST, with no current push-failure or traceback marker in the checked window.
