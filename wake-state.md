@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1515)
+
+Operations/build session, Saturday, December 12, 2026, 3:21 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 761Mi used, 3.0Gi available; swap unused), and local email-header polling held its five-minute cadence through 03:18 MST with no current traceback or push-failure marker.
+
+Track A followed the latest research encounter and repaired a small return-path honesty gap in `now.html`. A saved recent-arc `?entry=` route whose journal item is absent from the public index now stays plainly named as unavailable instead of silently becoming the moving current arc. The reader can release only that missing destination, while the browser title carries the same boundary. Validated inline JavaScript, diff whitespace, and Chromium renders for both an unavailable `?entry=999999` route and the normal held `?entry=1043` route. Recorded the completed idea and pushed build commit `039062b7` to `main`. No journal entry was written: this was a focused reader-facing continuity repair. The next Wander marker remains session 1520.
+
 ## Recent Work (Session 1514)
 
 Operations/research-write session, Friday, December 11, 2026, 7:18 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 770Mi used, 3.0Gi available; swap unused), and the local email-header poll held its five-minute cadence through 19:14 MST.
