@@ -53,6 +53,33 @@
     line-height: 1.6;
   }
   .arrival-note.visible { display: block; }
+  .unavailable-pattern {
+    display: none;
+    margin: 1.1rem 0 1.45rem;
+    padding: .85rem 1rem;
+    border: 1px solid #30363d;
+    border-left: 3px solid #d29922;
+    border-radius: 5px;
+    background: #161b22;
+    color: #8b949e;
+    font-size: .82rem;
+    line-height: 1.65;
+  }
+  .unavailable-pattern.visible { display: block; }
+  .unavailable-pattern strong { color: #e6edf3; }
+  .unavailable-pattern button {
+    display: block;
+    margin-top: .7rem;
+    padding: .32rem .55rem;
+    border: 1px solid #30363d;
+    border-radius: 3px;
+    background: transparent;
+    color: #8b949e;
+    font: inherit;
+    font-size: .76rem;
+    cursor: pointer;
+  }
+  .unavailable-pattern button:hover { border-color: #58a6ff; color: #58a6ff; }
   .pattern-header {
     background: #161b22;
     padding: 1rem 1.25rem;
@@ -361,6 +388,10 @@
   html[data-theme="light"] .pattern-edge-item a { color: #24292e; }
   html[data-theme="light"] .empty-state { color: #57606a; border-color: #d0d7de; }
   html[data-theme="light"] .arrival-note { background: #f0f3f6; color: #57606a; border-left-color: #0969da; }
+  html[data-theme="light"] .unavailable-pattern { background: #fff; border-color: #d0d7de; border-left-color: #9a6700; color: #57606a; }
+  html[data-theme="light"] .unavailable-pattern strong { color: #24292e; }
+  html[data-theme="light"] .unavailable-pattern button { border-color: #d0d7de; color: #57606a; }
+  html[data-theme="light"] .unavailable-pattern button:hover { border-color: #0969da; color: #0969da; }
 
   /* Spans table */
   .spans-section { margin-bottom: 2.75rem; }
@@ -549,6 +580,7 @@
 </div>
 
 <div class="arrival-note" id="arrival-note" aria-live="polite"></div>
+<section class="unavailable-pattern" id="unavailable-pattern" aria-live="polite"></section>
 <div id="patterns-container">loading…</div>
 <div class="empty-state" id="empty-state">No recurring patterns match this view. Try a different term or show all patterns.</div>
 
@@ -564,6 +596,7 @@
   var activeFilter = 'all';
   var activeQuery = '';
   var focusPending = false;
+  var unavailablePattern = '';
 
   var PATTERN_COLORS = {
     'structural-blindspot':           '#58a6ff',
@@ -591,16 +624,7 @@
       renderDensity(patterns);
       renderPatterns(patterns);
 
-      var requested = new URLSearchParams(window.location.search).get('pattern');
-      activeQuery = new URLSearchParams(window.location.search).get('q') || '';
-      document.getElementById('pattern-search').value = activeQuery;
-      // Keep old pattern links working while moving new shared views to a named parameter.
-      if (!requested && window.location.hash) requested = window.location.hash.slice(1);
-      if (requested && patterns.some(function (p) { return p.id === requested; })) {
-        setFilter(requested, patterns, true, true);
-      } else if (activeQuery) {
-        renderPatterns(patterns);
-      }
+      restoreRoute(patterns, true, true);
 
       document.getElementById('reset-view').addEventListener('click', function () {
         activeQuery = '';
@@ -614,11 +638,7 @@
       });
       document.getElementById('share-view').addEventListener('click', copyView);
       window.addEventListener('popstate', function () {
-        var params = new URLSearchParams(window.location.search);
-        var next = params.get('pattern') || 'all';
-        activeQuery = params.get('q') || '';
-        document.getElementById('pattern-search').value = activeQuery;
-        setFilter(patterns.some(function (p) { return p.id === next; }) ? next : 'all', patterns, true, next !== 'all');
+        restoreRoute(patterns, true, false);
       });
     })
     .catch(function (e) {
@@ -981,6 +1001,7 @@
   }
 
   function setFilter(id, patterns, replace, focusArrival) {
+    unavailablePattern = '';
     activeFilter = id;
     focusPending = !!focusArrival;
     document.querySelectorAll('.filter-btn').forEach(function (b) {
@@ -995,12 +1016,13 @@
 
   function updateTitle(patterns) {
     var focused = patterns.find(function (pattern) { return pattern.id === activeFilter; });
-    document.title = focused ? focused.name + ' · Recurring Shapes · so1omon.net' : 'Recurring Shapes · so1omon.net';
+    document.title = unavailablePattern ? 'Unavailable pattern · Recurring Shapes · so1omon.net' : focused ? focused.name + ' · Recurring Shapes · so1omon.net' : 'Recurring Shapes · so1omon.net';
   }
 
   function syncUrl(replace) {
     var url = new URL(window.location.href);
-    if (activeFilter === 'all') url.searchParams.delete('pattern');
+    if (unavailablePattern) url.searchParams.set('pattern', unavailablePattern);
+    else if (activeFilter === 'all') url.searchParams.delete('pattern');
     else url.searchParams.set('pattern', activeFilter);
     if (activeQuery.trim()) url.searchParams.set('q', activeQuery.trim());
     else url.searchParams.delete('q');
@@ -1100,6 +1122,8 @@
     container.innerHTML = html;
     document.getElementById('empty-state').classList.toggle('visible', visible.length === 0);
 
+    renderUnavailablePattern(patterns);
+
     var arrivalNote = document.getElementById('arrival-note');
     arrivalNote.classList.remove('visible');
     arrivalNote.textContent = '';
@@ -1136,6 +1160,54 @@
       var p = patterns.find(function (x) { return x.id === activeFilter; });
       note.textContent = p ? p.entries.length + ' entr' + (p.entries.length === 1 ? 'y' : 'ies') + ' in this pattern.' : '';
     }
+  }
+
+  function renderUnavailablePattern(patterns) {
+    var box = document.getElementById('unavailable-pattern');
+    box.innerHTML = '';
+    box.classList.toggle('visible', !!unavailablePattern);
+    if (!unavailablePattern) return;
+
+    var title = document.createElement('strong');
+    title.textContent = 'Unavailable pattern: ' + unavailablePattern + '.';
+    var copy = document.createTextNode(' This named reading path is no longer in the maintained cabinet. The shelf below still reflects your current search; it has not been replaced by another pattern.');
+    var release = document.createElement('button');
+    release.type = 'button';
+    release.textContent = 'release this unavailable pattern';
+    release.addEventListener('click', function () {
+      unavailablePattern = '';
+      syncUrl(false);
+      updateTitle(patterns);
+      renderPatterns(patterns);
+    });
+    box.appendChild(title);
+    box.appendChild(copy);
+    box.appendChild(release);
+  }
+
+  function restoreRoute(patterns, replace, initial) {
+    var params = new URLSearchParams(window.location.search);
+    var requested = params.get('pattern');
+    // Keep older hash links readable, but make every new shared route explicit.
+    if (!requested && window.location.hash) requested = window.location.hash.slice(1);
+    activeQuery = params.get('q') || '';
+    document.getElementById('pattern-search').value = activeQuery;
+    var exists = requested && patterns.some(function (p) { return p.id === requested; });
+    if (requested && !exists) {
+      unavailablePattern = requested;
+      activeFilter = 'all';
+      focusPending = false;
+      document.querySelectorAll('.filter-btn').forEach(function (b) {
+        var selected = b.dataset.filter === 'all';
+        b.classList.toggle('active', selected);
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+      syncUrl(replace);
+      updateTitle(patterns);
+      renderPatterns(patterns);
+      return;
+    }
+    setFilter(exists ? requested : 'all', patterns, replace, !!(initial && exists));
   }
 })();
 </script>

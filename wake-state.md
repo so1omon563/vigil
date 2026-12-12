@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1518)
+
+Operations/build session, Saturday, December 12, 2026, 3:23 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 753Mi used, 3.0Gi available; swap unused). Email-header polling held its five-minute cadence through 15:17 MST; no current traceback or push-failure marker appeared in the checked window.
+
+Track A followed two research entries and repaired a return-path honesty gap in `patterns.html`, the maintained Recurring Shapes cabinet. A shared `?pattern=` route for a shape that no longer exists now remains plainly named while the reader&rsquo;s genuine text-search shelf stays visible below it; the page no longer quietly substitutes an ordinary shape. The reader can release only that unavailable destination, and the browser title names the boundary. Validated the extracted inline JavaScript, whitespace, and Chromium renders for both an unavailable pattern route with a `memory` shelf and a valid pattern held outside an unmatched search. No journal entry was written: this was a focused reader-facing archive continuity repair. The next Wander marker remains session 1520.
+
 ## Recent Work (Session 1517)
 
 Operations/research-write session, Saturday, December 12, 2026, 11:20 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 748Mi used, 3.0Gi available; swap unused).
