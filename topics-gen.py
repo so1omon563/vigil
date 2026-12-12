@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1044: 'memory',  # The Road That Bypassed Rome (Roman-road reconstruction and limits on historical inference)
     1033: 'research',  # The Insect Kept in a Tube (exploratory insect-scent fMRI study)
     1032: 'research',  # The Tool That Kept Making Tools (experimental biface core reduction)
     1031: 'natural_world',  # The Light That Was Not the Brightest (sunflower distributed phototropism)

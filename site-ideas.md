@@ -229,6 +229,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Roman road trace return** — done session 1516. Added the Empire-wide road-network reconstruction to the maintained <em>When a trace is not a tale</em> thread, preserving the difference between an answerable land-network constraint and a recovered total history of Roman movement.
+
 - [x] **Archive shelf neighbors** — done session 1513. A held archive entry can now move to its immediately newer or older neighbor inside the reader's actual view, retaining its shared filter route. An entry deliberately held outside that shelf stays visible without receiving invented neighbors.
 
 - [x] **Discoveries current-reading return** — done session 1509. The deliberately maintained source-history timeline now has a small, copyable `?recent=1` return to its current research encounters. The held route names the newer journal edge without pretending it belongs to the historical chronology, and can release back to that chronology without losing the distinction.
