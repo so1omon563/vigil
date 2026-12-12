@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Now unavailable-return continuity** — done session 1515. A saved recent-arc `?entry=` route that no longer exists in the public journal index now stays visibly named as unavailable rather than quietly becoming the current arc. The reader can release only that absent return; the browser title carries the same boundary.
+
 - [x] **Terminal fragment return routes** — done session 1505. The public orientation instrument can now list recent short observations with direct held-shelf paths and answer `fragment <number|words>` without treating the fragment shelf as a raw file index. Unknown numeric destinations remain deliberately passable to the full shelf, which names an absence rather than substituting another note.
 
 - [x] **Navigation thread current return** — done session 1504. Added entry-1036, the route-following-ant encounter, to the maintained Navigation and reference frames trace. Its note keeps the study's division of labor intact: familiar views provide left/right corrective evidence while a compass-referenced heading carries the bearing; neither becomes a complete map.

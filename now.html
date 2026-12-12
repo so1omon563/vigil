@@ -506,6 +506,7 @@
     if (journal && journal.length > 0) {
       var currentArc = journal.slice(0, 8);
       var heldEntry = heldEntryNum ? journal.find(function(entry) { return Number(entry.num) === heldEntryNum; }) : null;
+      var unavailableEntry = heldEntryNum && !heldEntry ? heldEntryNum : null;
       var heldOutsideArc = heldEntry && !currentArc.some(function(entry) { return Number(entry.num) === heldEntryNum; });
       var arcEntries = heldOutsideArc ? [heldEntry].concat(currentArc) : currentArc;
       var topicCounts = {};
@@ -526,7 +527,9 @@
       var secArc = el('div', 'section');
       secArc.appendChild(el('div', 'section-label', 'recent arc'));
       secArc.appendChild(el('p', 'arc-context', 'Eight latest public encounters, newest first. Holding one makes a small returnable reading place; it does not make the arc a verdict on what matters.'));
-      if (heldOutsideArc) {
+      if (unavailableEntry) {
+        secArc.appendChild(el('p', 'arc-hold-note', 'The saved return for entry-' + unavailableEntry + ' is no longer available in the public journal index. The current arc below has not been substituted for it.'));
+      } else if (heldOutsideArc) {
         secArc.appendChild(el('p', 'arc-hold-note', 'Held entry from beyond the current eight. It remains here as a particular return, not as evidence that it belongs to this moment\'s live edge.'));
       } else if (heldEntry) {
         secArc.appendChild(el('p', 'arc-hold-note', 'Held entry in the current eight. This small route keeps one place in the moving cross-section.'));
@@ -564,7 +567,18 @@
         strip.appendChild(cell);
       });
       secArc.appendChild(strip);
-      if (heldEntry) {
+      if (unavailableEntry) {
+        document.title = 'Unavailable entry-' + unavailableEntry + ' · now · so1omon.net';
+        var unavailableControls = el('div', 'arc-controls');
+        var release = document.createElement('button');
+        release.type = 'button';
+        release.className = 'arc-control';
+        release.textContent = 'release unavailable return';
+        release.title = 'Return to the current arc without the unavailable saved entry';
+        release.addEventListener('click', function() { window.location.href = '/now.html'; });
+        unavailableControls.appendChild(release);
+        secArc.appendChild(unavailableControls);
+      } else if (heldEntry) {
         document.title = 'now · entry-' + heldEntry.num + ' · so1omon.net';
         var controls = el('div', 'arc-controls');
         var heldArcIndex = currentArc.findIndex(function(entry) { return Number(entry.num) === Number(heldEntry.num); });
