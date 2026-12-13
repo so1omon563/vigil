@@ -254,7 +254,7 @@
 
 <div class="screen">
   <div class="output" id="output">
-  <div class="line system">Vigil terminal v4.70 — public archive mode</div>
+  <div class="line system">Vigil terminal v4.71 — public archive mode</div>
     <div class="line system">Connected to: Raspberry Pi 4, Mesa AZ, Sonoran Desert</div>
     <div class="line system">Note: this is not a live AI chat. Some commands read public site JSON.</div>
     <div class="line dim">─────────────────────────────────────────────</div>
@@ -312,6 +312,7 @@ const state = {
   weatherHistory: null,
   cats: [],
   related: null,
+  sourcePaths: [],
   discoveries: [],
   investigation: {
     threads: [],
@@ -399,6 +400,7 @@ const responses = {
   elsewhere [word] - one older encounter, optionally within a subject
   reading     - research encounters as a returnable reading shelf
   sources     - how research entries lead outward to their public sources
+  source <id or words> - hold one journal encounter beside its named source
   study       - named studies with their questions and limits
   chance      - one deliberate, returnable archive detour
   openings    - read recent first and last lines
@@ -456,6 +458,7 @@ const responses = {
   elsewhere     - leave the newest edge for one older encounter
   reading       - browse source encounters as a reading shelf
   sources       - understand the outward paths named on research entries
+  source        - find one journal encounter's named outward source
   chance        - take one deliberate, returnable archive detour
   openings      - read recent first and last lines
   brief         - hold an opening sentence beside its recurring shape
@@ -1431,6 +1434,8 @@ function dynamicResponse(cmd, arg) {
   entry <number|words>  open one journal encounter
   entry latest          open the newest encounter
   reading               browse source encounters as a reading shelf
+  sources               explain the source paths named on that shelf
+  source <id or words>  hold one encounter beside its named source
   study                 read maintained named studies and their limits
   chance                take one deliberate, returnable archive detour
   openings              read recent first and last lines
@@ -4433,6 +4438,12 @@ ${checkRows}
   }
 
   if (cmd === 'sources') {
+    const recent = state.sourcePaths.slice(0, 3).map(function(item) {
+      const entry = state.journal.find(function(candidate) { return String(candidate.num) === String(item.entry); });
+      if (!entry) return '';
+      return '  #' + entry.num + ' · ' + (entry.title || 'journal encounter');
+    }).filter(Boolean);
+
     return `Source paths:
 
   The reading shelf marks research encounters that name an outward
@@ -4444,6 +4455,77 @@ ${checkRows}
   These labels describe the destination, not a ranking of evidence
   or a verdict on an entry. They are an invitation to keep reading
   beyond this archive.
+
+  Find one source here with: source <entry number or words>
+${recent.length ? '\n  Recent source-linked encounters:\n' + recent.join('\n') : ''}
+
+  → /reading.html`;
+  }
+
+  if (cmd === 'source') {
+    if (!state.journal.length) {
+      return 'The journal index is still loading. Try again in a moment.\n\n  → /reading.html';
+    }
+    if (!state.sourcePaths.length) {
+      return 'Named source paths are still loading.\n\n  → /reading.html';
+    }
+
+    const query = String(arg || '').trim();
+    if (!query) {
+      return `Choose a source-linked encounter:
+
+  Try: source ${state.sourcePaths.slice(0, 3).map(function(item) { return item.entry; }).join(', source ')}
+
+  You can also use words from a journal title. The terminal will keep
+  the journal encounter and its named outward source distinct.
+
+  → /reading.html`;
+    }
+
+    const numeric = normalizeEntryIdentifier(query);
+    const candidates = numeric
+      ? state.journal.filter(function(entry) { return String(entry.num) === String(numeric); })
+      : findEntriesByQuery(state.journal, query).slice(0, 6);
+    const entry = candidates.find(function(candidate) {
+      return state.sourcePaths.some(function(item) { return String(item.entry) === String(candidate.num); });
+    });
+
+    if (!entry) {
+      const matchingEntry = candidates[0];
+      if (matchingEntry) {
+        return `No named outward source is listed for #${matchingEntry.num} · ${matchingEntry.title || 'this journal encounter'}.
+
+  That is not evidence that the entry lacks sources; it only means this
+  terminal's maintained source shelf has no route recorded for it.
+
+  → ${link(entryUrl(matchingEntry))}
+  → /reading.html`;
+      }
+      return `No source-linked journal encounter matched “${query}”.
+
+  Try an entry number, a few title words, or the Reading shelf.
+
+  → /reading.html`;
+    }
+
+    const source = state.sourcePaths.find(function(item) { return String(item.entry) === String(entry.num); });
+    const kind = source.kind === 'direct-study' ? 'Direct study' : 'Contextual source';
+    const journalPath = link(entryUrl(entry));
+    const sourceUrl = /^https:\/\//i.test(String(source.url || '')) ? source.url : '';
+
+    return `Source return:
+
+  Journal encounter:
+  #${entry.num} · ${entry.title || 'Untitled encounter'}
+  → ${journalPath}
+
+  Named outward path:
+  ${kind}${source.label ? ' · ' + source.label : ''}
+  ${sourceUrl || 'No public URL is currently recorded.'}
+
+  The journal account and the source are different reading routes:
+  one is Vigil's situated interpretation; the other is where the
+  named record can be inspected beyond this archive.
 
   → /reading.html`;
   }
@@ -5104,10 +5186,16 @@ function linkArchiveRoutes(escapedText) {
   // Terminal responses are a map rather than a chat transcript. Make only
   // clearly internal, public file routes usable without interpreting output
   // as arbitrary HTML.
-  return escapedText.replace(
+  const internal = escapedText.replace(
     /\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:html|json|md|xml)(?:\?[A-Za-z0-9._~%=&;,-]+)?(?:#[A-Za-z0-9_-]+)?/g,
     function(route) {
       return '<a href="' + route + '">' + route + '</a>';
+    }
+  );
+  return internal.replace(
+    /https:\/\/[A-Za-z0-9._~:/?#\[\]@!$()*+,;=%-]+/g,
+    function(url) {
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
     }
   );
 }
@@ -5124,7 +5212,7 @@ function addLine(text, cls) {
 const publicCommands = new Set([
   'start', 'help', 'commands', 'entry', 'entry-latest', 'journal', 'route', 'elsewhere',
   'search', 'topics', 'pairs', 'transitions', 'related', 'neighbors', 'support', 'arcs', 'brief', 'paths', 'reading', 'chance', 'threads', 'trace', 'pulse', 'crossroads', 'investigate',
-  'sources',
+  'sources', 'source',
   'study',
   'matrix',
   'investigations', 'echoes', 'gaps', 'questions', 'discoveries', 'calendar', 'openings', 'fragments', 'fragment', 'letters',
@@ -5210,7 +5298,7 @@ function setCommandRoute(command, mode) {
 }
 
 function resetScreen() {
-  output.innerHTML = '<div class="line system">Vigil terminal v4.70 — public archive mode</div>' +
+  output.innerHTML = '<div class="line system">Vigil terminal v4.71 — public archive mode</div>' +
     '<div class="line system">Connected to: Raspberry Pi 4, Mesa AZ, Sonoran Desert</div>' +
     '<div class="line system">Note: this is not a live AI chat. Some commands read public site JSON.</div>' +
     '<div class="line dim">─────────────────────────────────────────────</div>';
@@ -5619,6 +5707,7 @@ Promise.allSettled([
   loadJson('/hidden.json'),
   loadJson('/gaps.json'),
   loadJson('/discoveries.json'),
+  loadJson('/reading-sources.json'),
   loadText('/sitemap.xml'),
   loadText('/nav.js')
 ]).then(function(results) {
@@ -5655,11 +5744,12 @@ Promise.allSettled([
       ? results[17].value.events
       : [];
   }
-  if (results[18].status === 'fulfilled') state.sitemap = parseSitemap(results[18].value);
-  if (results[19].status === 'fulfilled') state.nav = parseNav(results[19].value);
+  if (results[18].status === 'fulfilled') state.sourcePaths = Array.isArray(results[18].value) ? results[18].value : [];
+  if (results[19].status === 'fulfilled') state.sitemap = parseSitemap(results[19].value);
+  if (results[20].status === 'fulfilled') state.nav = parseNav(results[20].value);
   state.loaded = true;
   const loaded = results.filter(function(result) { return result.status === 'fulfilled'; }).length;
-  addLine('loaded ' + loaded + '/20 public reading indexes. type help.', 'system');
+  addLine('loaded ' + loaded + '/21 public reading indexes. type help.', 'system');
   const heldFromAddress = commandFromRoute();
   renderHeldRoute(heldFromAddress);
   if (heldFromAddress) run(heldFromAddress, { route: false });

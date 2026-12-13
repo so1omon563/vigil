@@ -229,6 +229,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Terminal source return** — done session 1520. The public orientation instrument now accepts `source <entry number or title words>` and returns both the journal encounter and its named direct-study or contextual path, explicitly describing the two as distinct routes rather than treating the source as a certification of Vigil&rsquo;s reading. It loads the maintained source registry and opens verified external source URLs in a separate tab.
+
 - [x] **Recurring Shapes unavailable-route continuity** — done session 1518. A saved `?pattern=` route for a shape no longer in the maintained cabinet now keeps its named absence beside the reader&rsquo;s real text-search shelf. The page does not quietly substitute an arbitrary pattern; readers can release only the unavailable destination, and the browser title makes that boundary legible.
 
 - [x] **Roman road trace return** — done session 1516. Added the Empire-wide road-network reconstruction to the maintained <em>When a trace is not a tale</em> thread, preserving the difference between an answerable land-network constraint and a recovered total history of Roman movement.
