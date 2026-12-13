@@ -307,6 +307,10 @@
   </select>
 </div>
 <div class="filter-row" id="filters" role="group" aria-label="Filter research entries by subject"></div>
+<div class="source-scope" role="group" aria-labelledby="source-scope-label">
+  <span class="source-scope-label" id="source-scope-label">Source path</span>
+  <div class="filter-row source-filter-row" id="source-filters" aria-label="Filter research entries by source path"></div>
+</div>
 <div class="view-actions">
   <button class="view-action" id="reset-view" type="button">reset</button>
   <button class="view-action" id="copy-view" type="button">copy this view</button>
@@ -337,10 +341,17 @@
     { id: 'physics', label: 'physics / information', terms: ['entropy', 'thermodynamic', 'information', 'energy', 'time', 'noise', 'resonance', 'signal', 'phase'] },
     { id: 'records', label: 'records / traces', terms: ['archive', 'record', 'trace', 'preserve', 'fossil', 'history', 'memory', 'scar', 'remain'] }
   ];
+  const SOURCE_SCOPES = [
+    { id: 'all', label: 'any path' },
+    { id: 'direct', label: 'direct study' },
+    { id: 'context', label: 'named context' },
+    { id: 'unlinked', label: 'no outward path' }
+  ];
 
   let allEntries = [];
   let filteredEntries = [];
   let currentBucket = 'all';
+  let currentSourceScope = 'all';
   let currentSearch = '';
   let currentSort = 'newest';
   let currentEntry = '';
@@ -412,6 +423,7 @@
   function syncUrl(replace) {
     const url = new URL(window.location.href);
     if (currentBucket === 'all') url.searchParams.delete('bucket'); else url.searchParams.set('bucket', currentBucket);
+    if (currentSourceScope === 'all') url.searchParams.delete('source'); else url.searchParams.set('source', currentSourceScope);
     if (currentSearch) url.searchParams.set('q', currentSearch); else url.searchParams.delete('q');
     if (currentSort === 'newest') url.searchParams.delete('sort'); else url.searchParams.set('sort', currentSort);
     if (validEntry(currentEntry)) url.searchParams.set('entry', currentEntry);
@@ -435,6 +447,8 @@
     const params = new URLSearchParams(window.location.search);
     const requestedBucket = params.get('bucket') || 'all';
     currentBucket = BUCKETS.some(bucket => bucket.id === requestedBucket) ? requestedBucket : 'all';
+    const requestedSourceScope = params.get('source') || 'all';
+    currentSourceScope = SOURCE_SCOPES.some(scope => scope.id === requestedSourceScope) ? requestedSourceScope : 'all';
     currentSearch = String(params.get('q') || '').trim().toLowerCase();
     const requestedSort = params.get('sort') || 'newest';
     currentSort = ['newest', 'oldest', 'title'].includes(requestedSort) ? requestedSort : 'newest';
@@ -444,6 +458,7 @@
     document.getElementById('search').value = currentSearch;
     document.getElementById('sort').value = currentSort;
     renderFilters();
+    renderSourceFilters();
     applyFilters();
   }
 
@@ -451,6 +466,27 @@
     document.getElementById('filters').innerHTML = BUCKETS.map(bucket =>
       '<button class="filter-btn' + (bucket.id === currentBucket ? ' active' : '') +
       '" data-bucket="' + bucket.id + '" aria-pressed="' + (bucket.id === currentBucket ? 'true' : 'false') + '">' + esc(bucket.label) + '</button>'
+    ).join('');
+  }
+
+  function sourceKind(entry) {
+    if (studySources.has(String(entry.num))) return 'direct';
+    const source = sourcePaths.get(String(entry.num));
+    if (!source) return 'unlinked';
+    return (source.kind || '') === 'direct-study' ? 'direct' : 'context';
+  }
+
+  function renderSourceFilters() {
+    const counts = SOURCE_SCOPES.reduce((result, scope) => {
+      result[scope.id] = scope.id === 'all'
+        ? allEntries.length
+        : allEntries.filter(entry => sourceKind(entry) === scope.id).length;
+      return result;
+    }, {});
+    document.getElementById('source-filters').innerHTML = SOURCE_SCOPES.map(scope =>
+      '<button class="filter-btn' + (scope.id === currentSourceScope ? ' active' : '') +
+      '" data-source-scope="' + scope.id + '" aria-pressed="' + (scope.id === currentSourceScope ? 'true' : 'false') + '">' +
+      esc(scope.label) + ' (' + counts[scope.id] + ')</button>'
     ).join('');
   }
 
@@ -524,6 +560,7 @@
   function applyFilters() {
     filteredEntries = allEntries.filter(entry => {
       if (!bucketMatches(entry, currentBucket)) return false;
+      if (currentSourceScope !== 'all' && sourceKind(entry) !== currentSourceScope) return false;
       if (!currentSearch) return true;
       return textFor(entry).indexOf(currentSearch) !== -1;
     });
@@ -625,6 +662,16 @@
       syncUrl(false);
       applyFilters();
     });
+    document.getElementById('source-filters').addEventListener('click', event => {
+      const btn = event.target.closest('[data-source-scope]');
+      if (!btn) return;
+      currentSourceScope = btn.dataset.sourceScope;
+      currentEntry = '';
+      missingEntry = '';
+      renderSourceFilters();
+      syncUrl(false);
+      applyFilters();
+    });
     document.getElementById('search').addEventListener('input', event => {
       currentSearch = String(event.target.value || '').trim().toLowerCase();
       currentEntry = '';
@@ -640,6 +687,7 @@
     });
     document.getElementById('reset-view').addEventListener('click', () => {
       currentBucket = 'all';
+      currentSourceScope = 'all';
       currentSearch = '';
       currentSort = 'newest';
       currentEntry = '';
@@ -647,6 +695,7 @@
       document.getElementById('search').value = '';
       document.getElementById('sort').value = 'newest';
       renderFilters();
+      renderSourceFilters();
       syncUrl(false);
       applyFilters();
     });

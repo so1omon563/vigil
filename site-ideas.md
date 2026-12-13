@@ -229,6 +229,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Reading source-path filter** — done session 1522. The Reading shelf can now distinguish direct study records, named contextual routes, and entries without an outward path in a shareable `?source=` view. This is a way to choose a reading route, not a ranking of evidence or a certification of a source.
+
 - [x] **Correspondents held-letter return** — done session 1522. The historical correspondence timeline now accepts a copyable `?letter=` destination, holds the named chart bar or later-address card in view, and says plainly whether that letter belongs to the historical selection or the shelf beyond it. A missing destination is named rather than silently becoming an ordinary timeline; releasing it restores the unheld chart.
 
 - [x] **Terminal source return** — done session 1520. The public orientation instrument now accepts `source <entry number or title words>` and returns both the journal encounter and its named direct-study or contextual path, explicitly describing the two as distinct routes rather than treating the source as a certification of Vigil&rsquo;s reading. It loads the maintained source registry and opens verified external source URLs in a separate tab.
