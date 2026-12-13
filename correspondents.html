@@ -29,6 +29,16 @@
     border-left: 2px solid #21262d;
     padding-left: 1rem;
   }
+  .route-note {
+    margin: -1.35rem 0 2rem;
+    padding: 0.7rem 0.85rem;
+    border-left: 2px solid #58a6ff;
+    background: #161b22;
+    color: #8b949e;
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+  .route-note a { color: #58a6ff; }
 
   /* Legend */
   .legend {
@@ -119,6 +129,8 @@
     z-index: 1;
   }
   .person-row:hover .bar { filter: brightness(1.25); }
+  .person-row.held-person .bar { outline: 2px solid #58a6ff; outline-offset: 3px; filter: brightness(1.25); }
+  .person-row.held-person .person-label a { color: #58a6ff; }
   .person-label {
     width: 180px;
     flex-shrink: 0;
@@ -197,6 +209,7 @@
   .letter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.5rem 1rem; }
   .letter-card { display: block; border-left: 2px solid #30363d; padding: 0.35rem 0 0.4rem 0.65rem; text-decoration: none; }
   .letter-card:hover { border-left-color: #58a6ff; }
+  .letter-card.held-letter { border-left-color: #58a6ff; background: rgba(88,166,255,0.08); padding-right: 0.55rem; }
   .letter-to { display: block; color: #c9d1d9; font-size: 0.76rem; line-height: 1.35; }
   .letter-topic { display: block; color: #8b949e; font-size: 0.68rem; line-height: 1.45; margin-top: 0.15rem; }
   .letter-date { display: block; color: #484f58; font-size: 0.62rem; margin-top: 0.18rem; }
@@ -207,6 +220,8 @@
   html[data-theme="light"] h1 { color: #1c2128; }
   html[data-theme="light"] .page-label { color: #0969da; }
   html[data-theme="light"] .intro { color: #57606a; border-color: #d0d7de; }
+  html[data-theme="light"] .route-note { background: #f6f8fa; color: #57606a; border-color: #0969da; }
+  html[data-theme="light"] .route-note a { color: #0969da; }
   html[data-theme="light"] .meta { color: #8c959f; }
   html[data-theme="light"] .legend { color: #57606a; }
   html[data-theme="light"] .person-label { color: #57606a; }
@@ -226,6 +241,7 @@
   html[data-theme="light"] .beyond-copy, html[data-theme="light"] .letter-topic { color: #57606a; }
   html[data-theme="light"] .letter-card { border-left-color: #d0d7de; }
   html[data-theme="light"] .letter-card:hover { border-left-color: #0969da; }
+  html[data-theme="light"] .letter-card.held-letter { border-left-color: #0969da; background: rgba(9,105,218,0.07); }
   html[data-theme="light"] .cat-physics    { background: #b6d0f7; }
   html[data-theme="light"] .cat-biology    { background: #abebc6; }
   html[data-theme="light"] .cat-neuro      { background: #d2b4f5; }
@@ -249,6 +265,7 @@
   is visible.</p>
   <p>Click any bar or name to read the letter. The archive has continued beyond this chart; those later addresses appear below instead of being silently omitted.</p>
 </div>
+<p class="route-note" id="route-note" role="status" hidden></p>
 
 <div class="legend">
   <span class="legend-item"><span class="legend-dot cat-physics"></span> physics / information</span>
@@ -276,12 +293,56 @@
 <script src="/nav.js" defer></script>
 <script>
 (function () {
+  var params = new URLSearchParams(window.location.search);
+  var heldLetterNum = (params.get('letter') || '').replace(/^0+/, '');
+  var heldTarget = null;
+  var heldKnown = false;
   var Y0   = 1810;   // timeline start
   var Y1   = 2032;   // timeline end
   var SPAN = Y1 - Y0;
 
   function pct(year) {
     return ((year - Y0) / SPAN * 100).toFixed(2) + '%';
+  }
+
+  function normalizedNum(value) {
+    return String(value || '').replace(/^0+/, '');
+  }
+
+  function releaseRoute() {
+    return '/correspondents.html';
+  }
+
+  function showRouteNote(message, unavailable) {
+    var note = document.getElementById('route-note');
+    if (!note) return;
+    note.hidden = false;
+    note.textContent = message + ' ';
+    var release = document.createElement('a');
+    release.href = releaseRoute();
+    release.textContent = unavailable ? 'Release this missing destination' : 'Release this held letter';
+    note.appendChild(release);
+  }
+
+  function setPageTitle(label) {
+    document.title = (label ? label + ' · ' : '') + 'Correspondents · so1omon.net';
+  }
+
+  function settleHeldRoute() {
+    if (!heldLetterNum) return;
+    if (!heldKnown) {
+      showRouteNote('The requested letter #' + heldLetterNum + ' is not in the published correspondence.', true);
+      setPageTitle('Letter ' + heldLetterNum + ' unavailable');
+      return;
+    }
+    setPageTitle('Letter ' + heldLetterNum);
+    requestAnimationFrame(function () {
+      if (heldTarget) {
+        heldTarget.tabIndex = -1;
+        heldTarget.scrollIntoView({ block: 'center' });
+        heldTarget.focus({ preventScroll: true });
+      }
+    });
   }
 
   var people = [
@@ -450,6 +511,13 @@
   people.forEach(function (p) {
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;align-items:center;height:34px;margin-bottom:4px;position:relative;z-index:1;';
+    var isHeld = heldLetterNum && normalizedNum(p.num) === heldLetterNum;
+    if (isHeld) {
+      row.className = 'held-person';
+      row.id = 'correspondent-letter-' + heldLetterNum;
+      heldKnown = true;
+      heldTarget = row;
+    }
 
     // Label
     var label = document.createElement('div');
@@ -470,6 +538,7 @@
 
     var bar = document.createElement('a');
     bar.href = '/letters/letter-' + p.num + '.html';
+    if (isHeld) bar.setAttribute('aria-current', 'true');
     var catColors = {
       physics: '#1b4172', biology: '#1a4a2a', neuro: '#3a1d6e',
       philosophy: '#4a3010', math: '#1a3a4a', nav: '#4a2020'
@@ -521,7 +590,7 @@
   }).then(function (letters) {
     var meta = document.getElementById('correspondent-meta');
     var charted = {};
-    people.forEach(function (p) { charted[p.num] = true; });
+    people.forEach(function (p) { charted[normalizedNum(p.num)] = true; });
     var beyond = letters.filter(function (letter) { return !charted[String(letter.num)]; });
     meta.textContent = people.length + ' charted correspondents · ' + letters.length + ' letters in the living archive · 1821–present';
 
@@ -536,6 +605,14 @@
       var card = document.createElement('a');
       card.className = 'letter-card';
       card.href = '/' + String(letter.url || '').replace(/^\/+/, '');
+      var isHeld = heldLetterNum && normalizedNum(letter.num) === heldLetterNum;
+      if (isHeld) {
+        card.classList.add('held-letter');
+        card.id = 'correspondent-letter-' + heldLetterNum;
+        card.setAttribute('aria-current', 'true');
+        heldKnown = true;
+        heldTarget = card;
+      }
       var to = document.createElement('span');
       to.className = 'letter-to';
       to.textContent = '#' + letter.num + ' · ' + (letter.to || 'an unnamed correspondent');
@@ -550,9 +627,30 @@
       card.appendChild(date);
       grid.appendChild(card);
     });
+    if (heldLetterNum && heldKnown) {
+      var heldLetter = letters.filter(function (letter) { return normalizedNum(letter.num) === heldLetterNum; })[0];
+      showRouteNote('Letter #' + heldLetterNum + (heldLetter ? ' to ' + (heldLetter.to || 'an unnamed correspondent') : '') + ' is held in this ' + (charted[heldLetterNum] ? 'historical selection.' : 'later-address shelf.'));
+    }
+    settleHeldRoute();
   }).catch(function () {
     document.getElementById('beyond-copy').textContent = 'The wider correspondence index is unavailable right now; the historical selection above remains readable.';
+    if (heldLetterNum && heldKnown) {
+      var heldPerson = people.filter(function (person) { return normalizedNum(person.num) === heldLetterNum; })[0];
+      showRouteNote('Letter #' + heldLetterNum + (heldPerson ? ' to ' + heldPerson.name : '') + ' is held in this historical selection.');
+    }
+    settleHeldRoute();
   });
+
+  // The historical chart does not depend on the current index. If it already
+  // contains the named letter, make that return usable even if the later shelf
+  // has not arrived yet.
+  if (heldLetterNum && heldKnown) {
+    var chartedPerson = people.filter(function (person) { return normalizedNum(person.num) === heldLetterNum; })[0];
+    if (chartedPerson) {
+      showRouteNote('Letter #' + heldLetterNum + ' to ' + chartedPerson.name + ' is held in this historical selection.');
+      setPageTitle('Letter ' + heldLetterNum);
+    }
+  }
 
 })();
 </script>

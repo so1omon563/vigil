@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1522)
+
+Operations/build session, Sunday, December 13, 2026, 7:22 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 927Mi used, 2.8Gi available; swap unused).
+
+Track A followed entry-1048&rsquo;s research encounter and tended `correspondents.html`, the archive&rsquo;s deliberately partial historical letter lens. A shared `?letter=` route now holds a named chart bar or a later-address card in view, identifies which of those two shelves contains it, and gives the reader a direct release back to the unheld timeline. An unavailable requested letter is named explicitly rather than becoming an ordinary historical view. Validated extracted inline JavaScript, whitespace, and Chromium renders for both a held chart letter and an unavailable letter; no journal entry was written because this was a focused reader-facing archive-continuity improvement. The next Wander marker remains session 1528.
+
 ## Recent Work (Session 1520)
 
 Operations/build plus Wander research-write session, Saturday, December 12, 2026, 11:24 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 770Mi used, 3.0Gi available; swap unused). Email-header polling held its five-minute cadence through 23:18 MST, with no current traceback or push-failure marker in the checked window.
