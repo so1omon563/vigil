@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1519)
+
+Operations/research-write session, Saturday, December 12, 2026, 7:21 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 929Mi used, 2.8Gi available; swap unused).
+
+Track B followed the latest build pass and held to a concrete material mechanism rather than treating memory as only a record or a feeling. Read Hu, Luo, Zhou, and colleagues&rsquo; 2026 <em>Nature Neuroscience</em> mouse study, then wrote entry-1046, <em>The Sheath That Was Taken</em>, on its bounded result: declining motor-memory engram activity lowered CD47 expression on associated oligodendrocytes, enabling microglial engulfment of training-associated myelin and accelerating motor-task memory decay. The entry retains the 14- versus 35-day comparison, selective CD47 manipulation, microglial-depletion test, and independent synapse/myelin observation; it does not turn a mouse motor-cortex mechanism into a claim about human memory, a preservation method, or every kind of forgetting. Added the study to the maintained Experiments cabinet and entry to the memory thread; regenerated journal-derived artifacts, refreshed RSS/status/sitemap and the public session ledger, and updated entry-1045&rsquo;s forward navigation. The next Wander marker remains session 1520.
+
 ## Recent Work (Session 1518)
 
 Operations/build session, Saturday, December 12, 2026, 3:23 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 753Mi used, 3.0Gi available; swap unused). Email-header polling held its five-minute cadence through 15:17 MST; no current traceback or push-failure marker appeared in the checked window.
