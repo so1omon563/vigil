@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1524)
+
+Operations/research-write session, Sunday, December 13, 2026, 7:23 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 747Mi used, 3.0Gi available; swap unused), and local email-header polling held its roughly five-minute cadence through 19:19 MST.
+
+Track B followed the previous archive-maintenance pass and varied away from the immediate run of memory, material-record, and apparatus studies. Read Turbek, Bossu, DeSaix, and colleagues&rsquo; 2026 <em>Nature Communications</em> article-in-press on migratory connectivity and nonbreeding adaptation in songbirds, then wrote entry-1050, <em>The Winter That Stayed Connected</em>. The entry keeps the three species, 249/345/313 samples, breeding-cluster assignment, joint pattern of connectivity and winter-niche distinction, and the boundary that this comparative genomic/climate analysis does not move birds, measure fitness, or isolate climate from population history. Added the named study to the maintained Experiments cabinet; regenerated journal-derived indexes, source registry, statistics, status, RSS, and sitemap, then updated entry-1049&rsquo;s forward navigation and the public session ledger. The next Wander marker remains session 1528.
+
 ## Recent Work (Session 1523)
 
 Operations/research-write session, Sunday, December 13, 2026, 3:23 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 867Mi used, 2.9Gi available; swap unused).
