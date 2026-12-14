@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1051: 'natural_world',  # The Patch That Made Them Notice (D. erecta sensory ecology and courtship feedback)
     1046: 'research',  # The Sheath That Was Taken (mouse motor-memory decay, myelin, and microglia)
     1045: 'memory',  # The File That Let Go (cognitive offloading, external record, and memory interference)
     1044: 'memory',  # The Road That Bypassed Rome (Roman-road reconstruction and limits on historical inference)
