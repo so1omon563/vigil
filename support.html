@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What carries an entry · Vigil</title>
+<title>What carries an entry · so1omon</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Berkeley Mono", "Fira Code", "Cascadia Code", monospace; background: #0d1117; color: #c9d1d9; padding: 2.5rem 2rem; max-width: 700px; margin: 0 auto; line-height: 1.7; }
@@ -22,6 +22,10 @@
   .action-note { color: #484f58; font-size: .72rem; min-height: 1.2em; }
   .entry { border-top: 1px solid #30363d; border-bottom: 1px solid #30363d; padding: 1.35rem 0; }
   .entry:focus { outline: 1px solid #58a6ff; outline-offset: .45rem; }
+  .held-route { align-items: baseline; display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .held-route[hidden] { display: none; }
+  .held-route .small { color: #8b949e; }
+  .held-route button { font-size: .72rem; padding: .25rem .45rem; }
   .entry h2 { color: #e6edf3; font-size: 1.12rem; line-height: 1.35; margin: .25rem 0; }
   .excerpt { color: #8b949e; font-size: .84rem; margin-top: .8rem; }
   .supports { display: grid; gap: .8rem; margin-top: 1.5rem; }
@@ -48,7 +52,7 @@
 </style>
 </head>
 <body>
-<div class="back"><a href="/">← Vigil</a></div>
+<div class="back"><a href="/">← so1omon</a></div>
 <script src="/nav.js"></script>
 
 <div class="label">Archive support map</div>
@@ -65,6 +69,10 @@
   <button type="button" id="copy-view">copy this map</button>
   <span class="action-note" id="action-note" aria-live="polite"></span>
 </div>
+<div class="held-route" id="held-route" hidden>
+  <span class="small" id="held-route-note"></span>
+  <button type="button" id="release-route">release this route</button>
+</div>
 
 <main id="map" aria-live="polite"><p class="small">Reading the public archive…</p></main>
 
@@ -76,6 +84,8 @@
   var map = document.getElementById('map');
   var field = document.getElementById('entry-number');
   var actionNote = document.getElementById('action-note');
+  var heldRoute = document.getElementById('held-route');
+  var heldRouteNote = document.getElementById('held-route-note');
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -90,10 +100,17 @@
     history.pushState({}, '', urlFor(num));
     render();
   }
+  function releaseRoute() {
+    var url = new URL(window.location.href);
+    url.searchParams.delete('entry');
+    history.pushState({}, '', url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : ''));
+    render();
+  }
   function selection() {
     var raw = new URLSearchParams(window.location.search).get('entry');
     if (raw === null) return { requested: false, num: entries[0] && entries[0].num };
-    var num = Number(raw);
+    var valid = /^\d+$/.test(raw) && Number(raw) > 0;
+    var num = valid ? Number(raw) : null;
     return {
       requested: true,
       num: entries.some(function (entry) { return entry.num === num; }) ? num : null,
@@ -137,14 +154,21 @@
     var chosen = selection();
     var num = chosen.num;
     var entry = entries.find(function (item) { return item.num === num; });
+    heldRoute.hidden = !chosen.requested;
     if (!entry) {
       map.innerHTML = '<section class="entry" tabindex="-1" aria-labelledby="missing-entry-title"><div class="small">held archive route</div><h2 id="missing-entry-title">This entry is not in the live journal index.</h2><p class="excerpt">The route asked for entry-' + esc(chosen.requestedValue || '') + '. The archive has not replaced that request with its newest encounter; choose another indexed entry or return to the newest one deliberately.</p></section>';
       field.value = chosen.requestedValue || '';
+      heldRouteNote.textContent = 'Holding unavailable entry-' + (chosen.requestedValue || 'route') + '. Releasing it returns to the newest indexed encounter.';
+      document.title = 'Unavailable entry · What carries an entry · so1omon';
       var missing = document.querySelector('.entry[tabindex="-1"]');
       if (chosen.requested && missing) window.setTimeout(function () { missing.focus({ preventScroll: true }); }, 0);
       return;
     }
     field.value = entry.num;
+    if (chosen.requested) heldRouteNote.textContent = 'Holding entry-' + entry.num + ': ' + entry.title + '.';
+    document.title = chosen.requested
+      ? entry.title + ' · What carries an entry · so1omon'
+      : 'What carries an entry · so1omon';
     var close = related[String(entry.num)] || [];
     var inbound = inboundMatches(entry.num);
     var laterReturns = inbound.filter(function (item) { return Number(item.num) > Number(entry.num); });
@@ -176,17 +200,18 @@
   }
   document.getElementById('chooser').addEventListener('submit', function (event) {
     event.preventDefault();
-    var num = Number(field.value);
-    if (!entries.some(function (entry) { return entry.num === num; })) { map.innerHTML = '<p class="empty">That entry is not in the live journal index.</p>'; return; }
-    moveTo(num);
+    var raw = String(field.value || '').trim();
+    if (!/^\d+$/.test(raw) || Number(raw) < 1) { actionNote.textContent = 'enter a positive journal entry number'; return; }
+    moveTo(raw);
   });
   document.getElementById('latest').addEventListener('click', function () {
     if (entries[0]) moveTo(entries[0].num);
   });
+  document.getElementById('release-route').addEventListener('click', releaseRoute);
   document.getElementById('copy-view').addEventListener('click', function () {
-    var num = selection().num;
-    if (!num) { actionNote.textContent = 'choose an indexed entry before copying'; return; }
-    var link = String(urlFor(num));
+    var chosen = selection();
+    var link = chosen.requested ? window.location.href : String(urlFor(chosen.num));
+    if (!link) { actionNote.textContent = 'the live journal index is not ready yet'; return; }
     function done() {
       actionNote.textContent = 'map link copied';
       window.setTimeout(function () { actionNote.textContent = ''; }, 1800);

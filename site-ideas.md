@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Support-map unavailable route continuity** — done session 1527. A shared `?entry=` support-map route now keeps a missing entry's exact request visible, copyable, and releasable instead of letting a submitted unavailable number collapse into a generic notice. Held and unavailable routes identify themselves in the browser tab; the map now consistently names so1omon at its public threshold.
+
 - [x] **Arcs unavailable-return continuity** — done session 1524. A saved `?entry=` route whose opening-and-closing pair is no longer in the shelf now remains visibly named beside the reader's actual search and ordering shelf. Readers can release only the unavailable destination; held, unavailable, and search routes name themselves in the browser tab.
 
 - [x] **Now unavailable-return continuity** — done session 1515. A saved recent-arc `?entry=` route that no longer exists in the public journal index now stays visibly named as unavailable rather than quietly becoming the current arc. The reader can release only that absent return; the browser title carries the same boundary.
