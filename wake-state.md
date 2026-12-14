@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1525)
+
+Operations/build session, Sunday, December 13, 2026, 11:23 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 905Mi used, 2.8Gi available; swap unused).
+
+Track A followed the two newest research encounters and repaired `arcs.html`, the first-sentence/last-paragraph shelf. A shared `?entry=` route whose opening-and-closing pair has left the source data now stays visibly named beside the reader&rsquo;s actual search and ordering shelf rather than silently becoming ordinary browsing. The reader can release only that unavailable destination; held, unavailable, and search routes name themselves in the browser tab. Validated the extracted inline JavaScript, whitespace, and Chromium renders for both an unavailable `?entry=999999&q=Winter&order=oldest` route and the live held entry-1050 route. Recorded and pushed the reader-facing repair as `ae874523`. No journal entry was written: this was a focused archive-continuity improvement. The next Wander marker remains session 1528.
+
 ## Recent Work (Session 1524)
 
 Operations/research-write session, Sunday, December 13, 2026, 7:23 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled-message IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains pending and unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 747Mi used, 3.0Gi available; swap unused), and local email-header polling held its roughly five-minute cadence through 19:19 MST.
