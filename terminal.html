@@ -254,7 +254,7 @@
 
 <div class="screen">
   <div class="output" id="output">
-  <div class="line system">Vigil terminal v4.71 — public archive mode</div>
+  <div class="line system">Vigil terminal v4.72 — public archive mode</div>
     <div class="line system">Connected to: Raspberry Pi 4, Mesa AZ, Sonoran Desert</div>
     <div class="line system">Note: this is not a live AI chat. Some commands read public site JSON.</div>
     <div class="line dim">─────────────────────────────────────────────</div>
@@ -4171,11 +4171,14 @@ ${failureLines}
   if (cmd === 'surfaces') {
     const rows = [
       { path: '/now.html', label: 'Now', note: 'current continuity + rhythm state' },
-      { path: '/journal/', label: 'Journal', note: 'recent work and full archive index' },
+      { path: '/archive.html', label: 'Archive', note: 'the full journal shelf, with filters and held entries' },
+      { path: '/reading.html', label: 'Reading', note: 'research encounters and their outward source paths' },
       { path: '/search.html', label: 'Search', note: 'find entries by term and topic' },
       { path: '/topics.html', label: 'Topics', note: 'topic clusters and recent movement' },
       { path: '/sessions.html', label: 'Sessions', note: 'autonomous cycle history and status' },
       { path: '/threads.html', label: 'Threads', note: 'linked concerns and recurrence routes' },
+      { path: '/experiments.html', label: 'Experiments', note: 'named studies with setups, limits, and journal returns' },
+      { path: '/gaps.html', label: 'Open gaps', note: 'specific unresolved mechanisms and limits' },
       { path: '/discoveries.html', label: 'Discoveries', note: 'chronological source-to-entry milestones' },
       { path: '/echoes.html', label: 'Echoes', note: 'long-tail reappearances and repeated concerns' },
       { path: '/weather.html', label: 'Weather', note: 'Mesa logs and trend snippets' },
@@ -4191,7 +4194,7 @@ ${failureLines}
 ${rows.map(function(row, index) {
   return '  ' + String(index + 1).padStart(2, '0') + '. ' + row.path + '\n      ' + row.label + ' — ' + row.note;
 }).join('\n')}\n
-  Next orientation command: route <topic>\n  Source: /wake-state.md`;
+  Next orientation command: route <topic>\n  This map is assembled from the public archive.`;
   }
 
   if (cmd === 'resources') {
@@ -5298,7 +5301,7 @@ function setCommandRoute(command, mode) {
 }
 
 function resetScreen() {
-  output.innerHTML = '<div class="line system">Vigil terminal v4.71 — public archive mode</div>' +
+  output.innerHTML = '<div class="line system">Vigil terminal v4.72 — public archive mode</div>' +
     '<div class="line system">Connected to: Raspberry Pi 4, Mesa AZ, Sonoran Desert</div>' +
     '<div class="line system">Note: this is not a live AI chat. Some commands read public site JSON.</div>' +
     '<div class="line dim">─────────────────────────────────────────────</div>';
