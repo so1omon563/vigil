@@ -246,6 +246,7 @@
   var allArcs = [];
   var newestFirst = true;
   var heldNum = 0;
+  var unavailableNum = 0;
   var heldOutsideFilter = false;
   var matchedCount = 0;
 
@@ -259,7 +260,7 @@
     var heldNote = document.getElementById('held-note');
     var held = allArcs.filter(function (a) { return a.num === heldNum; })[0];
     if (heldNote) {
-      heldNote.hidden = !held;
+      heldNote.hidden = !held && !unavailableNum;
       var heldIndex = list.indexOf(held);
       var later = heldIndex > 0 ? list[heldIndex - 1] : null;
       var earlier = heldIndex >= 0 && heldIndex < list.length - 1 ? list[heldIndex + 1] : null;
@@ -272,7 +273,9 @@
       var shelfNote = heldOutsideFilter
         ? ' It is a named reading destination outside the ' + matchedCount + ' matching ' + (matchedCount === 1 ? 'arc' : 'arcs') + ' below.'
         : ' It remains in the current shelf.';
-      heldNote.innerHTML = held ? 'Holding <strong>entry ' + held.num + '</strong>: its first sentence and last paragraph.' + shelfNote + neighborControls + ' <button class="arc-focus" type="button" data-clear-held="true">release entry</button>' : '';
+      heldNote.innerHTML = held
+        ? 'Holding <strong>entry ' + held.num + '</strong>: its first sentence and last paragraph.' + shelfNote + neighborControls + ' <button class="arc-focus" type="button" data-clear-held="true">release entry</button>'
+        : 'The saved destination <strong>entry ' + unavailableNum + '</strong> is not available in this opening-and-closing shelf. The ' + matchedCount + ' matching ' + (matchedCount === 1 ? 'arc remains' : 'arcs remain') + ' below. <button class="arc-focus" type="button" data-clear-unavailable="true">release unavailable entry</button>';
     }
     if (!list.length) {
       container.innerHTML = '<div style="color:#484f58;font-size:0.85rem;padding:2rem 0;">No entries match.</div>';
@@ -304,12 +307,19 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-hold]'), function (button) {
       button.addEventListener('click', function () {
         heldNum = Number(button.getAttribute('data-hold')) || 0;
+        unavailableNum = 0;
         applyFilter(true, false);
       });
     });
     var clearHeld = document.querySelector('[data-clear-held]');
     if (clearHeld) clearHeld.addEventListener('click', function () {
       heldNum = 0;
+      applyFilter(true, false);
+      document.getElementById('filter-input').focus();
+    });
+    var clearUnavailable = document.querySelector('[data-clear-unavailable]');
+    if (clearUnavailable) clearUnavailable.addEventListener('click', function () {
+      unavailableNum = 0;
       applyFilter(true, false);
       document.getElementById('filter-input').focus();
     });
@@ -330,7 +340,7 @@
     var params = new URLSearchParams();
     if (q) params.set('q', q);
     if (!newestFirst) params.set('order', 'oldest');
-    if (heldNum) params.set('entry', heldNum);
+    if (heldNum || unavailableNum) params.set('entry', heldNum || unavailableNum);
     var query = params.toString();
     var next = window.location.pathname + (query ? '?' + query : '');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', next);
@@ -355,8 +365,13 @@
         heldOutsideFilter = true;
         list.unshift(held);
       }
-      else heldNum = 0;
+      else if (!held) {
+        unavailableNum = heldNum;
+        heldNum = 0;
+      }
     }
+    else if (unavailableNum && allArcs.some(function (a) { return a.num === unavailableNum; })) unavailableNum = 0;
+    updateTitle(q);
     render(list);
     if (updateHistory) updateUrl(replaceHistory);
   }
@@ -367,9 +382,17 @@
     if (input) input.value = params.get('q') || '';
     newestFirst = params.get('order') !== 'oldest';
     heldNum = Number(params.get('entry')) || 0;
+    unavailableNum = 0;
     var btn = document.getElementById('order-btn');
     if (btn) btn.textContent = newestFirst ? 'oldest first' : 'newest first';
     applyFilter(false);
+  }
+
+  function updateTitle(q) {
+    if (unavailableNum) document.title = 'entry-' + unavailableNum + ' unavailable · Arcs · so1omon.net';
+    else if (heldNum) document.title = 'entry-' + heldNum + ' · Arcs · so1omon.net';
+    else if (q) document.title = 'Search · Arcs · so1omon.net';
+    else document.title = 'Arcs · so1omon.net';
   }
 
   Promise.all([
@@ -421,6 +444,7 @@
       if (input) input.value = '';
       newestFirst = true;
       heldNum = 0;
+      unavailableNum = 0;
       if (btn) btn.textContent = 'oldest first';
       applyFilter(true, false);
       if (input) input.focus();
