@@ -233,6 +233,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Facets comparative evidence shelf** — done session 1533. The evidence-depth instrument now keeps all three proposed arrangements visible as its optional facets change, marking what remains merely possible, what a shown facet rules out, and what passes only the particular checks shown. A selected arrangement is explicitly an inspection angle rather than a hidden verdict.
+
 - [x] **Facets held-arrangement route** — done session 1532. The evidence-depth instrument now holds a candidate and its revealed facets in a compact copyable route, names held arrangements in the browser tab, and can deliberately return to the open comparison rather than treating a selected state as the page's default.
 
 - [x] **Facets: evidence-depth instrument** — done session 1531. Built a small interactive public note where identical visible outlines are narrowed by optional depth and contextual facets without declaring that a surviving candidate is a recovered past. It is prompted by, but does not simulate, the Cruz Moqo stone study.

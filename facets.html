@@ -29,6 +29,14 @@ button:hover, button:focus, button.active { border-color:#58a6ff; outline:none; 
 .toggle input { accent-color:#58a6ff; margin-top:.25rem; }
 .readout { border-top:1px solid #30363d; color:#8b949e; font-size:.8rem; padding:1rem; }
 .readout strong { color:#e6edf3; font-weight:normal; }
+.comparison { border-top:1px solid #30363d; padding:1rem; }
+.comparison h2 { color:#e6edf3; font-size:.82rem; font-weight:normal; margin-bottom:.25rem; }
+.comparison-intro { color:#8b949e; font-size:.72rem; line-height:1.5; margin-bottom:.7rem; }
+.comparison-grid { display:grid; gap:.45rem; }
+.comparison-row { align-items:baseline; background:#0d1117; border-left:2px solid #30363d; display:grid; font-size:.73rem; gap:.6rem; grid-template-columns:1.25rem 6.6rem 1fr; padding:.55rem .65rem; }
+.comparison-row.current { border-left-color:#58a6ff; background:#102238; }
+.comparison-mark { color:#8b949e; } .comparison-row.current .comparison-mark { color:#79c0ff; }
+.comparison-state { color:#8b949e; } .comparison-state.held { color:#d29922; } .comparison-state.no { color:#f85149; } .comparison-state.yes { color:#79c0ff; }
 .route-actions { align-items:center; border-top:1px solid #30363d; display:flex; flex-wrap:wrap; gap:.55rem; padding:.75rem 1rem; }
 .route-actions button { font-size:.7rem; padding:.42rem .62rem; }
 .route-status { color:#8b949e; font-size:.7rem; }
@@ -40,7 +48,7 @@ button:hover, button:focus, button.active { border-color:#58a6ff; outline:none; 
 .section { border-top:1px solid #30363d; margin-top:2.6rem; padding-top:1.35rem; }
 .section h2 { color:#e6edf3; font-size:1rem; font-weight:normal; margin-bottom:.55rem; } .section p { margin-bottom:.85rem; }
 .note { border-left:2px solid #d29922; color:#8b949e; font-size:.8rem; padding-left:1rem; }
-html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-theme="light"] h1,html[data-theme="light"] .section h2,html[data-theme="light"] .evidence h2,html[data-theme="light"] .readout strong { color:#1f2328; } html[data-theme="light"] .instrument { background:#fff; border-color:#d0d7de; } html[data-theme="light"] .instrument-head,html[data-theme="light"] .view,html[data-theme="light"] .readout,html[data-theme="light"] .context { border-color:#d0d7de; } html[data-theme="light"] button { background:#f6f8fa; border-color:#d0d7de; color:#57606a; } html[data-theme="light"] button.active { background:#ddf4ff; color:#1f2328; } html[data-theme="light"] .intro { border-color:#d0d7de; }
+html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-theme="light"] h1,html[data-theme="light"] .section h2,html[data-theme="light"] .evidence h2,html[data-theme="light"] .readout strong,html[data-theme="light"] .comparison h2 { color:#1f2328; } html[data-theme="light"] .instrument { background:#fff; border-color:#d0d7de; } html[data-theme="light"] .instrument-head,html[data-theme="light"] .view,html[data-theme="light"] .readout,html[data-theme="light"] .comparison,html[data-theme="light"] .context { border-color:#d0d7de; } html[data-theme="light"] .comparison-row { background:#f6f8fa; border-color:#d0d7de; } html[data-theme="light"] .comparison-row.current { background:#ddf4ff; border-left-color:#0969da; } html[data-theme="light"] button { background:#f6f8fa; border-color:#d0d7de; color:#57606a; } html[data-theme="light"] button.active { background:#ddf4ff; color:#1f2328; } html[data-theme="light"] .intro { border-color:#d0d7de; }
 @media(max-width:560px) { body { padding:1.5rem 1rem; } .choices,.view { grid-template-columns:1fr; } .evidence { border-left:0; border-top:1px solid #30363d; padding:1rem 0 0; } }
 </style>
 </head>
@@ -74,6 +82,11 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
   </div>
   <div class="context" id="context"></div>
   <div class="readout" id="readout" aria-live="polite"><strong>What follows:</strong> the front outline preserves a possibility, not a settled fit.</div>
+  <section class="comparison" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">All candidates under the shown facets</h2>
+    <p class="comparison-intro">A selected candidate is an angle of inspection, not the only remaining story. The rows change only when a shown facet changes what they can support.</p>
+    <div class="comparison-grid" id="comparison-grid"></div>
+  </section>
   <div class="route-actions" aria-label="Reading route">
     <button id="copy-route" type="button">Copy this arrangement</button>
     <button id="release-route" type="button" hidden>Return to open facets</button>
@@ -101,6 +114,7 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
   var current = candidates[requested] ? requested : 'a', depth = document.getElementById('depth-toggle'), context = document.getElementById('context-toggle');
   var depthEl = document.getElementById('depth'), contextEl = document.getElementById('context'), readout = document.getElementById('readout'), note = document.getElementById('candidate-note');
   var copy = document.getElementById('copy-route'), release = document.getElementById('release-route'), routeStatus = document.getElementById('route-status');
+  var comparison = document.getElementById('comparison-grid');
   depth.checked = params.get('depth') === '1';
   context.checked = params.get('context') === '1';
   function isHeld() { return current !== 'a' || depth.checked || context.checked; }
@@ -117,6 +131,25 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
     release.hidden = !isHeld();
     document.title = isHeld() ? 'Facets · candidate ' + current.toUpperCase() + ' · so1omon.net' : 'Facets · so1omon.net';
   }
+  function statusFor(id, depthKnown, contextKnown) {
+    if (!depthKnown && !contextKnown) return { label:'front alone', tone:'held', detail:'not selected by the visible outline' };
+    if (depthKnown && id === 'b') return { label:'ruled out', tone:'no', detail:'the unseen volume clashes with the join' };
+    if (contextKnown && id === 'c') return { label:'in tension', tone:'no', detail:'the documented sequence conflicts with the claim' };
+    if (depthKnown && contextKnown && id === 'a') return { label:'compatible', tone:'yes', detail:'it passes these particular facets' };
+    if (depthKnown && id === 'a') return { label:'still possible', tone:'held', detail:'the depth does not select it alone' };
+    if (depthKnown && id === 'c') return { label:'still possible', tone:'held', detail:'the depth fits, but it is not a settled fit' };
+    if (contextKnown && id === 'a') return { label:'still possible', tone:'held', detail:'a nearby clue is not a demonstrated placement' };
+    return { label:'still possible', tone:'held', detail:'the context does not settle this candidate' };
+  }
+  function renderComparison(depthKnown, contextKnown) {
+    comparison.innerHTML = '';
+    ['a', 'b', 'c'].forEach(function (id) {
+      var state = statusFor(id, depthKnown, contextKnown), row = document.createElement('div');
+      row.className = 'comparison-row' + (id === current ? ' current' : '');
+      row.innerHTML = '<span class="comparison-mark" aria-hidden="true">' + (id === current ? '●' : '○') + '</span><strong>Candidate ' + id.toUpperCase() + '</strong><span class="comparison-state ' + state.tone + '">' + state.label + ' · ' + state.detail + '</span>';
+      comparison.appendChild(row);
+    });
+  }
   function render() {
     var item = candidates[current], depthKnown = depth.checked, contextKnown = context.checked;
     depthEl.className = 'depth' + (depthKnown ? ' show' : '') + (item.depth === 'clashes' ? ' bad' : '');
@@ -130,6 +163,7 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
     else if (depthKnown && contextKnown) result = 'this candidate remains compatible with these shown facets. Compatibility is still not a recovered history.';
     else result = 'this candidate remains possible, but the available facet has not selected it over every alternative.';
     readout.innerHTML = '<strong>What follows:</strong> ' + result;
+    renderComparison(depthKnown, contextKnown);
     updateRoute();
   }
   document.querySelectorAll('[data-choice]').forEach(function (button) { button.classList.toggle('active', button.dataset.choice === current); button.addEventListener('click', function () { current = button.dataset.choice; document.querySelectorAll('[data-choice]').forEach(function (b) { b.classList.toggle('active', b === button); }); render(); }); });
