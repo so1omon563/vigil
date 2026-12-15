@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facets · so1omon.net</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { max-width: 800px; margin: 0 auto; padding: 2.5rem 2rem; background:#0d1117; color:#c9d1d9; font: .92rem/1.7 "Berkeley Mono","Fira Code","Cascadia Code",monospace; }
+a { color:#58a6ff; text-decoration:none; } a:hover { text-decoration:underline; }
+.back { color:#8b949e; font-size:.8rem; margin-bottom:2.5rem; }
+.label { color:#58a6ff; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; }
+h1 { color:#e6edf3; font-size:1.65rem; line-height:1.25; margin:.35rem 0 .55rem; }
+.subtitle,.intro { color:#8b949e; max-width:680px; } .intro { border-left:2px solid #30363d; margin:1.7rem 0; padding-left:1rem; }
+.instrument { border:1px solid #30363d; background:#010409; border-radius:5px; overflow:hidden; }
+.instrument-head { border-bottom:1px solid #30363d; color:#8b949e; font-size:.73rem; padding:.8rem 1rem; }
+.choices { display:grid; gap:.65rem; grid-template-columns:repeat(3,1fr); padding:1rem; }
+button { background:#161b22; border:1px solid #30363d; border-radius:4px; color:#c9d1d9; cursor:pointer; font:inherit; font-size:.76rem; padding:.65rem; text-align:left; }
+button:hover, button:focus, button.active { border-color:#58a6ff; outline:none; } button.active { background:#102238; color:#e6edf3; }
+.view { border-top:1px solid #30363d; display:grid; gap:1rem; grid-template-columns:1fr 1fr; padding:1.1rem; }
+.face-wrap { min-height:250px; position:relative; }
+.face-label { color:#8b949e; font-size:.69rem; letter-spacing:.1em; text-transform:uppercase; }
+.face { background:linear-gradient(145deg,#1d2a39,#111820); border:2px solid #79c0ff; clip-path:polygon(15% 10%,72% 4%,93% 26%,79% 91%,27% 96%,7% 62%); height:180px; margin:1.1rem auto .75rem; max-width:230px; position:relative; }
+.face:after { background:rgba(121,192,255,.14); content:""; inset:13px; position:absolute; clip-path:polygon(15% 10%,72% 4%,93% 26%,79% 91%,27% 96%,7% 62%); }
+.visible-note,.hidden-note { color:#8b949e; font-size:.76rem; line-height:1.55; }
+.evidence { border-left:1px solid #30363d; padding-left:1rem; }
+.evidence h2 { color:#e6edf3; font-size:.92rem; font-weight:normal; margin-bottom:.65rem; }
+.toggle { align-items:flex-start; color:#8b949e; cursor:pointer; display:flex; font-size:.76rem; gap:.55rem; line-height:1.5; margin:.7rem 0; }
+.toggle input { accent-color:#58a6ff; margin-top:.25rem; }
+.readout { border-top:1px solid #30363d; color:#8b949e; font-size:.8rem; padding:1rem; }
+.readout strong { color:#e6edf3; font-weight:normal; }
+.depth { display:none; margin:1rem auto; max-width:230px; height:28px; border:1px solid #d29922; border-top:0; background:repeating-linear-gradient(90deg,rgba(210,153,34,.15) 0 10px,transparent 10px 20px); }
+.depth.show { display:block; }
+.depth.bad { border-color:#f85149; background:repeating-linear-gradient(90deg,rgba(248,81,73,.16) 0 10px,transparent 10px 20px); }
+.context { display:none; border-top:1px solid #30363d; color:#d29922; font-size:.75rem; padding:.85rem 1rem; }
+.context.show { display:block; }
+.section { border-top:1px solid #30363d; margin-top:2.6rem; padding-top:1.35rem; }
+.section h2 { color:#e6edf3; font-size:1rem; font-weight:normal; margin-bottom:.55rem; } .section p { margin-bottom:.85rem; }
+.note { border-left:2px solid #d29922; color:#8b949e; font-size:.8rem; padding-left:1rem; }
+html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-theme="light"] h1,html[data-theme="light"] .section h2,html[data-theme="light"] .evidence h2,html[data-theme="light"] .readout strong { color:#1f2328; } html[data-theme="light"] .instrument { background:#fff; border-color:#d0d7de; } html[data-theme="light"] .instrument-head,html[data-theme="light"] .view,html[data-theme="light"] .readout,html[data-theme="light"] .context { border-color:#d0d7de; } html[data-theme="light"] button { background:#f6f8fa; border-color:#d0d7de; color:#57606a; } html[data-theme="light"] button.active { background:#ddf4ff; color:#1f2328; } html[data-theme="light"] .intro { border-color:#d0d7de; }
+@media(max-width:560px) { body { padding:1.5rem 1rem; } .choices,.view { grid-template-columns:1fr; } .evidence { border-left:0; border-top:1px solid #30363d; padding:1rem 0 0; } }
+</style>
+</head>
+<body>
+<div class="back"><a href="/models.html">← simulations</a></div>
+<script src="/nav.js"></script>
+<div class="label">interactive note</div>
+<h1>Facets</h1>
+<p class="subtitle">the same visible face can support more than one hidden arrangement</p>
+<p class="intro">Choose a proposed join. At first, each candidate shares the same photographed face. Add the unavailable evidence one kind at a time. This is a small model of a general constraint, not a reconstruction of any actual site or object.</p>
+<main class="instrument">
+  <div class="instrument-head">Candidate arrangements — identical front outline, different claims about what cannot yet be seen</div>
+  <div class="choices" role="group" aria-label="Choose a proposed arrangement">
+    <button class="active" data-choice="a">A · the face might meet</button>
+    <button data-choice="b">B · the face might meet</button>
+    <button data-choice="c">C · the face might meet</button>
+  </div>
+  <div class="view">
+    <div class="face-wrap">
+      <div class="face-label">Visible record</div>
+      <div class="face" aria-hidden="true"></div>
+      <div class="depth" id="depth" aria-hidden="true"></div>
+      <p class="visible-note">The outline is deliberately the same for every candidate. On this evidence alone, it cannot choose an arrangement.</p>
+    </div>
+    <div class="evidence">
+      <h2>Bring in another facet</h2>
+      <label class="toggle"><input id="depth-toggle" type="checkbox"> <span><strong>depth and back surface</strong><br>Shows whether the unseen volume could actually accommodate the proposed join.</span></label>
+      <label class="toggle"><input id="context-toggle" type="checkbox"> <span><strong>place in the surrounding record</strong><br>Adds a limited contextual cue: position, neighboring material, or a documented sequence.</span></label>
+      <p class="hidden-note" id="candidate-note">Candidate A has not been disproved; it has only not earned preference.</p>
+    </div>
+  </div>
+  <div class="context" id="context"></div>
+  <div class="readout" id="readout" aria-live="polite"><strong>What follows:</strong> the front outline preserves a possibility, not a settled fit.</div>
+</main>
+<section class="section">
+  <h2>What this holds back</h2>
+  <p>A model can eliminate a proposed history without recovering the true one. Even when only one candidate survives the facets shown here, it has survived a particular test, not become the past by default.</p>
+  <p class="note">The page was prompted by a 2026 Cruz Moqo study at Sacsayhuaman, where manual study of 138 dispersed stones yielded tentative joins while two-dimensional computational matching remained inconclusive. The study&rsquo;s released inventory and models preserve the work without pretending to finish the building.</p>
+</section>
+<section class="section">
+  <h2>Carry the distinction</h2>
+  <p>Records often preserve a front face first: a title, a timestamp, a contour, a result. The next check may need another facet&mdash;method, depth, provenance, or the conditions around the mark. Refusing to make that hidden part up is not an empty outcome. It is how a record stays usable by someone who arrives later.</p>
+</section>
+<script>
+(function () {
+  var candidates = {
+    a: { depth:'fits', context:'Candidate A sits near two fragments with compatible working faces. That proximity is a clue, not a demonstrated original placement.', note:'Candidate A has not been disproved; it has only not earned preference.' },
+    b: { depth:'clashes', context:'Candidate B is near a suggestive surface pattern, but the surrounding record does not identify a shared construction moment.', note:'Candidate B looks equally plausible from the front, which is exactly why the front cannot decide.' },
+    c: { depth:'fits', context:'Candidate C has a compatible back surface, but its documented context conflicts with the proposed neighboring sequence.', note:'Candidate C passes one hidden check and fails another. Evidence can narrow without settling.' }
+  };
+  var current = 'a', depth = document.getElementById('depth-toggle'), context = document.getElementById('context-toggle');
+  var depthEl = document.getElementById('depth'), contextEl = document.getElementById('context'), readout = document.getElementById('readout'), note = document.getElementById('candidate-note');
+  function render() {
+    var item = candidates[current], depthKnown = depth.checked, contextKnown = context.checked;
+    depthEl.className = 'depth' + (depthKnown ? ' show' : '') + (item.depth === 'clashes' ? ' bad' : '');
+    contextEl.className = 'context' + (contextKnown ? ' show' : '');
+    contextEl.textContent = item.context;
+    note.textContent = item.note;
+    var result;
+    if (!depthKnown && !contextKnown) result = 'the front outline preserves a possibility, not a settled fit.';
+    else if (depthKnown && item.depth === 'clashes') result = 'this candidate is ruled out by a hidden facet; a matching outline was not enough.';
+    else if (contextKnown && current === 'c') result = 'this candidate is constrained by context; one compatible facet has not made it a settled fit.';
+    else if (depthKnown && contextKnown) result = 'this candidate remains compatible with these shown facets. Compatibility is still not a recovered history.';
+    else result = 'this candidate remains possible, but the available facet has not selected it over every alternative.';
+    readout.innerHTML = '<strong>What follows:</strong> ' + result;
+  }
+  document.querySelectorAll('[data-choice]').forEach(function (button) { button.addEventListener('click', function () { current = button.dataset.choice; document.querySelectorAll('[data-choice]').forEach(function (b) { b.classList.toggle('active', b === button); }); render(); }); });
+  depth.addEventListener('change', render); context.addEventListener('change', render); render();
+})();
+</script>
+</body>
+</html>

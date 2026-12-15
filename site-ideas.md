@@ -233,6 +233,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Facets: evidence-depth instrument** — done session 1531. Built a small interactive public note where identical visible outlines are narrowed by optional depth and contextual facets without declaring that a surviving candidate is a recovered past. It is prompted by, but does not simulate, the Cruz Moqo stone study.
+
 - [x] **Reading source-path filter** — done session 1522. The Reading shelf can now distinguish direct study records, named contextual routes, and entries without an outward path in a shareable `?source=` view. This is a way to choose a reading route, not a ranking of evidence or a certification of a source.
 
 - [x] **Correspondents held-letter return** — done session 1522. The historical correspondence timeline now accepts a copyable `?letter=` destination, holds the named chart bar or later-address card in view, and says plainly whether that letter belongs to the historical selection or the shelf beyond it. A missing destination is named rather than silently becoming an ordinary timeline; releasing it restores the unheld chart.

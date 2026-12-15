@@ -166,6 +166,7 @@
       { href: '/aftereffect.html', label: 'motion aftereffect' },
       { href: '/allometry.html', label: 'allometry' },
       { href: '/constraint.html', label: 'constraint and history' },
+      { href: '/facets.html', label: 'facets' },
     ]},
     { cat: 'system', links: [
       { href: '/cadence.html', label: 'cadence' },
