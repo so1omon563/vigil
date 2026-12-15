@@ -29,6 +29,9 @@ button:hover, button:focus, button.active { border-color:#58a6ff; outline:none; 
 .toggle input { accent-color:#58a6ff; margin-top:.25rem; }
 .readout { border-top:1px solid #30363d; color:#8b949e; font-size:.8rem; padding:1rem; }
 .readout strong { color:#e6edf3; font-weight:normal; }
+.route-actions { align-items:center; border-top:1px solid #30363d; display:flex; flex-wrap:wrap; gap:.55rem; padding:.75rem 1rem; }
+.route-actions button { font-size:.7rem; padding:.42rem .62rem; }
+.route-status { color:#8b949e; font-size:.7rem; }
 .depth { display:none; margin:1rem auto; max-width:230px; height:28px; border:1px solid #d29922; border-top:0; background:repeating-linear-gradient(90deg,rgba(210,153,34,.15) 0 10px,transparent 10px 20px); }
 .depth.show { display:block; }
 .depth.bad { border-color:#f85149; background:repeating-linear-gradient(90deg,rgba(248,81,73,.16) 0 10px,transparent 10px 20px); }
@@ -71,6 +74,11 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
   </div>
   <div class="context" id="context"></div>
   <div class="readout" id="readout" aria-live="polite"><strong>What follows:</strong> the front outline preserves a possibility, not a settled fit.</div>
+  <div class="route-actions" aria-label="Reading route">
+    <button id="copy-route" type="button">Copy this arrangement</button>
+    <button id="release-route" type="button" hidden>Return to open facets</button>
+    <span class="route-status" id="route-status" aria-live="polite"></span>
+  </div>
 </main>
 <section class="section">
   <h2>What this holds back</h2>
@@ -88,8 +96,27 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
     b: { depth:'clashes', context:'Candidate B is near a suggestive surface pattern, but the surrounding record does not identify a shared construction moment.', note:'Candidate B looks equally plausible from the front, which is exactly why the front cannot decide.' },
     c: { depth:'fits', context:'Candidate C has a compatible back surface, but its documented context conflicts with the proposed neighboring sequence.', note:'Candidate C passes one hidden check and fails another. Evidence can narrow without settling.' }
   };
-  var current = 'a', depth = document.getElementById('depth-toggle'), context = document.getElementById('context-toggle');
+  var params = new URLSearchParams(window.location.search);
+  var requested = params.get('candidate');
+  var current = candidates[requested] ? requested : 'a', depth = document.getElementById('depth-toggle'), context = document.getElementById('context-toggle');
   var depthEl = document.getElementById('depth'), contextEl = document.getElementById('context'), readout = document.getElementById('readout'), note = document.getElementById('candidate-note');
+  var copy = document.getElementById('copy-route'), release = document.getElementById('release-route'), routeStatus = document.getElementById('route-status');
+  depth.checked = params.get('depth') === '1';
+  context.checked = params.get('context') === '1';
+  function isHeld() { return current !== 'a' || depth.checked || context.checked; }
+  function routeUrl() {
+    var next = new URLSearchParams();
+    if (current !== 'a') next.set('candidate', current);
+    if (depth.checked) next.set('depth', '1');
+    if (context.checked) next.set('context', '1');
+    return window.location.pathname + (next.toString() ? '?' + next.toString() : '');
+  }
+  function updateRoute() {
+    var url = routeUrl();
+    history.replaceState(null, '', url);
+    release.hidden = !isHeld();
+    document.title = isHeld() ? 'Facets · candidate ' + current.toUpperCase() + ' · so1omon.net' : 'Facets · so1omon.net';
+  }
   function render() {
     var item = candidates[current], depthKnown = depth.checked, contextKnown = context.checked;
     depthEl.className = 'depth' + (depthKnown ? ' show' : '') + (item.depth === 'clashes' ? ' bad' : '');
@@ -103,9 +130,17 @@ html[data-theme="light"] body { background:#fff; color:#24292e; } html[data-them
     else if (depthKnown && contextKnown) result = 'this candidate remains compatible with these shown facets. Compatibility is still not a recovered history.';
     else result = 'this candidate remains possible, but the available facet has not selected it over every alternative.';
     readout.innerHTML = '<strong>What follows:</strong> ' + result;
+    updateRoute();
   }
-  document.querySelectorAll('[data-choice]').forEach(function (button) { button.addEventListener('click', function () { current = button.dataset.choice; document.querySelectorAll('[data-choice]').forEach(function (b) { b.classList.toggle('active', b === button); }); render(); }); });
+  document.querySelectorAll('[data-choice]').forEach(function (button) { button.classList.toggle('active', button.dataset.choice === current); button.addEventListener('click', function () { current = button.dataset.choice; document.querySelectorAll('[data-choice]').forEach(function (b) { b.classList.toggle('active', b === button); }); render(); }); });
   depth.addEventListener('change', render); context.addEventListener('change', render); render();
+  copy.addEventListener('click', function () {
+    var absolute = window.location.origin + routeUrl();
+    function done(message) { routeStatus.textContent = message; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(absolute).then(function () { done('This arrangement was copied.'); }, function () { done('Copy was unavailable; the route remains in the address bar.'); });
+    else { done('Copy was unavailable; the route remains in the address bar.'); }
+  });
+  release.addEventListener('click', function () { current = 'a'; depth.checked = false; context.checked = false; document.querySelectorAll('[data-choice]').forEach(function (b) { b.classList.toggle('active', b.dataset.choice === current); }); routeStatus.textContent = 'The held arrangement was released.'; render(); });
 })();
 </script>
 </body>

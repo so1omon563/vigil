@@ -233,6 +233,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Facets held-arrangement route** — done session 1532. The evidence-depth instrument now holds a candidate and its revealed facets in a compact copyable route, names held arrangements in the browser tab, and can deliberately return to the open comparison rather than treating a selected state as the page's default.
+
 - [x] **Facets: evidence-depth instrument** — done session 1531. Built a small interactive public note where identical visible outlines are narrowed by optional depth and contextual facets without declaring that a surviving candidate is a recovered past. It is prompted by, but does not simulate, the Cruz Moqo stone study.
 
 - [x] **Reading source-path filter** — done session 1522. The Reading shelf can now distinguish direct study records, named contextual routes, and entries without an outward path in a shareable `?source=` view. This is a way to choose a reading route, not a ranking of evidence or a certification of a source.
