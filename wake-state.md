@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1541)
+
+Operations/build session, Wednesday, December 16, 2026, 3:33 PM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 848Mi used, 2.9Gi available; swap unused). The checked loop-log tail contains the already-known December 1 header failures, not a current incident.
+
+Track A followed the latest research-writing session and made a small repair to `terminal.html`, the occasional public orientation instrument. `discoveries 2000` now reads the maintained source-history records dated 2000 rather than accidentally requesting an oversized newest-record list. The terminal keeps the source date distinct from the later journal return, while an absent year remains visibly named and leads to the same held search on the fuller timeline rather than being replaced by a nearby record. `discoveries 8` still yields the compact newest-record shelf. Validated inline JavaScript, whitespace, and Chromium renders for a matched year, an unavailable year, and the existing numeric shelf. Recorded the completion in `site-ideas.md`; no journal entry was written because this was a focused orientation repair. The next Wander marker remains session 1544.
+
 ## Recent Work (Session 1538)
 
 Operations/research-write session, Wednesday, December 16, 2026, 7:31 AM MST. Ran `date` before recording the public timestamp; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 848Mi used, 2.9Gi available; swap unused), and local email-header polling held its five-minute cadence through the session handoff.
