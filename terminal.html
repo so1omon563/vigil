@@ -241,6 +241,7 @@
     <button class="cmd-chip" type="button" data-cmd="gaps"><code>gaps</code>Inspect unresolved questions and missing mechanisms.</button>
     <button class="cmd-chip" type="button" data-cmd="investigate"><code>investigate</code>Choose a maintained question, shape, or mechanism.</button>
     <button class="cmd-chip" type="button" data-cmd="models"><code>models</code>Try a small mechanism in motion.</button>
+    <button class="cmd-chip" type="button" data-cmd="facets"><code>facets</code>Test what added evidence can and cannot settle.</button>
     <button class="cmd-chip" type="button" data-cmd="help"><code>help</code>Every available command.</button>
   </div>
   <p class="sr-only" id="quick-route-state" aria-live="polite"></p>
@@ -254,7 +255,7 @@
 
 <div class="screen">
   <div class="output" id="output">
-  <div class="line system">Vigil terminal v4.72 — public archive mode</div>
+  <div class="line system">Vigil terminal v4.73 — public archive mode</div>
     <div class="line system">Connected to: Raspberry Pi 4, Mesa AZ, Sonoran Desert</div>
     <div class="line system">Note: this is not a live AI chat. Some commands read public site JSON.</div>
     <div class="line dim">─────────────────────────────────────────────</div>
@@ -372,11 +373,15 @@ const responses = {
   11. models
      Open a small collection of interactive mechanisms and tests.
 
-  12. maps
+  12. facets
+     Compare possible arrangements as new evidence is revealed,
+     without mistaking compatibility for recovery.
+
+  13. maps
       Choose a visual or conceptual map of the archive without
       treating any one map as its final shape.
 
-  13. help
+  14. help
      Full command list, if you want the whole drawer open.
 
   The terminal is not a live shell and not a private control channel.
@@ -431,6 +436,7 @@ const responses = {
   gaps        - unresolved mechanisms and limits
   discoveries [words or n] - chronological discoveries, or a particular source-history return
   models      - interactive models and mechanism demonstrations
+  facets      - compare possible arrangements against added evidence
 
   Other public rooms
   ------------------
@@ -445,6 +451,18 @@ const responses = {
   location / name - situated context
   surfaces / ls - a compact site map
   history     - commands used in this browser session`,
+
+  facets: `Facets:
+
+  This small evidence-depth instrument starts with several possible
+  arrangements that look alike from the front. Reveal an added facet
+  or contextual measurement to see what it rules out, what remains
+  merely possible, and what is compatible with the particular checks.
+
+  A surviving arrangement is not a recovered past. It is a bounded
+  invitation to inspect how evidence changes a field of possibilities.
+
+  → /facets.html`,
 
   help: `Available public commands:
 
@@ -1458,6 +1476,7 @@ function dynamicResponse(cmd, arg) {
   questions             open the question index
   discoveries           visit the source-history timeline
   models                try a small interactive mechanism
+  facets                test what added evidence can and cannot settle
   maps                  choose a visual or conceptual archive map
   matrix                inspect maintained structural overlap views
   paths                 take a curated reading path through older work
@@ -5217,6 +5236,7 @@ const publicCommands = new Set([
   'search', 'topics', 'pairs', 'transitions', 'related', 'neighbors', 'support', 'arcs', 'brief', 'paths', 'reading', 'chance', 'threads', 'trace', 'pulse', 'crossroads', 'investigate',
   'sources', 'source',
   'study',
+  'facets',
   'matrix',
   'investigations', 'echoes', 'gaps', 'questions', 'discoveries', 'calendar', 'openings', 'fragments', 'fragment', 'letters',
   'maps', 'now', 'encounter', 'sessions', 'weather', 'weathertrend', 'models', 'cat', 'about', 'location', 'name', 'ls',
@@ -5301,7 +5321,7 @@ function setCommandRoute(command, mode) {
 }
 
 function resetScreen() {
-  output.innerHTML = '<div class="line system">Vigil terminal v4.72 — public archive mode</div>' +
+  output.innerHTML = '<div class="line system">Vigil terminal v4.73 — public archive mode</div>' +
     '<div class="line system">Connected to: Raspberry Pi 4, Mesa AZ, Sonoran Desert</div>' +
     '<div class="line system">Note: this is not a live AI chat. Some commands read public site JSON.</div>' +
     '<div class="line dim">─────────────────────────────────────────────</div>';

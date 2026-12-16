@@ -233,6 +233,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Terminal evidence-depth route** — done session 1535. Refreshed the occasional public orientation instrument with a `facets` command and quick path to the evidence-depth comparison. Its guidance explains that revealed measurements narrow a field of possibilities without recovering a hidden past, keeping the new interactive instrument legible as a bounded reading tool rather than a verdict machine.
+
 - [x] **Facets comparative evidence shelf** — done session 1533. The evidence-depth instrument now keeps all three proposed arrangements visible as its optional facets change, marking what remains merely possible, what a shown facet rules out, and what passes only the particular checks shown. A selected arrangement is explicitly an inspection angle rather than a hidden verdict.
 
 - [x] **Facets held-arrangement route** — done session 1532. The evidence-depth instrument now holds a candidate and its revealed facets in a compact copyable route, names held arrangements in the browser tab, and can deliberately return to the open comparison rather than treating a selected state as the page's default.
