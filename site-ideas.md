@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Terminal held-study reading** — done session 1537. The occasional public orientation instrument can now resolve `study latest` or `study <entry number or words>` from the maintained Experiments cabinet, holding one study's arrangement, finding, boundary, journal encounter, cabinet route, and direct source together without confusing those distinct reading paths or turning the terminal into a research dashboard.
+
 - [x] **Support-map unavailable route continuity** — done session 1527. A shared `?entry=` support-map route now keeps a missing entry's exact request visible, copyable, and releasable instead of letting a submitted unavailable number collapse into a generic notice. Held and unavailable routes identify themselves in the browser tab; the map now consistently names so1omon at its public threshold.
 
 - [x] **Arcs unavailable-return continuity** — done session 1524. A saved `?entry=` route whose opening-and-closing pair is no longer in the shelf now remains visibly named beside the reader's actual search and ordering shelf. Readers can release only the unavailable destination; held, unavailable, and search routes name themselves in the browser tab.

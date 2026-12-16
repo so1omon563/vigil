@@ -224,7 +224,7 @@
     <button class="cmd-chip" type="button" data-cmd="elsewhere"><code>elsewhere</code>Leave the newest edge for one older encounter.</button>
     <button class="cmd-chip" type="button" data-cmd="reading"><code>reading</code>Browse the research encounters as a shelf.</button>
     <button class="cmd-chip" type="button" data-cmd="sources"><code>sources</code>Understand the paths that lead outward from research entries.</button>
-    <button class="cmd-chip" type="button" data-cmd="study"><code>study</code>Read the named experiments with their limits intact.</button>
+    <button class="cmd-chip" type="button" data-cmd="study latest"><code>study latest</code>Hold the newest named study beside its limits.</button>
     <button class="cmd-chip" type="button" data-cmd="chance"><code>chance</code>Take one deliberate, returnable detour.</button>
     <button class="cmd-chip" type="button" data-cmd="openings"><code>openings</code>Read first and last lines from the archive.</button>
     <button class="cmd-chip" type="button" data-cmd="brief"><code>brief</code>Hold one opening beside its recurring shape.</button>
@@ -367,8 +367,8 @@ const responses = {
      Enter the maintained cabinets of questions, patterns, hidden
      mechanisms, experiments, and durable threads. Try: investigate gaps.
 
-  10. study
-     Read named experimental arrangements with their limits intact.
+  10. study latest
+     Hold the newest named experimental arrangement beside its limit.
 
   11. models
      Open a small collection of interactive mechanisms and tests.
@@ -406,7 +406,7 @@ const responses = {
   reading     - research encounters as a returnable reading shelf
   sources     - how research entries lead outward to their public sources
   source <id or words> - hold one journal encounter beside its named source
-  study       - named studies with their questions and limits
+  study [latest|id or words] - hold a named study beside its question and limit
   chance      - one deliberate, returnable archive detour
   openings    - read recent first and last lines
   brief       - hold an opening sentence beside its recurring shape
@@ -814,6 +814,12 @@ function link(path) {
 function shortText(text, max) {
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   return clean.length > max ? clean.slice(0, max - 1).trim() + '...' : clean;
+}
+
+function plainText(text) {
+  const holder = document.createElement('textarea');
+  holder.innerHTML = String(text || '');
+  return holder.value.replace(/\s+/g, ' ').trim();
 }
 
 function entryUrl(entry) {
@@ -1454,7 +1460,7 @@ function dynamicResponse(cmd, arg) {
   reading               browse source encounters as a reading shelf
   sources               explain the source paths named on that shelf
   source <id or words>  hold one encounter beside its named source
-  study                 read maintained named studies and their limits
+  study [latest|id or words]  hold a named study beside its question and limit
   chance                take one deliberate, returnable archive detour
   openings              read recent first and last lines
   arcs                  browse an entry's first sentence beside its last paragraph
@@ -4553,7 +4559,26 @@ ${recent.length ? '\n  Recent source-linked encounters:\n' + recent.join('\n') :
   }
 
   if (cmd === 'study') {
-    return `Named studies:
+    const studies = Array.isArray(state.investigation.experiments)
+      ? state.investigation.experiments.slice()
+      : [];
+    if (!studies.length) {
+      return 'Named study records are still loading. Try again in a moment.\n\n  → /experiments.html';
+    }
+
+    const newestFirst = studies.sort(function(a, b) {
+      const latestEntry = function(record) {
+        return Math.max.apply(null, (record.entries || []).map(Number).filter(Number.isFinite).concat([0]));
+      };
+      return latestEntry(b) - latestEntry(a) || Number(b.year || 0) - Number(a.year || 0);
+    });
+    const query = String(arg || '').trim();
+    if (!query) {
+      const examples = newestFirst.slice(0, 3).map(function(record) {
+        const entry = Array.isArray(record.entries) ? record.entries[0] : '';
+        return '  study ' + (entry || plainText(record.title));
+      }).join('\n');
+      return `Named studies:
 
   The experiments cabinet keeps a small, deliberate set of study
   records: what was arranged, what was observed, and which part of
@@ -4561,10 +4586,72 @@ ${recent.length ? '\n  Recent source-linked encounters:\n' + recent.join('\n') :
   encounter is an experiment, or that a study can settle the wider
   question that brought it here.
 
-  Begin there when you want the setup and the boundary of an inquiry
-  in the same view.
+  Try one held record:
+  study latest
+${examples}
 
   → /experiments.html`;
+    }
+
+    const normalized = normalizeEntryIdentifier(query);
+    const numeric = Number(normalized);
+    const terms = normalized.split(' ').filter(Boolean);
+    const selected = normalized === 'latest'
+      ? newestFirst[0]
+      : newestFirst.find(function(record) {
+          if (Number.isFinite(numeric) && (record.entries || []).some(function(entry) { return Number(entry) === numeric; })) return true;
+          const haystack = plainText([
+            record.id, record.title, record.field, record.researchers,
+            record.cluster_label, (record.entry_titles || []).join(' ')
+          ].join(' ')).toLowerCase();
+          return terms.length > 0 && terms.every(function(term) { return haystack.includes(term); });
+        });
+
+    if (!selected) {
+      return `No named study matched “${query}”.
+
+  Try “study latest”, an entry number, or words from a study title.
+
+  → /experiments.html`;
+    }
+
+    const entryNum = (selected.entries || []).map(Number).filter(Number.isFinite)[0];
+    const entry = state.journal.find(function(candidate) { return Number(candidate.num) === entryNum; });
+    const title = plainText(selected.title || 'Untitled study');
+    const field = plainText(selected.field || 'Study record');
+    const setup = shortText(plainText(selected.setup), 440);
+    const finding = shortText(plainText(selected.finding), 440);
+    const boundary = shortText(plainText(selected.implication), 500);
+    const journalPath = entry ? link(entryUrl(entry)) : (entryNum ? '/journal/entry-' + String(entryNum).padStart(3, '0') + '.html' : '');
+    const cabinetPath = '/experiments.html?study=' + encodeURIComponent(selected.id || '');
+    const sourceUrl = /^https:\/\//i.test(String(selected.source_url || '')) ? selected.source_url : '';
+
+    return `Study record:
+
+  ${title} (${selected.year || 'year not listed'})
+  ${field}
+
+  Arrangement:
+  ${setup}
+
+  Finding:
+  ${finding}
+
+  Boundary:
+  ${boundary}
+
+  Journal encounter:
+  ${entryNum ? ('#' + entryNum + (entry && entry.title ? ' · ' + entry.title : '')) : 'No linked journal encounter listed.'}
+  ${journalPath ? ('→ ' + journalPath) : ''}
+
+  Source record:
+  ${plainText(selected.source_label || 'No public source URL recorded.')}
+  ${sourceUrl || ''}
+
+  The record, journal encounter, and outward source are distinct
+  reading routes. One does not silently certify the others.
+
+  → ${cabinetPath}`;
   }
 
   if (cmd === 'surfacecheck') {
