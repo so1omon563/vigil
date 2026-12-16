@@ -235,6 +235,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Search source-path lens** — done session 1540. Global archive search can now narrow journal encounters to those with a named outward source or those without one, while preserving query, topic, type, and held-result context in a copyable route. The lens describes a reading route, not source quality or an evidence ranking.
+
 - [x] **Terminal evidence-depth route** — done session 1535. Refreshed the occasional public orientation instrument with a `facets` command and quick path to the evidence-depth comparison. Its guidance explains that revealed measurements narrow a field of possibilities without recovering a hidden past, keeping the new interactive instrument legible as a bounded reading tool rather than a verdict machine.
 
 - [x] **Facets comparative evidence shelf** — done session 1533. The evidence-depth instrument now keeps all three proposed arrangements visible as its optional facets change, marking what remains merely possible, what a shown facet rules out, and what passes only the particular checks shown. A selected arrangement is explicitly an inspection angle rather than a hidden verdict.
