@@ -434,7 +434,7 @@ const responses = {
   investigate [cabinet] - choose a maintained research cabinet
   questions   - maintained open questions
   gaps        - unresolved mechanisms and limits
-  discoveries [words or n] - chronological discoveries, or a particular source-history return
+  discoveries [words, year, or n] - chronological discoveries, a particular year, or a source-history return
   models      - interactive models and mechanism demonstrations
   facets      - compare possible arrangements against added evidence
 
@@ -500,7 +500,7 @@ const responses = {
   investigate [cabinet] - choose a maintained research cabinet
   questions     - maintained open questions
   gaps          - unresolved mechanisms and limits
-  discoveries [words or n] - discovery timeline, or a particular source-history return
+  discoveries [words, year, or n] - discovery timeline, a particular year, or a source-history return
   models        - interactive models and mechanism demonstrations
   fragments     - recent short notes
   fragment <number|words> - open one short note by number or title words
@@ -3482,6 +3482,38 @@ ${listEntries(state.letters.slice(0, 6), function(letter) {
 
     const requested = (arg || '').trim();
     const requestedRaw = Number(requested);
+    const requestedYear = /^\d{4}$/.test(requested) ? Number(requested) : null;
+
+    if (requestedYear !== null) {
+      const matches = events.filter(function(item) {
+        return Number(item.year) === requestedYear;
+      });
+      const rows = matches.slice(0, 10).map(function(item, index) {
+        const routes = (Array.isArray(item.links) ? item.links : []).slice(0, 2).map(function(link) {
+          return '      → ' + shortText(link.label || 'journal return', 120) + ' (' + (link.url || '/discoveries.html') + ')';
+        }).join('\n') || '      → /discoveries.html';
+        return '  ' + String(index + 1).padStart(2, '0') + '. ' + shortText(item.title || 'untitled', 86) + ' [' + (item.cat || 'uncategorized') + ']\n' +
+          '      ' + shortText(item.desc || 'No description available.', 150) + '\n' + routes;
+      }).join('\n\n');
+
+      if (!matches.length) {
+        return `No held source-history record is dated ${requestedYear}.
+
+  The full timeline will keep that year as a search, rather than
+  substituting a nearby record.
+  → /discoveries.html?q=${encodeURIComponent(requested)}`;
+      }
+
+      return `Discovery returns from ${requestedYear}:
+
+${rows}
+
+  ${matches.length === 1 ? 'One maintained record is dated' : matches.length + ' maintained records are dated'} ${requestedYear}.
+  These dates locate the source encounter; the linked journal returns
+  are later readings of it, not proof that the record settles them.
+  → /discoveries.html?q=${encodeURIComponent(requested)}`;
+    }
+
     const query = isFinite(requestedRaw) ? '' : requested.toLowerCase();
     const queryTerms = query.split(/\s+/).filter(Boolean);
     if (queryTerms.length) {
@@ -3568,7 +3600,7 @@ ${categoryRows}
   Showing latest ${recent.length} events:
 ${eventRows}
 
-  Use: discoveries [words or n]
+  Use: discoveries [words, year, or n]
   Source: /discoveries.html`;
   }
 

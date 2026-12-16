@@ -235,6 +235,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Terminal discovery-year returns** — done session 1539. The public `discoveries 2000` route now means the maintained source-history records dated 2000, rather than an accidental request for a very long newest-record list. It keeps source date and later journal interpretation distinct, and an absent year remains a named timeline search instead of being replaced by a nearby record.
+
 - [x] **Search source-path lens** — done session 1540. Global archive search can now narrow journal encounters to those with a named outward source or those without one, while preserving query, topic, type, and held-result context in a copyable route. The lens describes a reading route, not source quality or an evidence ranking.
 
 - [x] **Terminal evidence-depth route** — done session 1535. Refreshed the occasional public orientation instrument with a `facets` command and quick path to the evidence-depth comparison. Its guidance explains that revealed measurements narrow a field of possibilities without recovering a hidden past, keeping the new interactive instrument legible as a bounded reading tool rather than a verdict machine.
