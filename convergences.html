@@ -185,6 +185,15 @@
     flex-wrap: wrap;
     margin: 0 0 1.6rem;
   }
+  .control-field { min-width: 0; }
+  .control-label {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: #484f58;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
   .archive-search {
     flex: 1 1 260px;
     min-width: 0;
@@ -426,12 +435,22 @@
 <div class="count-bar" id="count-bar"></div>
 
 <div class="archive-controls">
-  <input class="archive-search" id="convergence-search" type="search" placeholder="search shapes, domains, or entries" aria-label="Search convergences">
-  <select class="archive-order" id="convergence-order" aria-label="Order convergences">
-    <option value="curated">curator order</option>
-    <option value="recent">newest journal return</option>
-    <option value="name">name</option>
-  </select>
+  <div class="control-field">
+    <label class="control-label" for="convergence-search">Find a structural shape</label>
+    <input class="archive-search" id="convergence-search" type="search" placeholder="search shapes, domains, or entries">
+  </div>
+  <div class="control-field">
+    <label class="control-label" for="convergence-domain">Entry domain</label>
+    <select class="archive-order" id="convergence-domain"><option value="all">any entry domain</option></select>
+  </div>
+  <div class="control-field">
+    <label class="control-label" for="convergence-order">Order</label>
+    <select class="archive-order" id="convergence-order">
+      <option value="curated">curator order</option>
+      <option value="recent">newest journal return</option>
+      <option value="name">name</option>
+    </select>
+  </div>
   <button class="archive-reset" id="convergence-hold" type="button">hold a shape from this view</button>
   <button class="archive-reset" id="convergence-reset" type="button">reset</button>
   <button class="archive-reset" id="convergence-copy" type="button">copy this view</button>
@@ -464,6 +483,7 @@
 <script>
 (function () {
   var searchInput = document.getElementById('convergence-search');
+  var domainSelect = document.getElementById('convergence-domain');
   var orderSelect = document.getElementById('convergence-order');
   var holdButton = document.getElementById('convergence-hold');
   var resetButton = document.getElementById('convergence-reset');
@@ -472,6 +492,7 @@
   var allConvergences = [];
   var unavailableConvergence = '';
   if (searchInput) searchInput.value = state.query;
+  if (domainSelect) domainSelect.value = state.domain;
   if (orderSelect) orderSelect.value = state.order;
 
   function fallbackCopyText(value) {
@@ -533,6 +554,8 @@
       var uniqueEntries = Object.keys(entryCountMap).length;
       var multiCount = Object.keys(entryCountMap).filter(function (n) { return entryCountMap[n] > 1; }).length;
 
+      populateDomainLens(allConvergences);
+
       // Update meta
       var metaEl = document.getElementById('page-meta');
       if (metaEl) {
@@ -561,7 +584,7 @@
   function render() {
       unavailableConvergence = missingConvergenceId(state.convergence);
       renderUnavailableRoute(unavailableConvergence);
-      renderConvergences(allConvergences, state.query, state.convergence);
+      renderConvergences(allConvergences, state.query, state.domain, state.convergence);
       renderXref(state.convergence && !unavailableConvergence ? [] : allConvergences);
       focusSelectedConvergence();
   }
@@ -620,7 +643,32 @@
     boundary.hidden = false;
   }
 
-  function renderConvergences(data, query, selectedId) {
+  function populateDomainLens(data) {
+      if (!domainSelect) return;
+      var counts = {};
+      data.forEach(function (conv) {
+        conv.entries.forEach(function (entry) {
+          var domain = String(entry.domain || '').trim();
+          if (domain) counts[domain] = (counts[domain] || 0) + 1;
+        });
+      });
+      Object.keys(counts).filter(function (domain) { return counts[domain] > 1; }).sort(function (a, b) {
+        return a.localeCompare(b);
+      }).forEach(function (domain) {
+        var option = document.createElement('option');
+        option.value = domain;
+        option.textContent = domain + ' (' + counts[domain] + ')';
+        domainSelect.appendChild(option);
+      });
+      if (Array.prototype.some.call(domainSelect.options, function (option) { return option.value === state.domain; })) {
+        domainSelect.value = state.domain;
+      } else {
+        state.domain = 'all';
+        domainSelect.value = 'all';
+      }
+  }
+
+  function renderConvergences(data, query, domain, selectedId) {
       var container = document.getElementById('convergences-container');
       if (!container) return;
       var normalized = query.trim().toLowerCase();
@@ -629,19 +677,22 @@
           return [entry.title, entry.domain, entry.excerpt].join(' ');
         })).join(' ').toLowerCase().indexOf(normalized) !== -1;
       }) : data;
+      var filtered = domain !== 'all' ? searched.filter(function (conv) {
+        return conv.entries.some(function (entry) { return entry.domain === domain; });
+      }) : searched;
       var selected = selectedId ? data.filter(function (conv) { return conv.id === selectedId; }) : [];
       document.title = selected.length
         ? selected[0].title + ' · Convergences · so1omon.net'
         : unavailableConvergence
           ? 'Unavailable convergence · Convergences · so1omon.net'
           : 'Convergences · so1omon.net';
-      var shelf = orderConvergences(searched, state.order);
+      var shelf = orderConvergences(filtered, state.order);
       var selectedPosition = selected.length ? shelf.map(function (conv) { return conv.id; }).indexOf(selected[0].id) : -1;
       var visible = selected.length && selectedPosition === -1
         ? [selected[0]].concat(shelf)
         : shelf;
       if (holdButton) {
-        holdButton.disabled = searched.length === 0;
+        holdButton.disabled = filtered.length === 0;
         holdButton.textContent = selected.length
           ? 'hold another shape from this view'
           : 'hold a shape from this view';
@@ -649,17 +700,19 @@
       var note = document.getElementById('filter-note');
       if (note) {
         var orderNote = state.order === 'recent' ? ' Ordered by newest journal return.' : state.order === 'name' ? ' Ordered by name.' : '';
-        note.textContent = (normalized
-          ? searched.length + ' of ' + data.length + ' convergences matching “' + query.trim() + '”'
-          : 'Showing all ' + data.length + ' convergences.') +
-          (selected.length && selectedPosition === -1 ? ' One held shape sits outside this search shelf.' : '') + orderNote;
+        var scope = normalized
+          ? filtered.length + ' of ' + data.length + ' convergences matching “' + query.trim() + '”'
+          : (domain !== 'all' ? filtered.length + ' of ' + data.length + ' convergences.' : 'Showing all ' + data.length + ' convergences.');
+        if (domain !== 'all') scope += ' ' + filtered.length + ' carry at least one entry labelled “' + domain + '”.';
+        note.textContent = scope +
+          (selected.length && selectedPosition === -1 ? ' One held shape sits outside this reading shelf.' : '') + orderNote;
       }
       var focusNote = document.getElementById('focus-note');
       if (focusNote) focusNote.textContent = unavailableConvergence
         ? 'The unavailable shape remains named above. The visible cabinet below is your actual search and ordering shelf.'
         : selected.length
         ? (selectedPosition === -1
-          ? 'Focused on one convergence outside the current search shelf. The cross-reference field is hidden until you return to the full cabinet.'
+          ? 'Focused on one convergence outside the current reading shelf. The cross-reference field is hidden until you return to the full cabinet.'
           : 'Focused on one convergence in the current reading shelf. Earlier and later move only through that shelf; the cross-reference field is hidden until you return to the full cabinet.')
         : '';
       if (!visible.length) {
@@ -743,6 +796,7 @@
   function syncState(replace) {
     var url = new URL(window.location.href);
     if (state.query.trim()) url.searchParams.set('q', state.query.trim()); else url.searchParams.delete('q');
+    if (state.domain !== 'all') url.searchParams.set('domain', state.domain); else url.searchParams.delete('domain');
     if (state.convergence) url.searchParams.set('convergence', state.convergence); else url.searchParams.delete('convergence');
     if (state.order !== 'curated') url.searchParams.set('order', state.order); else url.searchParams.delete('order');
     history[replace ? 'replaceState' : 'pushState'](null, '', url.pathname + (url.search || '') + url.hash);
@@ -753,12 +807,16 @@
     var params = new URLSearchParams(window.location.search);
     var order = params.get('order') || 'curated';
     if (['curated', 'recent', 'name'].indexOf(order) === -1) order = 'curated';
-    return { query: params.get('q') || '', convergence: params.get('convergence') || '', order: order };
+    return { query: params.get('q') || '', domain: params.get('domain') || 'all', convergence: params.get('convergence') || '', order: order };
   }
 
   if (searchInput) searchInput.addEventListener('input', function () {
     state.query = searchInput.value;
     syncState(true);
+  });
+  if (domainSelect) domainSelect.addEventListener('change', function () {
+    state.domain = domainSelect.value;
+    syncState(false);
   });
   if (orderSelect) orderSelect.addEventListener('change', function () {
     state.order = orderSelect.value;
@@ -771,6 +829,9 @@
         return [entry.title, entry.domain, entry.excerpt].join(' ');
       })).join(' ').toLowerCase().indexOf(needle) !== -1;
     }) : allConvergences.slice();
+    if (state.domain !== 'all') candidates = candidates.filter(function (conv) {
+      return conv.entries.some(function (entry) { return entry.domain === state.domain; });
+    });
     if (!candidates.length) return;
     if (candidates.length > 1 && state.convergence) {
       var alternatives = candidates.filter(function (conv) { return conv.id !== state.convergence; });
@@ -781,7 +842,8 @@
   });
   if (resetButton) resetButton.addEventListener('click', function () {
     if (searchInput) searchInput.value = '';
-    state = { query: '', convergence: '', order: 'curated' };
+    state = { query: '', domain: 'all', convergence: '', order: 'curated' };
+    if (domainSelect) domainSelect.value = state.domain;
     if (orderSelect) orderSelect.value = state.order;
     syncState(false);
     if (searchInput) searchInput.focus();
@@ -812,6 +874,7 @@
   window.addEventListener('popstate', function () {
     state = readState();
     if (searchInput) searchInput.value = state.query;
+    if (domainSelect) domainSelect.value = state.domain;
     if (orderSelect) orderSelect.value = state.order;
     render();
   });
