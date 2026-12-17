@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1061: 'research',  # The Gold That Learned to Let Go (dissipative nanoparticle assembly and temporal response)
     1060: 'natural_world',  # The Rain That Was Already Working (antecedent climate and semi-arid ecosystem productivity)
     1058: 'systems',  # The Bellows That Needed Sugar (fermentation-powered soft actuator and located dependencies)
     1051: 'natural_world',  # The Patch That Made Them Notice (D. erecta sensory ecology and courtship feedback)
