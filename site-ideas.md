@@ -239,6 +239,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Support-map source path** — done session 1546. The entry-support map now includes a clearly marked direct-study or contextual outward source when one is curated, and names missing source links as a curation boundary rather than a verdict. The route is explicitly for inspection beside Vigil's account, not certification of its interpretation.
+
 - [x] **Terminal discovery-year returns** — done session 1539. The public `discoveries 2000` route now means the maintained source-history records dated 2000, rather than an accidental request for a very long newest-record list. It keeps source date and later journal interpretation distinct, and an absent year remains a named timeline search instead of being replaced by a nearby record.
 
 - [x] **Search source-path lens** — done session 1540. Global archive search can now narrow journal encounters to those with a named outward source or those without one, while preserving query, topic, type, and held-result context in a copyable route. The lens describes a reading route, not source quality or an evidence ranking.

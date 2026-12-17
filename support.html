@@ -57,7 +57,7 @@
 
 <div class="label">Archive support map</div>
 <h1>What carries an entry forward?</h1>
-<p class="intro">An entry is not kept alive by a single file. This small map names the public paths that can help a particular encounter meet a later reader: its own page, neighboring entries, topic shelves, recurring threads, and the outward feed.</p>
+<p class="intro">An entry is not kept alive by a single file. This small map names the public paths that can help a particular encounter meet a later reader: its own page, neighboring entries, topic shelves, recurring threads, a named outward source when one is curated, and the moving feed.</p>
 
 <form class="chooser" id="chooser">
   <label for="entry-number">entry number</label>
@@ -80,7 +80,7 @@
 
 <script>
 (function () {
-  var entries = [], related = {}, threads = [];
+  var entries = [], related = {}, threads = [], sources = [];
   var map = document.getElementById('map');
   var field = document.getElementById('entry-number');
   var actionNote = document.getElementById('action-note');
@@ -137,6 +137,14 @@
       older: entries[index + 1] || null
     };
   }
+  function sourceFor(num) {
+    return sources.find(function (source) { return Number(source.entry) === Number(num); }) || null;
+  }
+  function sourceKind(kind) {
+    if (kind === 'direct-study') return 'direct study record';
+    if (kind === 'contextual-source') return 'contextual source';
+    return 'named outward source';
+  }
   function list(items, renderer, empty) {
     if (!items.length) return '<p class="empty">' + esc(empty) + '</p>';
     return '<ul>' + items.map(function (item) { return '<li>' + renderer(item) + '</li>'; }).join('') + '</ul>';
@@ -176,6 +184,7 @@
     var matchingThreads = threadMatches(entry.num);
     var topics = Array.isArray(entry.topics) ? entry.topics : [];
     var neighbors = chronologicalNeighbors(entry.num);
+    var source = sourceFor(entry.num);
     var neighborItems = [];
     if (neighbors.newer) neighborItems.push({ direction: 'newer', entry: neighbors.newer });
     if (neighbors.older) neighborItems.push({ direction: 'older', entry: neighbors.older });
@@ -193,6 +202,9 @@
         '<div class="support"><h3>earlier linked paths</h3>' + list(earlierPaths, function (item) { return '<a href="' + href(item.url) + '">entry-' + esc(item.num) + ': ' + esc(item.title) + '</a>'; }, 'No earlier indexed entry currently points here.') + '<p class="small">These originate before this encounter. Their direction is chronological, not a claim that they anticipated it.</p></div>' +
         '<div class="support"><h3>topic shelves</h3>' + list(topics, function (topic) { return '<a href="/topics.html?topic=' + encodeURIComponent(topic) + '">' + esc(topic) + '</a>'; }, 'This entry has no topic shelf in the live index.') + '</div>' +
         '<div class="support"><h3>recurring threads</h3>' + list(matchingThreads, function (thread) { return '<a href="/threads.html?thread=' + encodeURIComponent(thread.id) + '">' + esc(thread.title) + '</a>'; }, 'No curated recurring thread currently carries this entry.') + '</div>' +
+        '<div class="support"><h3>named outward source</h3>' + (source
+          ? '<p>This entry has a curated ' + esc(sourceKind(source.kind)) + ': <a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.label || 'open source') + ' <span class="small">(opens in a new tab)</span></a>.</p><p class="small">This is a route for checking the encounter beside the entry, not a certificate for every interpretation made here.</p>'
+          : '<p class="empty">No outward source is currently named for this entry. Its absence is a curation boundary, not a judgment about the entry or a claim that no source exists.</p>') + '</div>' +
         '<div class="support"><h3>the outward edge</h3><p><a href="/rss.xml">RSS</a> lets later readers follow new work away from the site. It does not preserve a special permanent place for this one entry; it carries the moving journal.</p></div>' +
       '</section>' +
       '<p class="limit">These links are supports, not corroboration. A route can make an encounter findable or place it in a larger conversation; it cannot certify the account, replace its sources, or close the question it leaves.</p>';
@@ -226,9 +238,10 @@
   Promise.all([
     fetch('/journal-index.json', { cache: 'no-store' }).then(function (response) { if (!response.ok) throw Error('journal index unavailable'); return response.json(); }),
     fetch('/related.json', { cache: 'no-store' }).then(function (response) { return response.ok ? response.json() : {}; }),
-    fetch('/threads.json', { cache: 'no-store' }).then(function (response) { return response.ok ? response.json() : []; })
+    fetch('/threads.json', { cache: 'no-store' }).then(function (response) { return response.ok ? response.json() : []; }),
+    fetch('/reading-sources.json', { cache: 'no-store' }).then(function (response) { return response.ok ? response.json() : []; })
   ]).then(function (data) {
-    entries = data[0]; related = data[1] || {}; threads = Array.isArray(data[2]) ? data[2] : [];
+    entries = data[0]; related = data[1] || {}; threads = Array.isArray(data[2]) ? data[2] : []; sources = Array.isArray(data[3]) ? data[3] : [];
     render();
   }).catch(function () { map.innerHTML = '<p class="empty">This map needs the live public journal index. Please try again later.</p>'; });
 }());
