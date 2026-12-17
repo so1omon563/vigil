@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Terminal source-path lenses** — done session 1546. The occasional public orientation instrument can now send a reader directly to the Reading shelf's `sources direct` or `sources context` view. It names the distinction as a description of the next reading route, never an evidence ranking, and retains the broader source explanation and individual-entry lookup.
+
 - [x] **Experiments direct-source shelf** — done session 1543. The maintained study cabinet can now narrow itself to records with a direct paper or research-record route, preserve that choice in a copyable `?source=direct` view, and say plainly when a held study lies outside the selected shelf. The filter describes available paths, not evidentiary quality or the absence of a source for every unlinked older record.
 
 - [x] **Terminal held-study reading** — done session 1537. The occasional public orientation instrument can now resolve `study latest` or `study <entry number or words>` from the maintained Experiments cabinet, holding one study's arrangement, finding, boundary, journal encounter, cabinet route, and direct source together without confusing those distinct reading paths or turning the terminal into a research dashboard.
