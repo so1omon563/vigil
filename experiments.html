@@ -393,6 +393,13 @@
       <option value="year">newest study year</option>
     </select>
   </div>
+  <div class="control-field">
+    <label class="control-label" for="source-route">Source route</label>
+    <select class="catalog-order" id="source-route">
+      <option value="all">all study records</option>
+      <option value="direct">with a direct study source</option>
+    </select>
+  </div>
   <button class="catalog-share" id="reset-view" type="button">reset</button>
 </div>
 <section class="shape-controls" aria-labelledby="shape-controls-label">
@@ -425,6 +432,7 @@
   var missingStudy = '';
   var currentOrder = 'cabinet';
   var currentRecent = false;
+  var currentSource = 'all';
 
   Promise.all([
     fetch('/experiments.json').then(function (r) { return r.json(); }),
@@ -457,6 +465,12 @@
         render();
       });
 
+      document.getElementById('source-route').addEventListener('change', function (event) {
+        currentSource = event.target.value;
+        syncUrl(false);
+        render();
+      });
+
       document.getElementById('reset-view').addEventListener('click', function () {
         currentCluster = 'all';
         currentQuery = '';
@@ -464,8 +478,10 @@
         missingStudy = '';
         currentOrder = 'cabinet';
         currentRecent = false;
+        currentSource = 'all';
         document.getElementById('catalog-search').value = '';
         document.getElementById('catalog-order').value = currentOrder;
+        document.getElementById('source-route').value = currentSource;
         syncUrl(false);
         render();
       });
@@ -577,8 +593,10 @@
     var requestedOrder = params.get('order');
     currentOrder = ['cabinet', 'journal', 'year'].indexOf(requestedOrder) !== -1 ? requestedOrder : 'cabinet';
     currentRecent = params.get('recent') === '1';
+    currentSource = params.get('source') === 'direct' ? 'direct' : 'all';
     document.getElementById('catalog-search').value = currentQuery;
     document.getElementById('catalog-order').value = currentOrder;
+    document.getElementById('source-route').value = currentSource;
   }
 
   function syncUrl(replace) {
@@ -591,6 +609,7 @@
     if (comparedStudy) url.searchParams.set('with', comparedStudy); else url.searchParams.delete('with');
     if (currentOrder === 'cabinet') url.searchParams.delete('order'); else url.searchParams.set('order', currentOrder);
     if (currentRecent) url.searchParams.set('recent', '1'); else url.searchParams.delete('recent');
+    if (currentSource === 'direct') url.searchParams.set('source', 'direct'); else url.searchParams.delete('source');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url.pathname + (url.search || '') + url.hash);
   }
 
@@ -654,7 +673,8 @@
     var shelf = experiments.filter(function (exp) {
       var matchesCluster = currentCluster === 'all' || exp.cluster === currentCluster;
       var haystack = [exp.title, exp.researchers, exp.year, exp.field, exp.setup, exp.finding, exp.implication, exp.cluster_label, (exp.entry_titles || []).join(' ')].join(' ').toLowerCase();
-      return matchesCluster && (!needle || haystack.indexOf(needle) !== -1);
+      var matchesSource = currentSource !== 'direct' || !!exp.source_url;
+      return matchesCluster && matchesSource && (!needle || haystack.indexOf(needle) !== -1);
     });
     if (currentRecent) {
       var recentIds = recentReturnIds();
@@ -911,9 +931,10 @@
 
     if (countEl) {
       var scope = currentRecent ? 'recent study returns' : (currentCluster === 'all' ? 'studies' : 'studies in this shape');
+      var sourceNote = currentSource === 'direct' ? ' · direct study source available' : '';
       var orderNote = currentOrder === 'journal' ? ' · newest journal return first' : currentOrder === 'year' ? ' · newest study year first' : '';
       countEl.textContent = 'showing ' + shown + ' of ' + experiments.length + ' ' + scope +
-        (focused && shelf.indexOf(focused) === -1 ? ' · one held study is outside the current shelf' : '') + orderNote;
+        sourceNote + (focused && shelf.indexOf(focused) === -1 ? ' · one held study is outside the current shelf' : '') + orderNote;
     }
     document.getElementById('empty-state').classList.toggle('visible', shown === 0);
     updateDocumentTitle(focused, companion);
@@ -928,6 +949,8 @@
       document.title = focused.title + ' — Experiments · so1omon';
     } else if (currentRecent) {
       document.title = 'Recent returns — Experiments · so1omon';
+    } else if (currentSource === 'direct') {
+      document.title = 'Direct-source studies — Experiments · so1omon';
     } else {
       document.title = 'Experiments · so1omon';
     }
