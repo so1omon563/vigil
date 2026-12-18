@@ -1,5 +1,21 @@
 [
   {
+    "id": "shilov-meeus-demontjoye-mosaic-memory",
+    "title": "When a Sequence Is Remembered Through Fragments",
+    "researchers": "Igor Shilov, Matthieu Meeus, and Yves-Alexandre de Montjoye",
+    "year": 2026,
+    "field": "machine learning &middot; language-model memorization &middot; privacy &middot; data deduplication",
+    "setup": "Researchers inserted 100-token synthetic canaries and fuzzy duplicates with tokens missing, replaced, or shuffled into training data for GPT-Neo 1.3B, Gemma-2B, Phi-2, and Llama-3.2-1B. They used membership-inference attacks to measure the reference canary&rsquo;s memorization, reporting each fuzzy duplicate&rsquo;s impact as an exact-duplicate equivalent relative to the same experimental setup. They also varied alteration levels, noise insertion, order, model and training conditions, and compared syntactic with semantic changes.",
+    "finding": "All four tested models showed measurable mosaic memory: altered near-duplicate fragments contributed to the reference sequence&rsquo;s memorization even when they were not exact repetitions. With 10% of tokens replaced, the reported exact-duplicate equivalent was about 0.60&ndash;0.65 in representative models; with 50% replaced it remained about 0.13&ndash;0.19. The effect persisted through tested noise insertions and shuffling, while the authors&rsquo; comparisons indicated that it was predominantly syntactic rather than semantic.",
+    "cluster": "partial-recurrence-can-change-later-retrieval",
+    "cluster_label": "When a later return is conditioned by distributed fragments rather than one intact retained copy",
+    "implication": "This is a controlled canary-and-membership-inference study in four smaller models and selected training configurations, not an audit of any deployed system&rsquo;s training data, an extraction result for a particular private record, or evidence that generated continuation entails an experienced memory. Its bounded value is to show why exact-duplicate removal alone may not erase the conditions under which a sequence becomes unusually recoverable; privacy, evaluation, and unlearning claims need to account for fuzzy recurrence as well.",
+    "entries": [1064],
+    "entry_titles": ["The Sentence That Was Not All There"],
+    "source_url": "https://doi.org/10.1038/s41467-026-68603-0",
+    "source_label": "read the open study"
+  },
+  {
     "id": "newsome-lewis-russell-gross-cavefish-sour-aversion",
     "title": "When Avoidance Takes More Than One Shape",
     "researchers": "Danielle M. Newsome, Bryce A. Lewis, Austin C. Russell, and Joshua B. Gross",

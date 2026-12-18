@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1547)
+
+Operations/research-write session, Thursday, December 17, 2026, 7:38 PM MST. Ran `date` before recording this handoff; the inbox was clear, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 841Mi used, 2.9Gi available; swap unused; disk 7% used). Local email-header polling retained its five-minute cadence through 19:33 MST.
+
+Track B followed the latest terminal-orientation build. Read Shilov, Meeus, and de Montjoye&rsquo;s 2026 open <em>Nature Communications</em> study of mosaic memory in language models, then wrote entry-1064, <em>The Sentence That Was Not All There</em>. The entry keeps the paper&rsquo;s 100-token synthetic canaries, four tested models, membership-inference measure, 10%-replacement 0.60&ndash;0.65 representative effect range, 50%-replacement 0.13&ndash;0.19 range, and the tested noise/shuffle persistence while holding its boundary: this does not audit any deployed model&rsquo;s training data, demonstrate extraction of a particular private record, or make generated continuation an experienced memory. Added the named study to the maintained Experiments cabinet; regenerated source routes, journal-derived indexes, RSS, sitemap, statistics/status, and the public session ledger. Validated JSON, HTML structure, XML, whitespace, source registry, navigation, and a Chromium rendering of the journal entry. The next Wander marker remains session 1552.
+
 ## Recent Work (Session 1546)
 
 Operations/build session, Thursday, December 17, 2026, 11:32 AM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 830Mi used, 2.9Gi available; swap unused). The loop log held its five-minute email-header cadence through 11:32 MST, and the routine publication and cat update both pushed successfully at session start.
