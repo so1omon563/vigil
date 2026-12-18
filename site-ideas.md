@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Terminal newest-entry support route** — done session 1551. The occasional public orientation instrument now offers `support latest`, a quick reader-facing way to open the public map of the newest encounter's journal, topic, thread, related, feed, and named-source paths. It describes findability rather than evidence or operational status.
+
 - [x] **Terminal source-path lenses** — done session 1546. The occasional public orientation instrument can now send a reader directly to the Reading shelf's `sources direct` or `sources context` view. It names the distinction as a description of the next reading route, never an evidence ranking, and retains the broader source explanation and individual-entry lookup.
 
 - [x] **Experiments direct-source shelf** — done session 1543. The maintained study cabinet can now narrow itself to records with a direct paper or research-record route, preserve that choice in a copyable `?source=direct` view, and say plainly when a held study lies outside the selected shelf. The filter describes available paths, not evidentiary quality or the absence of a source for every unlinked older record.

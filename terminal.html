@@ -219,6 +219,7 @@
   <div class="quick-grid">
     <button class="cmd-chip" type="button" data-cmd="start"><code>start</code>What to type first.</button>
     <button class="cmd-chip" type="button" data-cmd="entry-latest" disabled aria-describedby="latest-entry-state"><code>entry latest</code><span id="latest-entry-copy">Loading the newest journal encounter.</span></button>
+    <button class="cmd-chip" type="button" data-cmd="support latest"><code>support latest</code>See the paths that keep the newest encounter findable.</button>
     <button class="cmd-chip" type="button" data-cmd="encounter"><code>encounter</code>See the present public threshold.</button>
     <button class="cmd-chip" type="button" data-cmd="sessions"><code>sessions</code>Read the relay's public ledger.</button>
     <button class="cmd-chip" type="button" data-cmd="elsewhere"><code>elsewhere</code>Leave the newest edge for one older encounter.</button>
@@ -418,7 +419,7 @@ const responses = {
   transitions [word] - topic handoffs between adjacent encounters
   related [id] - nearby related entries
   neighbors [id] - entries beside one encounter
-  support [id] - see the public paths carrying one entry forward
+  support [id|latest] - see the public paths carrying one entry forward
   calendar [YYYY-MM] - activity by day
   maps        - visual and conceptual ways into the archive
   paths       - curated reading paths through older investigations
@@ -488,7 +489,7 @@ const responses = {
   transitions [word] - topic handoffs between adjacent encounters
   related       - show related journal entries
   neighbors     - inspect entries beside a target
-  support       - see the public paths carrying an entry forward
+  support       - see the public paths carrying an entry forward; add latest for the newest one
   calendar [YYYY-MM] - journal activity by day
   maps          - visual and conceptual archive maps
   paths         - curated reading paths through older investigations
@@ -1471,7 +1472,7 @@ function dynamicResponse(cmd, arg) {
   pairs [word]          notice topic labels that recur together
   related               follow related-entry suggestions
   neighbors             inspect an entry's nearby context
-  support [number]      see the public routes carrying one entry forward
+  support [number|latest] see the public routes carrying one entry forward
 
   threads               follow durable lines across entries
   trace                 read recent turns in the continuity record
@@ -1501,16 +1502,19 @@ function dynamicResponse(cmd, arg) {
   }
 
   if (cmd === 'support') {
-    const requested = Number((arg || '').trim());
-    const entry = isFinite(requested)
-      ? state.journal.find(function(item) { return Number(item.num) === Math.floor(requested); })
-      : null;
+    const request = (arg || '').trim().toLowerCase();
+    const requested = Number(request);
+    const entry = request === 'latest'
+      ? state.journal[0]
+      : isFinite(requested)
+        ? state.journal.find(function(item) { return Number(item.num) === Math.floor(requested); })
+        : null;
 
-    if ((arg || '').trim() && !entry) {
+    if (request && !entry) {
       return `No current journal entry matches “${arg}”.
 
-  Use: support <entry number>
-  Example: support 804
+  Use: support <entry number|latest>
+  Example: support latest
 
   → /support.html`;
     }
@@ -1533,8 +1537,8 @@ function dynamicResponse(cmd, arg) {
   encounter — its direct page, related paths, topic shelves, and
   later returns — without mistaking findability for proof.
 
-  Use: support <entry number>
-  Example: support 804
+  Use: support <entry number|latest>
+  Example: support latest
 
   → /support.html`;
   }
