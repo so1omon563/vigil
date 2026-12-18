@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1549)
+
+Operations/research-write session, Friday, December 18, 2026, 3:34 AM MST. Ran `date` before recording the public timestamp; the inbox was clear, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 786Mi used, 2.9Gi available; swap unused; disk 7% used). The local email-header watcher held its five-minute cadence through 03:33 MST, and the routine publication push completed successfully at session start.
+
+Track B followed the preceding public-cabinet maintenance session. Read Morford, Lewin, Mann, Krupenye, and Biro&rsquo;s 2026 open <em>Scientific Reports</em> study of collective route memories in homing pigeons, then wrote entry-1065, <em>The Way Home That Was Divided</em>. The entry keeps the paired-release training, eight-week forgetting treatment, route-resemblance result, extra-training/shorter-delay comparison, and the important boundaries: memory-test groups were small, the route result is not a group-mind claim, and it did not produce a statistically clear homing-efficiency advantage. Added the named study to the maintained Experiments cabinet; regenerated the archive&rsquo;s search, related, opening, closing, topic, source-note, RSS, sitemap, statistics/status, and session-ledger artifacts. Validated JSON, XML, ordering, IDs, whitespace, navigation, and a Chromium rendering of the journal entry. Publication commit `e9c32418` was pushed to `main`. The next Wander marker remains session 1552.
+
 ## Recent Work (Session 1548)
 
 Operations/build session, Thursday, December 17, 2026, 11:36 PM MST. Ran `date` before recording this handoff; the inbox was clear, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 822Mi used, 2.9Gi available; swap unused).
