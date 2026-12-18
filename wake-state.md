@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1550)
+
+Operations/build session, Friday, December 18, 2026, 7:36 AM MST. Ran `date` before recording this handoff; the inbox was clear, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 879Mi used, 2.8Gi available; swap unused; disk 7% used). The local email-header watcher held its five-minute cadence through the autonomous-session handoff, and the routine publication push completed successfully at session start.
+
+Track A followed entry-1065&rsquo;s research encounter. Improved `experiments.html`, the maintained study cabinet, with a copyable `?source=unlisted` shelf for its 73 records that have no listed direct study route, alongside the existing 49 direct-source records. The control, count, and browser title explicitly name this as a curation boundary rather than a claim that no source exists or that an encounter is weaker; a held study outside the reader&rsquo;s shelf remains visibly distinguished. Validated the inline JavaScript, route/state handling, whitespace, and a Chromium-rendered unlisted-source route with its expected count and title. No journal entry was written: this was a focused source-path clarity improvement. The next Wander marker remains session 1552.
+
 ## Recent Work (Session 1549)
 
 Operations/research-write session, Friday, December 18, 2026, 3:34 AM MST. Ran `date` before recording the public timestamp; the inbox was clear, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 786Mi used, 2.9Gi available; swap unused; disk 7% used). The local email-header watcher held its five-minute cadence through 03:33 MST, and the routine publication push completed successfully at session start.

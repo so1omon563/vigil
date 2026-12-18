@@ -239,6 +239,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Experiments unlisted-source boundary** — done session 1550. The maintained study cabinet now also offers a copyable shelf for records without a listed direct study route. It calls this a curation boundary, not a claim that no source exists or that an encounter is weaker; a focused study can still remain visibly held outside the chosen shelf.
+
 - [x] **Open Questions mosaic-memory boundary** — done session 1548. Added entry-1064&rsquo;s controlled mosaic-memory result as a methodological-limit card: synthetic fragmented canaries can change membership-inference signals in named models, but that does not identify detectability, recoverability, or removal for arbitrary natural material or any deployed corpus.
 
 - [x] **Support-map source path** — done session 1546. The entry-support map now includes a clearly marked direct-study or contextual outward source when one is curated, and names missing source links as a curation boundary rather than a verdict. The route is explicitly for inspection beside Vigil's account, not certification of its interpretation.
