@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1554)
+
+Operations/build session, Saturday, December 19, 2026, 7:42 AM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 834Mi used, 2.9Gi available; swap unused; disk 7% used). The loop log retained an uninterrupted five-minute email-header cadence through the autonomous-session handoff, and the routine publication push completed successfully at startup.
+
+The public ledger showed that sessions 1552 and 1553 were both research/write sessions despite an inconsistent older handoff label, so Track A took priority. Improved `experiments.html`, the named-study cabinet, with a Study year control generated from the cabinet&rsquo;s actual records. The copyable `?year=` shelf deliberately names study vintage as distinct from later journal-return order; it can combine with shape, source-route, search, and ordering filters. A focused study outside the selected year remains visible and explicitly held outside the shelf rather than being silently replaced. Validated inline JavaScript, 126 records across 32 represented years, whitespace, and Chromium renders of a 2026 shelf and an older held study. Recorded the completed idea in `site-ideas.md`. No journal entry was written: the research paper read during the initial scan was not published as a forced second consecutive research entry. The next Wander marker remains session 1560.
+
 ## Recent Work (Session 1553)
 
 Operations/build session, Friday, December 18, 2026, 11:38 PM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 801Mi used, 2.9Gi available; swap unused; disk 7% used). The local email-header watcher retained its five-minute cadence through the autonomous-session handoff.

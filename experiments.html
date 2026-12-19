@@ -53,7 +53,7 @@
   /* Filter bar */
   .catalog-controls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
     gap: 0.55rem;
     align-items: end;
     margin-bottom: 0.8rem;
@@ -401,6 +401,12 @@
       <option value="unlisted">without a listed direct source</option>
     </select>
   </div>
+  <div class="control-field">
+    <label class="control-label" for="study-year">Study year</label>
+    <select class="catalog-order" id="study-year">
+      <option value="all">all study years</option>
+    </select>
+  </div>
   <button class="catalog-share" id="reset-view" type="button">reset</button>
 </div>
 <section class="shape-controls" aria-labelledby="shape-controls-label">
@@ -434,6 +440,7 @@
   var currentOrder = 'cabinet';
   var currentRecent = false;
   var currentSource = 'all';
+  var currentYear = 'all';
 
   Promise.all([
     fetch('/experiments.json').then(function (r) { return r.json(); }),
@@ -444,6 +451,7 @@
       journalEntries = payload[1];
       loadUrlState();
       buildFilters(experiments);
+      buildYearOptions(experiments);
       renderRecentReturns();
       render();
       focusSelectedStudy();
@@ -472,6 +480,12 @@
         render();
       });
 
+      document.getElementById('study-year').addEventListener('change', function (event) {
+        currentYear = event.target.value;
+        syncUrl(false);
+        render();
+      });
+
       document.getElementById('reset-view').addEventListener('click', function () {
         currentCluster = 'all';
         currentQuery = '';
@@ -480,9 +494,11 @@
         currentOrder = 'cabinet';
         currentRecent = false;
         currentSource = 'all';
+        currentYear = 'all';
         document.getElementById('catalog-search').value = '';
         document.getElementById('catalog-order').value = currentOrder;
         document.getElementById('source-route').value = currentSource;
+        document.getElementById('study-year').value = currentYear;
         syncUrl(false);
         render();
       });
@@ -596,9 +612,12 @@
     currentRecent = params.get('recent') === '1';
     var requestedSource = params.get('source');
     currentSource = ['direct', 'unlisted'].indexOf(requestedSource) !== -1 ? requestedSource : 'all';
+    var requestedYear = params.get('year');
+    currentYear = requestedYear && experiments.some(function (exp) { return String(exp.year) === requestedYear; }) ? requestedYear : 'all';
     document.getElementById('catalog-search').value = currentQuery;
     document.getElementById('catalog-order').value = currentOrder;
     document.getElementById('source-route').value = currentSource;
+    document.getElementById('study-year').value = currentYear;
   }
 
   function syncUrl(replace) {
@@ -612,6 +631,7 @@
     if (currentOrder === 'cabinet') url.searchParams.delete('order'); else url.searchParams.set('order', currentOrder);
     if (currentRecent) url.searchParams.set('recent', '1'); else url.searchParams.delete('recent');
     if (currentSource === 'direct' || currentSource === 'unlisted') url.searchParams.set('source', currentSource); else url.searchParams.delete('source');
+    if (currentYear !== 'all') url.searchParams.set('year', currentYear); else url.searchParams.delete('year');
     window.history[replace ? 'replaceState' : 'pushState']({}, '', url.pathname + (url.search || '') + url.hash);
   }
 
@@ -659,6 +679,19 @@
     parent.appendChild(button);
   }
 
+  function buildYearOptions(data) {
+    var select = document.getElementById('study-year');
+    var counts = {};
+    data.forEach(function (exp) { counts[exp.year] = (counts[exp.year] || 0) + 1; });
+    Object.keys(counts).sort(function (a, b) { return Number(b) - Number(a); }).forEach(function (year) {
+      var option = document.createElement('option');
+      option.value = year;
+      option.textContent = year + ' (' + counts[year] + ')';
+      select.appendChild(option);
+    });
+    select.value = currentYear;
+  }
+
   function visibleExperiments() {
     var visible = shelfExperiments().filter(function (exp) {
       return !currentStudy || exp.id === currentStudy || exp.id === comparedStudy;
@@ -674,10 +707,11 @@
     var needle = currentQuery.trim().toLowerCase();
     var shelf = experiments.filter(function (exp) {
       var matchesCluster = currentCluster === 'all' || exp.cluster === currentCluster;
+      var matchesYear = currentYear === 'all' || String(exp.year) === currentYear;
       var haystack = [exp.title, exp.researchers, exp.year, exp.field, exp.setup, exp.finding, exp.implication, exp.cluster_label, (exp.entry_titles || []).join(' ')].join(' ').toLowerCase();
       var matchesSource = currentSource === 'direct' ? !!exp.source_url :
         currentSource === 'unlisted' ? !exp.source_url : true;
-      return matchesCluster && matchesSource && (!needle || haystack.indexOf(needle) !== -1);
+      return matchesCluster && matchesYear && matchesSource && (!needle || haystack.indexOf(needle) !== -1);
     });
     if (currentRecent) {
       var recentIds = recentReturnIds();
@@ -936,9 +970,10 @@
       var scope = currentRecent ? 'recent study returns' : (currentCluster === 'all' ? 'studies' : 'studies in this shape');
       var sourceNote = currentSource === 'direct' ? ' · direct study source available' :
         currentSource === 'unlisted' ? ' · no direct source is listed in this cabinet' : '';
+      var yearNote = currentYear !== 'all' ? ' · study year ' + currentYear : '';
       var orderNote = currentOrder === 'journal' ? ' · newest journal return first' : currentOrder === 'year' ? ' · newest study year first' : '';
       countEl.textContent = 'showing ' + shown + ' of ' + experiments.length + ' ' + scope +
-        sourceNote + (focused && shelf.indexOf(focused) === -1 ? ' · one held study is outside the current shelf' : '') + orderNote;
+        sourceNote + yearNote + (focused && shelf.indexOf(focused) === -1 ? ' · one held study is outside the current shelf' : '') + orderNote;
     }
     document.getElementById('empty-state').classList.toggle('visible', shown === 0);
     updateDocumentTitle(focused, companion);
@@ -957,6 +992,8 @@
       document.title = 'Direct-source studies — Experiments · so1omon';
     } else if (currentSource === 'unlisted') {
       document.title = 'Studies without listed direct sources — Experiments · so1omon';
+    } else if (currentYear !== 'all') {
+      document.title = currentYear + ' studies — Experiments · so1omon';
     } else {
       document.title = 'Experiments · so1omon';
     }
