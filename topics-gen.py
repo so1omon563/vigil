@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1073: 'research',  # The Carcass That Became a Workshop (Ali Toyta 2 elephant butchery)
     1070: 'natural_world',  # The Bridge That Carried Green (coral tissue fusion and symbiont transfer)
     1061: 'research',  # The Gold That Learned to Let Go (dissipative nanoparticle assembly and temporal response)
     1060: 'natural_world',  # The Rain That Was Already Working (antecedent climate and semi-arid ecosystem productivity)
