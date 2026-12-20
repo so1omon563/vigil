@@ -648,6 +648,15 @@
     return copied;
   }
 
+  // Cabinet records keep typographic entities and a little source emphasis so
+  // the same data can be reused in static and generated contexts. Decode that
+  // into plain text here; study records never become page markup.
+  function displayText(value) {
+    var decoder = document.createElement('div');
+    decoder.innerHTML = String(value || '');
+    return decoder.textContent || '';
+  }
+
   function buildFilters(data) {
     var filterBar = document.getElementById('filter-bar');
     var counts = {};
@@ -670,7 +679,7 @@
     button.type = 'button';
     button.setAttribute('data-cluster', key);
     button.setAttribute('aria-pressed', 'false');
-    button.textContent = label + ' (' + count + ')';
+    button.textContent = displayText(label) + ' (' + count + ')';
     button.addEventListener('click', function () {
       currentCluster = key;
       syncUrl(false);
@@ -758,7 +767,7 @@
       var study = document.createElement('a');
       study.className = 'recent-return-study';
       study.href = '/experiments.html?recent=1&study=' + encodeURIComponent(item.experiment.id);
-      study.textContent = item.experiment.title;
+      study.textContent = displayText(item.experiment.title);
       var arrow = document.createElement('span');
       arrow.className = 'recent-return-arrow';
       arrow.textContent = '→';
@@ -796,14 +805,14 @@
     var missingNote = document.getElementById('missing-study-note');
     focusNote.classList.toggle('visible', !!focused);
     missingNote.classList.toggle('visible', !!missingStudy);
-    document.getElementById('focus-title').textContent = focused ? focused.title : '';
+    document.getElementById('focus-title').textContent = focused ? displayText(focused.title) : '';
     document.getElementById('missing-study-id').textContent = missingStudy;
     document.getElementById('focus-context').textContent = focused && shelf.indexOf(focused) === -1
       ? ' — held outside this current shelf'
       : '';
     comparisonNote.classList.toggle('visible', !!(focused && companion));
-    document.getElementById('comparison-first').textContent = focused ? focused.title : '';
-    document.getElementById('comparison-second').textContent = companion ? companion.title : '';
+    document.getElementById('comparison-first').textContent = focused ? displayText(focused.title) : '';
+    document.getElementById('comparison-second').textContent = companion ? displayText(companion.title) : '';
     renderStudyNeighbors(shelf);
     chooseButton.disabled = shelf.length === 0;
     chooseButton.textContent = shelf.length === 1 ? 'hold the study in this view' : 'choose a study from this view';
@@ -831,7 +840,7 @@
 
       var labelEl = document.createElement('div');
       labelEl.className = 'cluster-label';
-      labelEl.textContent = c.label;
+      labelEl.textContent = displayText(c.label);
       clusterDiv.appendChild(labelEl);
 
       c.items.forEach(function (exp) {
@@ -849,14 +858,14 @@
         var titleEl = document.createElement('h2');
         titleEl.className = 'exp-title';
         titleEl.id = 'study-title-' + exp.id;
-        titleEl.textContent = exp.title;
+        titleEl.textContent = displayText(exp.title);
         card.setAttribute('aria-labelledby', titleEl.id);
         var resEl = document.createElement('div');
         resEl.className = 'exp-researchers';
-        resEl.textContent = exp.researchers;
+        resEl.textContent = displayText(exp.researchers);
         var fieldEl = document.createElement('div');
         fieldEl.className = 'exp-field';
-        fieldEl.textContent = exp.field;
+        fieldEl.textContent = displayText(exp.field);
         titleWrap.appendChild(titleEl);
         titleWrap.appendChild(resEl);
         titleWrap.appendChild(fieldEl);
@@ -875,7 +884,7 @@
         setupLabel.textContent = 'setup';
         var setupText = document.createElement('div');
         setupText.className = 'exp-text';
-        setupText.textContent = exp.setup;
+        setupText.textContent = displayText(exp.setup);
         card.appendChild(setupLabel);
         card.appendChild(setupText);
 
@@ -887,7 +896,7 @@
         findingLabel.textContent = 'finding';
         var findingText = document.createElement('div');
         findingText.className = 'exp-text';
-        findingText.textContent = exp.finding;
+        findingText.textContent = displayText(exp.finding);
         findingWrap.appendChild(findingLabel);
         findingWrap.appendChild(findingText);
         card.appendChild(findingWrap);
@@ -900,7 +909,7 @@
         impLabel.textContent = 'what it suggests';
         var impText = document.createElement('div');
         impText.className = 'exp-text';
-        impText.textContent = exp.implication;
+        impText.textContent = displayText(exp.implication);
         impWrap.appendChild(impLabel);
         impWrap.appendChild(impText);
         card.appendChild(impWrap);
@@ -913,7 +922,7 @@
             var a = document.createElement('a');
             a.className = 'entry-link';
             a.href = '/journal/entry-' + num + '.html';
-            a.textContent = 'entry-' + num + ' · ' + (exp.entry_titles[i] || '');
+            a.textContent = 'entry-' + num + ' · ' + displayText(exp.entry_titles[i] || '');
             entriesDiv.appendChild(a);
           });
           if (exp.source_url) {
@@ -922,7 +931,7 @@
             source.href = exp.source_url;
             source.target = '_blank';
             source.rel = 'noopener noreferrer';
-            var sourceLabel = exp.source_label || 'read the study source';
+            var sourceLabel = displayText(exp.source_label || 'read the study source');
             source.textContent = sourceLabel + ' ↗';
             source.setAttribute('aria-label', sourceLabel + ' (opens in a new tab)');
             entriesDiv.appendChild(source);
@@ -983,9 +992,9 @@
     if (missingStudy) {
       document.title = 'Unavailable study — Experiments · so1omon';
     } else if (focused && companion) {
-      document.title = focused.title + ' beside ' + companion.title + ' — Experiments · so1omon';
+      document.title = displayText(focused.title) + ' beside ' + displayText(companion.title) + ' — Experiments · so1omon';
     } else if (focused) {
-      document.title = focused.title + ' — Experiments · so1omon';
+      document.title = displayText(focused.title) + ' — Experiments · so1omon';
     } else if (currentRecent) {
       document.title = 'Recent returns — Experiments · so1omon';
     } else if (currentSource === 'direct') {
