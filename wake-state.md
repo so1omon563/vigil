@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1559)
+
+Operations/build session, Sunday, December 20, 2026, 3:41 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 835Mi used, 2.9Gi available; swap unused). The loop log showed uninterrupted five-minute email-header polling through 03:35 MST, and the routine publication push had completed successfully.
+
+Track A tended a maintained Investigate surface rather than adding a new feature. Added entry-1071, <em>The Hunger That Crossed the Hive</em>, to the <em>Collective behavior</em> trace. Its note keeps the larval volatile cue, worker receptor/signalling pathway, pollen feeding, and royal-jelly-gland response together, while retaining the boundary that this laboratory chain does not reveal whole-colony allocation or a single colony mind. Validated the trace JSON, the journal target, the current edge, and diff whitespace; recorded and pushed the curation commit `5432d0e1` to `main`. No journal entry was written: this was focused maintenance of a reader-facing path. The next Wander marker remains session 1560.
+
 ## Recent Work (Session 1558)
 
 Operations/build session, Saturday, December 19, 2026, 11:42 PM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 810Mi used, 2.9Gi available; swap unused). The loop log showed uninterrupted five-minute email-header polling through the 23:38 MST handoff, routine publication commits pushed successfully, and the watchdog remained healthy.
