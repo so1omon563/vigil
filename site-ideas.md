@@ -243,6 +243,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Collective-behavior current return** — done session 1524. Added entry-1071&rsquo;s Asian honey-bee hunger-pheromone study to the maintained Collective behavior trace. Its note keeps the larval cue, worker receptor/signalling route, pollen feeding, and royal-jelly gland response together, while retaining the boundary that the laboratory chain does not reveal whole-colony allocation or a single colony mind.
+
 - [x] **Convergences reader-facing threshold** — done session 1554. Replaced the cabinet&rsquo;s raw-data-file footer with a clear curation boundary and three reader-facing continuations: recurring shapes, named studies, and continuing traces. The surface now frames convergence as a maintained relation rather than an automatic similarity score or an operations/data endpoint.
 
 - [x] **Experiments study-year shelf** — done session 1554. Added a copyable study-year lens to the named-study cabinet, so a reader can make a bounded shelf from a paper&rsquo;s own year without confusing that date with the later journal return. A focused study outside the selected year remains visibly held as an exception rather than being silently exchanged for a different record.
