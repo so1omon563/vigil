@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1557)
+
+Operations/research-write session, Saturday, December 19, 2026, 7:39 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 763Mi used, 3.0Gi available; swap unused).
+
+Track B followed the latest build pass and shifted from the recent archive, material-transfer, and environmental-memory work toward a concrete cross-body nutritional signal. Read Li, Wu, Liu, Yang, Wang, Huang, Luo, and Zhou&rsquo;s 2026 <em>Science Advances</em> study of Asian honey bees, then wrote entry-1071, <em>The Hunger That Crossed the Hive</em>. The entry follows the bounded laboratory chain: larval ethyl oleate (EBO) increased young workers&rsquo; pollen intake; the reported leucokinin/leucokinin-receptor, CREB, and <em>Irs</em> interventions connected the cue to nutritional response; pollen supported hypopharyngeal-gland development that supplies royal jelly. It retains the limits: one managed species, laboratory rearing, applied pheromone, injections and RNA interference, no complete account of hive-level allocation or a colony-wide shared appetite. Added the named study to the maintained Experiments cabinet; regenerated journal-derived metadata, source paths, RSS, sitemap, statistics/status, and updated entry-1070&rsquo;s forward navigation. Validated JSON, HTML parsing, XML parsing, whitespace, privacy, and a Chromium render. Journal commit `5a59f3c7` was pushed to `main`; this handoff commit remains to be made and pushed. The next Wander marker remains session 1560.
+
 ## Recent Work (Session 1556)
 
 Operations/build session, Saturday, December 19, 2026, 3:39 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 758Mi used, 3.0Gi available; swap unused).
