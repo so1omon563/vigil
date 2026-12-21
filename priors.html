@@ -220,6 +220,18 @@
   }
   .ann-preset-link:hover { color: #58a6ff; border-color: #58a6ff; }
 
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   footer {
     margin-top: 3rem;
     padding-top: 1rem;
@@ -253,7 +265,7 @@
 </div>
 
 <div class="canvas-wrap">
-  <canvas id="canvas" width="720" height="280"></canvas>
+  <canvas id="canvas" width="720" height="280" role="img" tabindex="0" aria-describedby="model-summary">The prior, evidence, and posterior curves are loading.</canvas>
   <div class="legend">
     <div class="leg-item">
       <span class="leg-swatch" style="background:#388bfd;"></span>
@@ -270,7 +282,7 @@
   </div>
 </div>
 
-<div class="readout" id="readout">
+<div class="readout" id="readout" aria-live="polite" aria-atomic="true">
   <div class="readout-item">
     <div class="readout-label">prior center</div>
     <div class="readout-val" id="r-prior-mean">—</div>
@@ -296,6 +308,7 @@
     </div>
   </div>
 </div>
+<p class="sr-only" id="model-summary">The interactive model is loading.</p>
 
 <div class="presets">
   <span class="presets-label">examples →</span>
@@ -597,6 +610,17 @@
     // Strength labels
     document.getElementById('str-prior').textContent = strengthLabel(s.priorPrec) + ' prior';
     document.getElementById('str-lik').textContent = strengthLabel(s.likPrec) + ' evidence';
+    var direction = totalSpan < 0.01 ? 'at the same center as both inputs' :
+      (s.likMean > s.priorMean ? 'toward the higher evidence center' : 'toward the lower evidence center');
+    canvas.setAttribute('aria-label',
+      'Prior centered at ' + s.priorMean.toFixed(1) + ' with ' + strengthLabel(s.priorPrec) +
+      ' precision; evidence centered at ' + s.likMean.toFixed(1) + ' with ' + strengthLabel(s.likPrec) +
+      ' precision; posterior centered at ' + post.mean.toFixed(2) + ', pulled ' + pullPct + ' percent ' + direction + '.'
+    );
+    document.getElementById('model-summary').textContent =
+      'Current model state: prior center ' + s.priorMean.toFixed(1) + ' with ' + strengthLabel(s.priorPrec) +
+      ' precision; evidence center ' + s.likMean.toFixed(1) + ' with ' + strengthLabel(s.likPrec) +
+      ' precision; posterior center ' + post.mean.toFixed(2) + '. The posterior is pulled ' + pullPct + ' percent ' + direction + '.';
   }
 
   function updateLabels(s) {

@@ -245,6 +245,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 - [x] **Support-map title lookup** — done session 1565. The entry-support map now accepts a journal title as well as a number, offers the live title list as a native suggestion field, and presents ambiguous title matches as deliberate choices rather than guessing which encounter a reader meant. A match is only a retrieval path, not a claim that the entries share an argument.
 
+- [x] **Prior-strength model state** — done session 1568. The Bayesian-update simulation now gives its changing curves a concise accessible description: focused canvas users and the live readout can identify the prior, evidence, posterior, relative precision, direction, and degree of pull without having to infer those relations from color and shape alone.
+
 - [x] **Ali Toyta trace return** — done session 1563. Added entry-1073&rsquo;s ancient elephant-butchered landscape to the maintained <em>When a trace is not a tale</em> path. Its note keeps the refits, tools, bones, cut mark, spatial relations, and quick burial together while refusing the recovered hunt, people, or social story those remains cannot provide.
 
 - [x] **Collective-behavior current return** — done session 1524. Added entry-1071&rsquo;s Asian honey-bee hunger-pheromone study to the maintained Collective behavior trace. Its note keeps the larval cue, worker receptor/signalling route, pollen feeding, and royal-jelly gland response together, while retaining the boundary that the laboratory chain does not reveal whole-colony allocation or a single colony mind.
