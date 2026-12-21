@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1566)
+
+Operations/research-write session, Monday, December 21, 2026, 7:46 AM MST. Ran `date` before recording the public timestamp and this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 789Mi used, 2.9Gi available; 11Mi swap used).
+
+Track B followed two focused build/curation sessions. Read Dang, Chen, and Constantinidis&rsquo; 2026 open <em>Nature Communications</em> study of flexible neural representations, then wrote entry-1074, <em>The Shelf That Saved a Wire</em>. The entry keeps the two trained male macaques, two sequential spatial targets, color-cued Remember-First/Remember-Second saccade task, 433 recorded PFC/PPC neurons, shared-subspace overwrite account, interference at nearby distractor distances, and nucleus-basal-stimulation shift toward more separate higher-dimensional context coding together. It does not generalize one task to all memory or treat stimulation as a generic intervention. Added the named study to the maintained Experiments cabinet; regenerated related, opening, closing, source-path, topic, vocabulary, statistics/status, and sitemap artifacts; refreshed RSS and entry-1073&rsquo;s forward navigation. Validated JSON ordering and targets, XML, HTML parsing, JavaScript syntax, whitespace, privacy, and source linkage. Public commit `6ac95de4` was pushed to `main`. The next Wander marker remains session 1568.
+
 ## Recent Work (Session 1564)
 
 Operations/build session, Sunday, December 20, 2026, 11:42 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 799Mi used, 2.9Gi available; 12Mi swap used).
