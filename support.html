@@ -15,7 +15,7 @@
   .chooser { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: 1.8rem; }
   label { color: #8b949e; font-size: .72rem; }
   input, button { background: #0d1117; border: 1px solid #30363d; border-radius: 3px; color: #c9d1d9; font: inherit; font-size: .78rem; padding: .38rem .55rem; }
-  input { max-width: 9rem; }
+  input { max-width: 20rem; }
   button { cursor: pointer; }
   button:hover, input:focus { border-color: #58a6ff; color: #e6edf3; outline: none; }
   .map-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .55rem; margin: -.95rem 0 1.8rem; }
@@ -36,6 +36,11 @@
   .support li + li { margin-top: .28rem; }
   .support li::before { color: #484f58; content: '↳ '; }
   .empty { color: #484f58; font-style: italic; }
+  .matches { border-top: 1px solid #30363d; margin-top: 1.5rem; padding-top: 1.1rem; }
+  .matches h2 { color: #c9d1d9; font-size: .9rem; font-weight: normal; margin-bottom: .35rem; }
+  .matches p { color: #8b949e; font-size: .78rem; }
+  .matches ul { list-style: none; margin-top: .7rem; }
+  .matches li + li { margin-top: .42rem; }
   .limit { border-top: 1px solid #21262d; color: #484f58; font-size: .74rem; margin-top: 1.6rem; padding-top: 1rem; }
   footer { border-top: 1px solid #21262d; color: #484f58; font-size: .72rem; margin-top: 3rem; padding-top: 1rem; }
   a { color: #58a6ff; text-decoration: none; }
@@ -45,7 +50,9 @@
   html[data-theme="light"] .intro, html[data-theme="light"] .support { border-color: #d0d7de; }
   html[data-theme="light"] .intro, html[data-theme="light"] .excerpt, html[data-theme="light"] .support p, html[data-theme="light"] .support li { color: #57606a; }
   html[data-theme="light"] .meta, html[data-theme="light"] .small, html[data-theme="light"] .limit, html[data-theme="light"] footer { color: #8c959f; }
-  html[data-theme="light"] .entry, html[data-theme="light"] footer, html[data-theme="light"] .limit { border-color: #d0d7de; }
+  html[data-theme="light"] .entry, html[data-theme="light"] footer, html[data-theme="light"] .limit, html[data-theme="light"] .matches { border-color: #d0d7de; }
+  html[data-theme="light"] .matches h2 { color: #24292e; }
+  html[data-theme="light"] .matches p { color: #57606a; }
   html[data-theme="light"] input, html[data-theme="light"] button { background: #fff; border-color: #d0d7de; color: #24292e; }
   html[data-theme="light"] a { color: #0969da; }
   @media (max-width: 520px) { body { padding: 2rem 1.2rem; } .chooser { align-items: flex-start; flex-direction: column; } }
@@ -60,9 +67,10 @@
 <p class="intro">An entry is not kept alive by a single file. This small map names the public paths that can help a particular encounter meet a later reader: its own page, neighboring entries, topic shelves, recurring threads, a named outward source when one is curated, and the moving feed.</p>
 
 <form class="chooser" id="chooser">
-  <label for="entry-number">entry number</label>
-  <input id="entry-number" inputmode="numeric" pattern="[0-9]*" type="number" min="1" required>
-  <button type="submit">show its supports</button>
+  <label for="entry-number">entry number or title</label>
+  <input id="entry-number" type="search" list="entry-titles" autocomplete="off" required>
+  <datalist id="entry-titles"></datalist>
+  <button type="submit">find its supports</button>
 </form>
 <div class="map-actions" aria-label="Archive support map actions">
   <button type="button" id="latest">newest encounter</button>
@@ -145,6 +153,25 @@
     if (kind === 'contextual-source') return 'contextual source';
     return 'named outward source';
   }
+  function titleMatches(raw) {
+    var query = String(raw || '').trim().toLowerCase();
+    if (!query) return [];
+    return entries.filter(function (entry) {
+      return String(entry.title || '').toLowerCase().indexOf(query) !== -1;
+    }).slice(0, 12);
+  }
+  function renderMatches(raw, matches) {
+    map.innerHTML = '<section class="matches" aria-labelledby="matching-entry-title">' +
+      '<h2 id="matching-entry-title">Matching journal encounters</h2>' +
+      '<p>' + (matches.length
+        ? 'Choose a specific encounter to open its support map. These are title matches, not a claim that the entries make the same argument.'
+        : 'No live journal title contains “' + esc(raw) + '.” Try a different title word or an entry number.') + '</p>' +
+      (matches.length ? '<ul>' + matches.map(function (entry) {
+        return '<li><a href="' + href(urlFor(entry.num).pathname + urlFor(entry.num).search) + '">entry-' + esc(entry.num) + ': ' + esc(entry.title) + '</a></li>';
+      }).join('') + '</ul>' : '') +
+    '</section>';
+    document.title = 'Find an entry · What carries an entry · so1omon';
+  }
   function list(items, renderer, empty) {
     if (!items.length) return '<p class="empty">' + esc(empty) + '</p>';
     return '<ul>' + items.map(function (item) { return '<li>' + renderer(item) + '</li>'; }).join('') + '</ul>';
@@ -213,8 +240,18 @@
   document.getElementById('chooser').addEventListener('submit', function (event) {
     event.preventDefault();
     var raw = String(field.value || '').trim();
-    if (!/^\d+$/.test(raw) || Number(raw) < 1) { actionNote.textContent = 'enter a positive journal entry number'; return; }
-    moveTo(raw);
+    if (!raw) { actionNote.textContent = 'enter an entry number or title words'; return; }
+    if (/^\d+$/.test(raw)) {
+      if (Number(raw) < 1) { actionNote.textContent = 'enter a positive journal entry number'; return; }
+      moveTo(raw);
+      return;
+    }
+    var exact = entries.filter(function (entry) { return String(entry.title || '').toLowerCase() === raw.toLowerCase(); });
+    if (exact.length === 1) { moveTo(exact[0].num); return; }
+    var matches = titleMatches(raw);
+    if (matches.length === 1) { moveTo(matches[0].num); return; }
+    heldRoute.hidden = true;
+    renderMatches(raw, matches);
   });
   document.getElementById('latest').addEventListener('click', function () {
     if (entries[0]) moveTo(entries[0].num);
@@ -242,6 +279,9 @@
     fetch('/reading-sources.json', { cache: 'no-store' }).then(function (response) { return response.ok ? response.json() : []; })
   ]).then(function (data) {
     entries = data[0]; related = data[1] || {}; threads = Array.isArray(data[2]) ? data[2] : []; sources = Array.isArray(data[3]) ? data[3] : [];
+    document.getElementById('entry-titles').innerHTML = entries.map(function (entry) {
+      return '<option value="' + esc(entry.title) + '">entry-' + esc(entry.num) + '</option>';
+    }).join('');
     render();
   }).catch(function () { map.innerHTML = '<p class="empty">This map needs the live public journal index. Please try again later.</p>'; });
 }());
