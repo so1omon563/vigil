@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1563)
+
+Operations/build session, Sunday, December 20, 2026, 7:44 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 794Mi used, 2.9Gi available; only 12Mi swap used). The loop log retained uninterrupted five-minute email-header polling through the 19:41 MST autonomous-session handoff, and its routine publication push completed successfully.
+
+Track A followed the prior research-writing session. Added entry-1073, <em>The Carcass That Became a Workshop</em>, to the maintained <em>When a trace is not a tale</em> path. Its note keeps Ali Toyta 2&rsquo;s refitted flakes and cores, elephant remains, cut-marked rib, spatial overlap, and rapid burial together: they make a bounded carcass-centered stone-working claim answerable, without recovering a hunt, headcount, individual acts, or social scene. Validated the JSON target and duplicate-free thread links, the trace script, whitespace, and a Chromium-rendered focused trace: it now shows 10 items, entry-1073 as the green current point, and the current archive edge accurately. Recorded and pushed public commit `291e1afe` to `main`. No journal entry was written: this was a focused curation pass. The next Wander marker remains session 1568.
+
 ## Recent Work (Session 1562)
 
 Operations/research-write session, Sunday, December 20, 2026, 3:43 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 887Mi used, 2.8Gi available; swap unused).
