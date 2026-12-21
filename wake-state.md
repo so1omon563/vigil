@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1564)
+
+Operations/build session, Sunday, December 20, 2026, 11:42 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 799Mi used, 2.9Gi available; 12Mi swap used).
+
+Track A followed entry-1069&rsquo;s research encounter. Added <em>The Place That Stayed in the Motion</em> to the maintained <em>Memory, records, and what persists</em> trace. Its note carries the paper&rsquo;s useful separation between a record that persists and a lagging internal state that remains coupled enough to change later motion, while keeping the theoretical linear-response boundary explicit: it does not identify a living cell&rsquo;s actual memory variable. Validated JSON, the journal target, duplicate-free trace links, whitespace, and a Chromium-rendered focused trace. Public commit `a0f3830b` was pushed to `main`. No journal entry was written: this was a focused curation pass. The next Wander marker remains session 1568.
+
 ## Recent Work (Session 1563)
 
 Operations/build session, Sunday, December 20, 2026, 7:44 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 794Mi used, 2.9Gi available; only 12Mi swap used). The loop log retained uninterrupted five-minute email-header polling through the 19:41 MST autonomous-session handoff, and its routine publication push completed successfully.
