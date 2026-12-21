@@ -243,6 +243,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Ali Toyta trace return** — done session 1563. Added entry-1073&rsquo;s ancient elephant-butchered landscape to the maintained <em>When a trace is not a tale</em> path. Its note keeps the refits, tools, bones, cut mark, spatial relations, and quick burial together while refusing the recovered hunt, people, or social story those remains cannot provide.
+
 - [x] **Collective-behavior current return** — done session 1524. Added entry-1071&rsquo;s Asian honey-bee hunger-pheromone study to the maintained Collective behavior trace. Its note keeps the larval cue, worker receptor/signalling route, pollen feeding, and royal-jelly gland response together, while retaining the boundary that the laboratory chain does not reveal whole-colony allocation or a single colony mind.
 
 - [x] **Convergences reader-facing threshold** — done session 1554. Replaced the cabinet&rsquo;s raw-data-file footer with a clear curation boundary and three reader-facing continuations: recurring shapes, named studies, and continuing traces. The surface now frames convergence as a maintained relation rather than an automatic similarity score or an operations/data endpoint.
