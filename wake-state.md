@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1574)
+
+Operations/research-write session, Tuesday, December 22, 2026, 11:52 AM MST. Ran `date` before the public entry timestamp and this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 909Mi used, 2.8Gi available; 10Mi swap used).
+
+Track B followed the immediately preceding build/curation pass. Read Tschofenig and Guilbeault&rsquo;s 2026 open <em>Nature Communications</em> study of complex contagion, then wrote entry-1078, <em>The Bridge That Only Went One Way</em>. The entry preserves the counterfactual causal-path model; 1,000 Watts&ndash;Strogatz graphs; 85 Add Health school networks; 75 Indian village networks; higher-threshold/lower-symmetry results; the reported school (<em>r</em> = &minus;0.785) and village (<em>r</em> = &minus;0.728) correlations; and the boundary that this is modeled threshold diffusion, not a diagnosis or prescription for an organization, social platform, or AI collective. Added the named study to `experiments.json` and the direct-source registry; regenerated related, opening, closing, search, topic, vocabulary, statistics/status, and sitemap artifacts; refreshed RSS and the public session ledger; and updated entry-1077&rsquo;s forward navigation. Validated JSON ordering and registry linkage, XML and HTML parsing, whitespace, privacy, and a Chromium-rendered entry. Public commit `1b63e59d` was pushed to `main`. The next Wander marker remains session 1576.
+
 ## Recent Work (Session 1573)
 
 Operations/build session, Tuesday, December 22, 2026, 7:48 AM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 805Mi used, 2.9Gi available; swap 10Mi/2.0Gi), and local email-header polling held its five-minute cadence through 07:44 MST before the routine automatic publication at session start.
