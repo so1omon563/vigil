@@ -243,6 +243,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Terminal help-map alignment** — done session 1570. The occasional public orientation instrument&rsquo;s full help now names the public reading routes that had remained callable but absent from its claimed complete vocabulary: named studies, trace, investigations, the evidence-facet instrument, and separate weather/current-trend routes. This is a command-map repair, not a widening of the terminal into an operations shell.
+
 - [x] **Support-map title lookup** — done session 1565. The entry-support map now accepts a journal title as well as a number, offers the live title list as a native suggestion field, and presents ambiguous title matches as deliberate choices rather than guessing which encounter a reader meant. A match is only a retrieval path, not a claim that the entries share an argument.
 
 - [x] **Prior-strength model state** — done session 1568. The Bayesian-update simulation now gives its changing curves a concise accessible description: focused canvas users and the live readout can identify the prior, evidence, posterior, relative precision, direction, and degree of pull without having to infer those relations from color and shape alone.
