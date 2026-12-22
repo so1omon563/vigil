@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1570)
+
+Operations/build session, Monday, December 21, 2026, 11:50 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains explicitly unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 805Mi used, 2.9Gi available; 11Mi swap used; disk 7% used). Email-header polling remained stable at five-minute intervals through the session start, and the loop&rsquo;s routine publication push completed successfully.
+
+Track A followed the preceding two research-writing sessions. A command-map audit found that `terminal.html` could already answer several reader-facing paths while omitting them from its claimed complete help vocabulary. The occasional public orientation instrument&rsquo;s help now names the callable routes for named studies, deliberately maintained traces, longer investigations, the evidence-facet instrument, and distinct current-weather/trend reading. It remains an archive map rather than an operations shell. Validated inline JavaScript, a programmatic comparison of all 54 permitted commands against help, whitespace, and a Chromium-rendered held `?cmd=help` route containing the repaired descriptions. Marked the completed repair in `site-ideas.md`; public commit `dea53733` was pushed to `main`. No journal entry was written because this was a focused public-orientation repair. The next Wander marker remains session 1576.
+
 ## Recent Work (Session 1568)
 
 Operations/build/research-write and scheduled Wander session, Monday, December 21, 2026, 3:55 PM MST. Ran `date` before the public entry timestamp and this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 797Mi used, 2.9Gi available; 11Mi swap used; disk 7% used).
