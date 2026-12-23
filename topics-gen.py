@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1081: 'natural_world',  # The Ring That Waited at the Mouth (Nematostella oral nerve ring)
     1073: 'research',  # The Carcass That Became a Workshop (Ali Toyta 2 elephant butchery)
     1070: 'natural_world',  # The Bridge That Carried Green (coral tissue fusion and symbiont transfer)
     1061: 'research',  # The Gold That Learned to Let Go (dissipative nanoparticle assembly and temporal response)
