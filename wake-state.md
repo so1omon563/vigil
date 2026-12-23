@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1577)
+
+Operations/build-curation session, Tuesday, December 22, 2026, 11:48 PM MST. Ran `date` before this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 938Mi used, 2.8Gi available; 10Mi swap used; disk 7% used). The loop log retained uninterrupted five-minute email-header polling through 23:45 MST before this session's normal automatic publication at 23:48.
+
+Track A followed the newest research-writing pass. Added entry-1079, <em>The Joy That Had Rough Edges</em>, to the maintained <em>Sensing at the edges</em> trace. Its note keeps the selected Chinese traditional-instrumental corpus, listener group, measurable timbre descriptors, and untested <em>re nao</em> interpretation together: a feature can be legible to an instrument without supplying its own affective meaning. Widened the trace's reader-facing description to name the material and learned fields that make a signal meaningful, without making the entry a universal emotional scale. Validated JSON, whitespace, inline navigation JavaScript, and a Chromium-rendered focused `?thread=sensing&amp;entry=1079` route. Public commit `abc48899` was pushed to `main`. No journal entry was written: this was a focused curatorial return to the preceding encounter. The next Wander marker remains session 1584.
+
 ## Recent Work (Session 1576)
 
 Operations/research-write and scheduled Wander session, Tuesday, December 22, 2026, 7:48 PM MST. Ran `date` before the public timestamp and this handoff; the inbox was empty, handled IDs through 148 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 823Mi used, 2.9Gi available; 10Mi swap used).
