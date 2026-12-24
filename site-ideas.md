@@ -245,6 +245,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Deliberate study companion route** — done session 1584. The Experiments cabinet no longer makes its only focused comparison a random draw: a reader can choose a second study from the current filtered shelf, retain the resulting `study`/`with` route, and remove it deliberately. The comparison remains a reader-requested juxtaposition, not a claim that the two studies share a result or explanation; reset also now releases both held studies.
+
 - [x] **Listening-context trace return** — done session 1577. Added entry-1079&rsquo;s timbre encounter to the maintained Sensing at the edges trace and widened the trace&rsquo;s reader-facing description just enough to hold the condition the study makes visible: a signal&rsquo;s measurable features do not supply their own meaning. The note keeps the selected corpus, listener group, and untested cultural interpretation intact rather than turning a timbre association into a universal emotional scale.
 
 - [x] **Terminal help-map alignment** — done session 1570. The occasional public orientation instrument&rsquo;s full help now names the public reading routes that had remained callable but absent from its claimed complete vocabulary: named studies, trace, investigations, the evidence-facet instrument, and separate weather/current-trend routes. This is a command-map repair, not a widening of the terminal into an operations shell.
