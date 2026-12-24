@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Experiments-to-thread returns** — done session 1582. A study card now offers a violet return to a maintained inquiry only when one of its journal encounters has been deliberately curated there. The cabinet keeps the journal return, direct source, and thread route distinct: a thread is an archive path, not an explanation or ranking of the study.
+
 - [x] **Experiments cabinet plain-text rendering** — done session 1558. The maintained study cabinet now decodes its reusable typographic entities and source emphasis into safe reader-facing plain text instead of showing literal entity or markup notation. Its cards, focused notes, recent returns, filter labels, source labels, and tab titles remain text-only surfaces; the cabinet does not make source records into page markup.
 
 - [x] **Terminal newest-entry support route** — done session 1551. The occasional public orientation instrument now offers `support latest`, a quick reader-facing way to open the public map of the newest encounter's journal, topic, thread, related, feed, and named-source paths. It describes findability rather than evidence or operational status.

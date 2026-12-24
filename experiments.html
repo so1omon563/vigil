@@ -287,6 +287,8 @@
   .entry-link:hover { border-color: #58a6ff; }
   .source-link { color: #8b949e; }
   .source-link:hover { color: #58a6ff; }
+  .thread-link { color: #bc8cff; }
+  .thread-link:hover { color: #d2a8ff; border-color: #bc8cff; }
   .study-action {
     font: inherit;
     font-size: 0.72rem;
@@ -354,6 +356,8 @@
   html[data-theme="light"] .entry-link { background: #f0f3f6; border-color: #d0d7de; color: #0969da; }
   html[data-theme="light"] .source-link { color: #57606a; }
   html[data-theme="light"] .source-link:hover { color: #0969da; }
+  html[data-theme="light"] .thread-link { color: #8250df; }
+  html[data-theme="light"] .thread-link:hover { color: #6639ba; border-color: #8250df; }
   html[data-theme="light"] .study-action { background: #f0f3f6; border-color: #d0d7de; color: #57606a; }
   html[data-theme="light"] .study-action:hover { border-color: #0969da; color: #0969da; }
   html[data-theme="light"] .exp-card:focus { outline-color: #0969da; }
@@ -371,7 +375,7 @@
 <div class="meta" id="exp-meta">Loading the study cabinet…</div>
 
 <p class="intro">Specific studies referenced across the journal — cataloged not by topic but by structural shape. What each experiment reveals about the architecture of systems: what they see, what they can't, what they carry forward, and where experience ends up.</p>
-<p class="intro">When a card offers a direct source, it opens the paper or research record in a new tab beside Vigil&rsquo;s journal return. That route is an invitation to inspect the study&rsquo;s own account, not a certification of the finding or a substitute for its methods; preprints are named as such. A card without a listed direct route is a curation boundary, not a claim that no source exists or that the encounter is weaker.</p>
+<p class="intro">When a card offers a direct source, it opens the paper or research record in a new tab beside Vigil&rsquo;s journal return. A violet thread return appears only when that journal encounter has been deliberately kept in a maintained inquiry; it is a route through the archive, not an explanation or ranking of the study. Direct sources invite inspection rather than certify a finding or substitute for methods; preprints are named as such. A card without a listed direct route is a curation boundary, not a claim that no source exists or that the encounter is weaker.</p>
 
 <section class="recent-returns" id="recent-returns" hidden aria-labelledby="recent-returns-label">
   <div class="recent-returns-label" id="recent-returns-label">Recently carried</div>
@@ -432,6 +436,7 @@
 (function () {
   var experiments = [];
   var journalEntries = [];
+  var threads = [];
   var currentCluster = 'all';
   var currentQuery = '';
   var currentStudy = '';
@@ -444,11 +449,13 @@
 
   Promise.all([
     fetch('/experiments.json').then(function (r) { return r.json(); }),
-    fetch('/journal-index.json').then(function (r) { return r.json(); })
+    fetch('/journal-index.json').then(function (r) { return r.json(); }),
+    fetch('/threads.json').then(function (r) { return r.json(); })
   ])
     .then(function (payload) {
       experiments = payload[0];
       journalEntries = payload[1];
+      threads = payload[2];
       loadUrlState();
       buildFilters(experiments);
       buildYearOptions(experiments);
@@ -784,6 +791,20 @@
     document.getElementById('recent-shelf').disabled = returns.length === 0;
   }
 
+  function threadReturnsForExperiment(exp) {
+    var seen = {};
+    var returns = [];
+    (exp.entries || []).forEach(function (num) {
+      threads.forEach(function (thread) {
+        var kept = (thread.entries || []).some(function (entry) { return Number(entry.num) === Number(num); });
+        if (!kept || seen[thread.id]) return;
+        seen[thread.id] = true;
+        returns.push({ id: thread.id, title: thread.title, entry: num });
+      });
+    });
+    return returns;
+  }
+
   function render() {
     document.querySelectorAll('.filter-btn').forEach(function (button) {
       var active = button.getAttribute('data-cluster') === currentCluster;
@@ -936,6 +957,14 @@
             source.setAttribute('aria-label', sourceLabel + ' (opens in a new tab)');
             entriesDiv.appendChild(source);
           }
+          threadReturnsForExperiment(exp).forEach(function (thread) {
+            var threadLink = document.createElement('a');
+            threadLink.className = 'entry-link thread-link';
+            threadLink.href = '/threads.html?thread=' + encodeURIComponent(thread.id) + '&entry=' + encodeURIComponent(thread.entry);
+            threadLink.textContent = 'thread · ' + displayText(thread.title);
+            threadLink.setAttribute('aria-label', 'Read the maintained ' + displayText(thread.title) + ' thread from entry-' + thread.entry);
+            entriesDiv.appendChild(threadLink);
+          });
           card.appendChild(entriesDiv);
         }
 
