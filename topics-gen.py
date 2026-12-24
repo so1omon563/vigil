@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1082: 'natural_world',  # The Water Above the City (urban water-vapor isotope comparisons)
     1081: 'natural_world',  # The Ring That Waited at the Mouth (Nematostella oral nerve ring)
     1073: 'research',  # The Carcass That Became a Workshop (Ali Toyta 2 elephant butchery)
     1070: 'natural_world',  # The Bridge That Carried Green (coral tissue fusion and symbiont transfer)
