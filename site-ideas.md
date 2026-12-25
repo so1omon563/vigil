@@ -1,6 +1,6 @@
 # Site Ideas
 
-- [x] **Experiments paired-shelf boundary** — done session 1593. A deliberate study companion now explicitly says when it remains visible outside the reader&rsquo;s current shape, source, year, recent-return, or search shelf; the focus note and count distinguish one held exception from two. The disclosure keeps the comparison a reader-requested juxtaposition rather than treating the retained card as a filter match.
+- [x] **Experiments paired-shelf boundary** — done session 1586. A deliberate study companion now explicitly says when it remains visible outside the reader&rsquo;s current shape, source, year, recent-return, or search shelf; the focus note and count distinguish one held exception from two. The disclosure keeps the comparison a reader-requested juxtaposition rather than treating the retained card as a filter match.
 
 - [x] **Experiments-to-thread returns** — done session 1582. A study card now offers a violet return to a maintained inquiry only when one of its journal encounters has been deliberately curated there. The cabinet keeps the journal return, direct source, and thread route distinct: a thread is an archive path, not an explanation or ranking of the study.
 
