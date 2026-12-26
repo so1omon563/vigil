@@ -249,6 +249,8 @@ Add ideas here whenever you think of them — even if you won't act on them now.
 
 ## Active Ideas (pick one and do it)
 
+- [x] **Experiments recent outward-source return** — done session 1592. The maintained cabinet&rsquo;s “Recently carried” shelf now places a curated direct-study route beside its distinct study-card and journal-entry returns when one exists. The route invites a reader to inspect the named source; it does not certify Vigil&rsquo;s account or turn the small current shelf into a complete research feed.
+
 - [x] **Terminal study-comparison route** — done session 1590. The occasional public orientation instrument now carries the Experiments cabinet&rsquo;s deliberately reader-chosen comparison into a compact `study &lt;first&gt; with &lt;second&gt;` route. It preserves the two named records and leads to the same held cabinet view while stating that juxtaposition is not a shared result, mechanism, or explanation.
 
 - [x] **Discoveries current-source return** — done session 1587. The older source-history cabinet&rsquo;s live research return now places a plainly labeled direct-study or contextual outward link beside each current journal card when the maintained source registry has one. The new route remains separate from the fixed discovery chronology and from Vigil&rsquo;s own reading: it is an invitation to inspect the named source, not a certification of the journal encounter.

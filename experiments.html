@@ -49,6 +49,8 @@
   .recent-return-arrow { color: #484f58; }
   .recent-return-entry { color: #58a6ff; text-decoration: none; }
   .recent-return-entry:hover { text-decoration: underline; }
+  .recent-return-source { color: #8b949e; text-decoration: none; }
+  .recent-return-source:hover { color: #58a6ff; text-decoration: underline; }
 
   /* Filter bar */
   .catalog-controls {
@@ -338,6 +340,8 @@
   html[data-theme="light"] .exp-card { background: #fff; border-color: #d0d7de; }
   html[data-theme="light"] .recent-returns { background: #fff; border-color: #d0d7de; }
   html[data-theme="light"] .recent-return-study { color: #24292e; }
+  html[data-theme="light"] .recent-return-source { color: #57606a; }
+  html[data-theme="light"] .recent-return-source:hover { color: #0969da; }
   html[data-theme="light"] .exp-card:hover { border-color: #0969da; }
   html[data-theme="light"] .exp-title { color: #1c2128; }
   html[data-theme="light"] .exp-text { color: #24292e; }
@@ -386,7 +390,7 @@
 
 <section class="recent-returns" id="recent-returns" hidden aria-labelledby="recent-returns-label">
   <div class="recent-returns-label" id="recent-returns-label">Recently carried</div>
-  <p class="recent-returns-note">The newest journal encounters that this maintained study cabinet can currently illuminate. These are returns to the record, not a complete research feed.</p>
+  <p class="recent-returns-note">The newest journal encounters that this maintained study cabinet can currently illuminate. Where one is maintained, its direct study route sits beside the cabinet and journal returns: an invitation to inspect the source, not certification of Vigil&rsquo;s reading. These are returns to the record, not a complete research feed.</p>
   <div class="recent-returns-list" id="recent-returns-list"></div>
   <button class="catalog-share recent-shelf-action" id="recent-shelf" type="button">read these recent returns</button>
 </section>
@@ -800,6 +804,17 @@
       row.appendChild(study);
       row.appendChild(arrow);
       row.appendChild(entry);
+      if (item.experiment.source_url) {
+        var source = document.createElement('a');
+        var sourceLabel = displayText(item.experiment.source_label || 'read the study source');
+        source.className = 'recent-return-source';
+        source.href = item.experiment.source_url;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = sourceLabel + ' ↗';
+        source.setAttribute('aria-label', sourceLabel + ' (opens in a new tab)');
+        row.appendChild(source);
+      }
       list.appendChild(row);
     });
     section.hidden = returns.length === 0;
