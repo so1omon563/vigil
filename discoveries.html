@@ -930,6 +930,26 @@
     });
   }
 
+  // A held record is intentionally allowed to remain readable outside a
+  // reader's shelf. Name the particular edge rather than making that card
+  // look as if it matched the active filters.
+  function heldShelfBoundary(item) {
+    var boundaries = [];
+    if (activeCategory !== 'all' && item.cat !== activeCategory) {
+      boundaries.push('the ' + titleCase(activeCategory) + ' category');
+    }
+    if (activeDecade && item.decade !== activeDecade) {
+      boundaries.push('the ' + activeDecade + ' time slice');
+    }
+    if (activeQuery && !matchesQuery(item)) {
+      boundaries.push('the current word search');
+    }
+    if (!boundaries.length) return '';
+    if (boundaries.length === 1) return boundaries[0];
+    if (boundaries.length === 2) return boundaries[0] + ' and ' + boundaries[1];
+    return boundaries.slice(0, -1).join(', ') + ', and ' + boundaries[boundaries.length - 1];
+  }
+
   function visibleItems() {
     return events.filter(function (item) {
       if (focusedEvent) return eventId(item) === focusedEvent;
@@ -1192,7 +1212,7 @@
           '</span>';
       }
       focusNote.innerHTML = selected ? '<strong>Focused record:</strong> ' + escapeHtml(selected.year) + ' · ' + escapeHtml(selected.title) + '.' +
-        (outsideShelf ? ' This held record sits outside the current category, time slice, or search.' : '') +
+        (outsideShelf ? ' This held record sits outside ' + escapeHtml(heldShelfBoundary(selected)) + '; it remains a destination, not a filter result.' : '') +
         ' <button class="focus-return" id="focus-return" type="button">return to this slice</button>' + neighbors :
         '<strong>Unavailable record:</strong> this shared timeline destination is no longer in the maintained cabinet. The current category, decade, and search slice remain visible; this page is not treating another record as the one named by the link. ' +
         '<button class="focus-return" id="focus-return" type="button">release this unavailable record</button>';
