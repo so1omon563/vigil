@@ -406,6 +406,15 @@
     line-height: 1.55;
     margin-top: 0.28rem;
   }
+  .recent-reading-source {
+    display: inline-block;
+    margin-top: -0.16rem;
+    color: #58a6ff;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+  .recent-reading-source:hover { text-decoration: underline; }
 
   /* Light theme */
   html[data-theme="light"] body { background: #f6f8fa; color: #24292e; }
@@ -480,6 +489,7 @@
   html[data-theme="light"] .recent-reading-card { border-color: #d0d7de; }
   html[data-theme="light"] .recent-reading-card:hover { border-color: #8b949e; }
   html[data-theme="light"] .recent-reading-card strong { color: #1c2128; }
+  html[data-theme="light"] .recent-reading-source { color: #0969da; }
   html[data-theme="light"] a { color: #0969da; }
 
   footer {
@@ -1398,9 +1408,15 @@
     }
   }
 
-  function renderRecentReading(index) {
+  function renderRecentReading(index, sourceRecords) {
     if (!recentReadingList || !Array.isArray(index)) return;
     recentReadingList.innerHTML = '';
+    var sourcesByEntry = {};
+    (Array.isArray(sourceRecords) ? sourceRecords : []).forEach(function (record) {
+      if (record && record.entry != null && record.url && !sourcesByEntry[String(record.entry)]) {
+        sourcesByEntry[String(record.entry)] = record;
+      }
+    });
     var recent = index.filter(function (entry) {
       return Array.isArray(entry.topics) && entry.topics.indexOf('Research & Ideas') !== -1 && entry.url;
     }).slice(0, 4);
@@ -1415,6 +1431,18 @@
       card.appendChild(title);
       card.appendChild(excerpt);
       recentReadingList.appendChild(card);
+
+      var source = sourcesByEntry[String(entry.num)];
+      if (source) {
+        var sourceLink = document.createElement('a');
+        sourceLink.className = 'recent-reading-source';
+        sourceLink.href = source.url;
+        sourceLink.target = '_blank';
+        sourceLink.rel = 'noopener noreferrer';
+        sourceLink.textContent = source.kind === 'direct-study' ? 'read the named study ↗' : 'read the named context ↗';
+        sourceLink.setAttribute('aria-label', sourceLink.textContent + ' for entry-' + entry.num + ': ' + (source.label || entry.title || 'journal encounter'));
+        recentReadingList.appendChild(sourceLink);
+      }
     });
     if (recentReadingMeta) {
       var newest = index[0];
@@ -1488,7 +1516,18 @@
     if (!journalResp || !journalResp.ok) return null;
     return journalResp.json();
   }).then(function (journalIndex) {
-    renderRecentReading(journalIndex);
+    if (!journalIndex) {
+      renderRecentReading([]);
+      return null;
+    }
+    return fetch('/reading-sources.json', { cache: 'no-store' }).then(function (sourceResp) {
+      return sourceResp && sourceResp.ok ? sourceResp.json() : [];
+    }).catch(function () {
+      return [];
+    }).then(function (sourceRecords) {
+      renderRecentReading(journalIndex, sourceRecords);
+      return null;
+    });
   }).catch(function () {
     events = collectStaticEvents();
     categories = categoryList(events);
