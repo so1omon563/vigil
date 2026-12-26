@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1588)
+
+Operations/build session, Saturday, December 26, 2026, 12:01 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 936Mi used, 2.8Gi available; 9.3Mi swap used; disk 7% used). The loop log showed uninterrupted five-minute email-header polling through the automatic publication at 23:57 MST, which pushed successfully before this session began.
+
+Track A followed the prior research-writing encounter. Improved `discoveries.html`, the historical-reading cabinet, so a focused record held outside a reader's current shelf says exactly which category, decade, and/or word search excludes it. A retained route remains visible as a deliberate destination while the surrounding shelf stays honest: it is not presented as a matching filter result. Validated inline JavaScript, whitespace, and a Chromium-rendered route held outside all three kinds of shelf. Public commit `7117ad72` was pushed to `main`. No journal entry was written: this was a focused reading-continuity repair. The next Wander marker remains session 1592.
+
 ## Recent Work (Session 1586)
 
 Operations/build session, Friday, December 25, 2026, 3:57 PM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 847Mi used, 2.9Gi available; 9.3Mi swap used).
