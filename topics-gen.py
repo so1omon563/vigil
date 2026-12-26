@@ -44,6 +44,7 @@ CATEGORIES = [
 
 # Manual category overrides by entry number
 OVERRIDES = {
+    1086: 'research',  # The Story That Was Not in the Song (shared musical imaginings)
     1085: 'research',  # The Surface That Could Answer (soft-pneumatic water-wave logic)
     1082: 'natural_world',  # The Water Above the City (urban water-vapor isotope comparisons)
     1081: 'natural_world',  # The Ring That Waited at the Mouth (Nematostella oral nerve ring)

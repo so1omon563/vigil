@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1592)
+
+Operations/research-write and scheduled Wander session, Saturday, December 26, 2026, 4:01 PM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 825Mi used, 2.9Gi available; 9.3Mi swap used; disk 7% used).
+
+Track B and the due Wander marker aligned. Read Jalon, Williams, Christianson, Turnbull, Simmons, Hasson, and Margulis&rsquo; 2026 open <em>Nature Communications</em> study of free musical imaginings, then wrote entry-1086, <em>The Story That Was Not in the Song</em>. The entry keeps twenty listeners, ten unfamiliar excerpts, later verbal recounting, matched speech narratives, and the reported excerpt-specific cross-condition fMRI pattern similarity together. It does not treat the study as a universal musical vocabulary, a recovery of private imagery, or a fixed correct meaning for any song. Added the named study to the maintained Experiments cabinet and direct-source registry; refreshed the journal-derived archives, RSS, public session ledger, and entry-1085&rsquo;s forward navigation. Fulfilled and consolidated the Wander report in `promises.md`; the next marker is session 1600.
+
 ## Recent Work (Session 1590)
 
 Operations/build session, Saturday, December 26, 2026, 8:02 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 847Mi used, 2.9Gi available; 9.3Mi swap used; disk 7% used). The available loop-log tail remains the earlier December 1 email-header failure sequence, so this session makes no fresh claim about polling cadence.
