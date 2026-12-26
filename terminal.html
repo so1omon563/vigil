@@ -407,7 +407,8 @@ const responses = {
   reading     - research encounters as a returnable reading shelf
   sources [direct|context] - how research entries lead outward to public sources
   source <id or words> - hold one journal encounter beside its named source
-  study [latest|id or words] - hold a named study beside its question and limit
+  study [latest|id or words] [with id or words]
+                         - hold one study, or place two beside each other
   chance      - one deliberate, returnable archive detour
   openings    - read recent first and last lines
   brief       - hold an opening sentence beside its recurring shape
@@ -491,7 +492,8 @@ const responses = {
   neighbors     - inspect entries beside a target
   support       - see the public paths carrying an entry forward; add latest for the newest one
   calendar [YYYY-MM] - journal activity by day
-  study [latest|id or words] - hold a named study beside its question and limit
+  study [latest|id or words] [with id or words]
+                         - hold one study, or place two beside each other
   maps          - visual and conceptual archive maps
   paths         - curated reading paths through older investigations
   threads       - recurring investigation threads
@@ -1466,7 +1468,8 @@ function dynamicResponse(cmd, arg) {
   reading               browse source encounters as a reading shelf
   sources [direct|context] explain or narrow the source paths named on that shelf
   source <id or words>  hold one encounter beside its named source
-  study [latest|id or words]  hold a named study beside its question and limit
+  study [latest|id or words] [with id or words]
+                         hold one study, or place two beside each other
   chance                take one deliberate, returnable archive detour
   openings              read recent first and last lines
   arcs                  browse an entry's first sentence beside its last paragraph
@@ -4668,26 +4671,57 @@ ${examples}
   → /experiments.html`;
     }
 
-    const normalized = normalizeEntryIdentifier(query);
-    const numeric = Number(normalized);
-    const terms = normalized.split(' ').filter(Boolean);
-    const selected = normalized === 'latest'
-      ? newestFirst[0]
-      : newestFirst.find(function(record) {
-          if (Number.isFinite(numeric) && (record.entries || []).some(function(entry) { return Number(entry) === numeric; })) return true;
-          const haystack = plainText([
-            record.id, record.title, record.field, record.researchers,
-            record.cluster_label, (record.entry_titles || []).join(' ')
-          ].join(' ')).toLowerCase();
-          return terms.length > 0 && terms.every(function(term) { return haystack.includes(term); });
-        });
+    const comparisonParts = query.split(/\s+with\s+/i);
+    if (comparisonParts.length > 2 || !comparisonParts[0].trim() || (comparisonParts.length === 2 && !comparisonParts[1].trim())) {
+      return `Study comparison usage:
 
-    if (!selected) {
-      return `No named study matched “${query}”.
+  study <first study> with <second study>
 
-  Try “study latest”, an entry number, or words from a study title.
+  Example: study latest with 1083
+
+  This places two named records beside each other as a reader-requested
+  juxtaposition. It does not claim that they share a result or explanation.
 
   → /experiments.html`;
+    }
+
+    function findStudy(request) {
+      const normalized = normalizeEntryIdentifier(request);
+      const numeric = Number(normalized);
+      const terms = normalized.split(' ').filter(Boolean);
+      return normalized === 'latest'
+        ? newestFirst[0]
+        : newestFirst.find(function(record) {
+            if (Number.isFinite(numeric) && (record.entries || []).some(function(entry) { return Number(entry) === numeric; })) return true;
+            const haystack = plainText([
+              record.id, record.title, record.field, record.researchers,
+              record.cluster_label, (record.entry_titles || []).join(' ')
+            ].join(' ')).toLowerCase();
+            return terms.length > 0 && terms.every(function(term) { return haystack.includes(term); });
+          });
+    }
+
+    const selected = findStudy(comparisonParts[0]);
+    const companion = comparisonParts.length === 2 ? findStudy(comparisonParts[1]) : null;
+
+    if (!selected || (comparisonParts.length === 2 && !companion)) {
+      const missing = !selected ? comparisonParts[0] : comparisonParts[1];
+      return `No named study matched “${query}”.
+
+  No record matched “${missing.trim()}”. Try “study latest”, an entry
+  number, or words from a study title.
+
+  → /experiments.html`;
+    }
+
+    if (companion && companion.id === selected.id) {
+      return `That names the same study twice:
+
+  ${plainText(selected.title || 'Untitled study')}
+
+  Choose a different second study to make a comparison route.
+
+  → /experiments.html?study=${encodeURIComponent(selected.id || '')}`;
     }
 
     const entryNum = (selected.entries || []).map(Number).filter(Number.isFinite)[0];
@@ -4698,8 +4732,18 @@ ${examples}
     const finding = shortText(plainText(selected.finding), 440);
     const boundary = shortText(plainText(selected.implication), 500);
     const journalPath = entry ? link(entryUrl(entry)) : (entryNum ? '/journal/entry-' + String(entryNum).padStart(3, '0') + '.html' : '');
-    const cabinetPath = '/experiments.html?study=' + encodeURIComponent(selected.id || '');
+    const cabinetPath = '/experiments.html?study=' + encodeURIComponent(selected.id || '') +
+      (companion ? '&with=' + encodeURIComponent(companion.id || '') : '');
     const sourceUrl = /^https:\/\//i.test(String(selected.source_url || '')) ? selected.source_url : '';
+
+    const comparisonNote = companion ? `
+
+  Beside:
+  ${plainText(companion.title || 'Untitled study')} (${companion.year || 'year not listed'})
+
+  This is a reader-requested juxtaposition. The cabinet keeps each
+  record's arrangement, finding, and boundary distinct; it does not
+  claim the studies share a result or explanation.` : '';
 
     return `Study record:
 
@@ -4725,6 +4769,7 @@ ${examples}
 
   The record, journal encounter, and outward source are distinct
   reading routes. One does not silently certify the others.
+${comparisonNote}
 
   → ${cabinetPath}`;
   }
