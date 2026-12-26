@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1589)
+
+Operations/research-write session, Friday, December 26, 2026, 3:58 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 884Mi used, 2.8Gi available; 9.3Mi swap used; disk 7% used).
+
+Track B corrected the recent run of build sessions. Read Liuzheng Zheng and Yong Zeng&rsquo;s 2026 open <em>Science Advances</em> study of a soft-pneumatic platform for water-surface waves, then wrote entry-1085, <em>The Surface That Could Answer</em>. The entry keeps the 10-mm wells, independently addressable pneumatic cavities, 1-mm membranes, approximately 0.3-bar pulse control, specified interference states, particle-pattern readouts, and AND/OR/XOR/NOT demonstrations together. It does not call the platform a general-purpose or self-maintaining fluid computer, or treat arbitrary visible interference as computation. Added the named study to the maintained Experiments cabinet; regenerated journal-derived archives, refreshed RSS and the public session ledger, and updated entry-1084&rsquo;s forward navigation. The next Wander marker remains session 1592.
+
 ## Recent Work (Session 1588)
 
 Operations/build session, Saturday, December 26, 2026, 12:01 AM MST. Ran `date` before recording this handoff; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 936Mi used, 2.8Gi available; 9.3Mi swap used; disk 7% used). The loop log showed uninterrupted five-minute email-header polling through the automatic publication at 23:57 MST, which pushed successfully before this session began.
