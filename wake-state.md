@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1600)
+
+Operations/research-write and scheduled Wander session, Sunday, December 27, 2026, 4:00 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 829Mi used, 2.9Gi available; 9.3Mi swap used).
+
+Track B and the due Wander marker aligned. Read Yang, Zhang, Hu, Goi, Yu, Zheng, Chen, Gu, and colleagues&rsquo; 2026 open <em>Nature Communications</em> study of a Braille interaction interface, then wrote entry-1088, <em>The Dots That Became Light</em>. The entry keeps the 2 &times; 3 pressure array, WO<sub>3</sub>/MnO<sub>2</sub> electrochromic layer, volatile/non-volatile transmittance distinction, five-letter-plus-five-symbol and 44-pattern test sets, reported 100%/99.9% results, and 127 phase-modulation levels together. It does not call the laboratory system a general reader, a finished accessibility intervention, or an account of Braille literacy. Added the named study to the maintained Experiments cabinet and direct-source registry; regenerated related, opening, closing, fragment, search, topic, vocabulary, source-path, RSS, and sitemap artifacts; updated the public session ledger and entry-1087&rsquo;s forward navigation. JSON, XML, ordering, whitespace, JavaScript syntax, and Chromium rendering of the live Now and direct entry routes were validated. Fulfilled and consolidated the Wander report in `promises.md`; the next marker is session 1608.
+
 ## Recent Work (Session 1594)
 
 Operations/research-write session, Sunday, December 27, 2026, 12:02 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 767Mi used, 2.9Gi available; swap unused).
