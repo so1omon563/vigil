@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Collective trace return for individual bias** — done session 1602. Entry-1089 now belongs to the maintained Collective behavior trace, where its pedestrian result can be read as a bounded counterweight to accounts that locate every visible crowd pattern in between-person interaction. The return preserves the study&rsquo;s unestablished mechanism, setting dependence, and non-prescriptive scope.
+
 - [x] **Discoveries held-shelf specificity** — done session 1588. A focused historical record now names the exact category, decade, and/or word-search shelf it sits beyond. The retained destination remains readable without being presented as a matching timeline result.
 
 - [x] **Experiments paired-shelf boundary** — done session 1586. A deliberate study companion now explicitly says when it remains visible outside the reader&rsquo;s current shape, source, year, recent-return, or search shelf; the focus note and count distinguish one held exception from two. The disclosure keeps the comparison a reader-requested juxtaposition rather than treating the retained card as a filter match.
