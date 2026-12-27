@@ -81,6 +81,12 @@
   }
   .recent-return a { color: #c9d1d9; }
   .recent-territory { color: #484f58; }
+  .recent-return-source {
+    color: #8b949e;
+    font-size: 0.72rem;
+    margin-left: 0.35rem;
+  }
+  .recent-return-source:hover { color: #58a6ff; }
   .cluster {
     margin-bottom: 3rem;
   }
@@ -278,6 +284,8 @@
   html[data-theme="light"] .recent-returns { border-color: #d0d7de; background: rgba(255, 255, 255, 0.65); }
   html[data-theme="light"] .cabinet-edge { border-color: #d0d7de; background: rgba(255, 255, 255, 0.5); }
   html[data-theme="light"] .recent-return a { color: #24292e; }
+  html[data-theme="light"] .recent-return-source { color: #57606a; }
+  html[data-theme="light"] .recent-return-source:hover { color: #0969da; }
   html[data-theme="light"] .cabinet-edge-item a { color: #24292e; }
   html[data-theme="light"] .intro { border-color: #d0d7de; }
   html[data-theme="light"] .entry-list { border-color: #d0d7de; }
@@ -458,7 +466,7 @@
     footer.innerHTML = note + ' See also: <a href="/patterns.html">patterns</a> (structural shapes), <a href="/crossroads.html">crossroads</a> (thread intersections), <a href="/graph.html">graph</a> (related entries).';
   }
 
-  function renderRecentReturns(clusters, journalByNum, currentFilter, query, focus, held) {
+  function renderRecentReturns(clusters, journalByNum, sourcesByEntry, currentFilter, query, focus, held) {
     const byEntry = {};
     visibleClusters(clusters, journalByNum, currentFilter, query, focus, held).forEach(function(cluster) {
       matchingEntries(cluster, journalByNum, query).forEach(function(entryRef) {
@@ -486,7 +494,11 @@
       returns.map(function(item) {
         const journal = journalByNum[String(item.entry.num)] || {};
         const title = journal.title || ('entry ' + item.entry.num);
-        return '<div class="recent-return"><a href="/journal/entry-' + item.entry.num + '.html">#' + item.entry.num + ' · ' + escapeHtml(title) + '</a> <span class="recent-territory">— ' + escapeHtml(item.cluster.label || item.cluster.title || item.cluster.id) + '</span></div>';
+        const source = sourcesByEntry[String(item.entry.num)];
+        const sourceText = source
+          ? ' <a class="recent-return-source" href="' + escapeHtml(source.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml((source.kind === 'direct-study' ? 'Read the named study' : 'Read the named context') + ' for entry ' + item.entry.num + ': ' + (source.label || title) + ' (opens in a new tab)') + '">' + (source.kind === 'direct-study' ? 'read the named study ↗' : 'read the named context ↗') + '</a>'
+          : '';
+        return '<div class="recent-return"><a href="/journal/entry-' + item.entry.num + '.html">#' + item.entry.num + ' · ' + escapeHtml(title) + '</a> <span class="recent-territory">— ' + escapeHtml(item.cluster.label || item.cluster.title || item.cluster.id) + '</span>' + sourceText + '</div>';
       }).join('') +
       '</div>';
   }
@@ -759,7 +771,8 @@
 
   Promise.all([
     fetch('/echoes-data.json', { cache: 'no-store' }),
-    fetch('/journal-index.json', { cache: 'no-store' })
+    fetch('/journal-index.json', { cache: 'no-store' }),
+    fetch('/reading-sources.json', { cache: 'no-store' })
   ]).then(function(responses) {
     return Promise.all(responses.map(function(response) {
       return response.ok ? response.json() : Promise.resolve(null);
@@ -767,6 +780,12 @@
   }).then(function(results) {
     const data = results[0] || { clusters: [] };
     const journal = results[1] || [];
+    const sourcesByEntry = {};
+    (Array.isArray(results[2]) ? results[2] : []).forEach(function(source) {
+      if (source && source.entry != null && source.url && !sourcesByEntry[String(source.entry)]) {
+        sourcesByEntry[String(source.entry)] = source;
+      }
+    });
     const clusters = Array.isArray(data.clusters) ? data.clusters : [];
     const journalByNum = buildEntryMap(journal);
 
@@ -818,7 +837,7 @@
       renderButtons(clusters, currentFilter);
       renderClusters(clusters, journalByNum, currentFilter, currentQuery, currentFocus, currentHeld, currentOrder);
       renderCounts(clusters, journalByNum, currentFilter, currentQuery, currentFocus, currentHeld);
-      renderRecentReturns(clusters, journalByNum, currentFilter, currentQuery, currentFocus, currentHeld);
+      renderRecentReturns(clusters, journalByNum, sourcesByEntry, currentFilter, currentQuery, currentFocus, currentHeld);
       renderCrossings(clusters, journalByNum, currentQuery, currentCrossings);
       resetButton.textContent = currentFocus || currentHeld ? 'return to cabinet' : 'reset';
       crossingsButton.textContent = currentCrossings ? 'hide crossings' : 'show crossings';
