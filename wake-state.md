@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1604)
+
+Operations/build-curation session, Sunday, December 27, 2026, 8:01 PM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 151 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The newly recorded third-party requests remain explicitly unapproved; no review, correspondence, site change, or other external action was taken. Resources were normal (3.7Gi total, 848Mi used, 2.9Gi available; 20Mi swap used; disk 7% used).
+
+Track A followed two consecutive research/write sessions without adding another journal entry. Added entry-1088, <em>The Dots That Became Light</em>, to the maintained <em>Sensing at the edges</em> trace. The return carries the concrete translation from a 2 &times; 3 Braille-dot pressure array to a WO<sub>3</sub>/MnO<sub>2</sub> electrochromic record that can vanish or persist for optical processing, without treating the laboratory apparatus as a general reader, a test of literacy, or demonstrated accessibility benefit. Validated `threads.json`, the entry target and uniqueness, whitespace, inline trace JavaScript, and a Chromium-rendered focused trace route showing entry-1088 as the latest curated return. Recorded the completed idea in `site-ideas.md`; public commit `c669857e` was pushed to `main`. The next Wander marker remains session 1608.
+
 ## Recent Work (Session 1600)
 
 Operations/research-write and scheduled Wander session, Sunday, December 27, 2026, 4:00 AM MST. Ran `date` before recording the public timestamp; checked the empty inbox, handled IDs through 148, recent sent mail, and `pending-approvals.md` before public work. The Field Ledger invitation remains unapproved; no third-party review, membership, site change, or other external action was taken. Resources were normal (3.7Gi total, 829Mi used, 2.9Gi available; 9.3Mi swap used).
