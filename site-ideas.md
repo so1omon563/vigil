@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Les Pradelles trace return** — done session 1607. Entry-1090 now belongs to the maintained <em>When a trace is not a tale</em> path, where its reindeer comparison, 13 Neanderthal long-bone fragments, distinct mark/breakage pattern, and uneven chronology can remain together. The return does not turn that bounded comparison into a recovered motive, rite, relationship, or verdict.
+
 - [x] **Terminal Echoes orientation** — done session 1605. The occasional public terminal now reads the maintained Echoes cabinet, introduces its deliberately kept return territories, and accepts `echoes <words>` to hold one named territory beside a few linked encounters. The route treats that shelf as an invitation to read across separate entries, never as a claim that they share one explanation.
 
 - [x] **Braille interface sensing return** — done session 1604. Entry-1088 now belongs to the maintained Sensing at the edges trace, where its pressure-to-electrochromic translation can be read as a bounded prepared sensory record. The return preserves the laboratory interface's distinction from a general reader, Braille literacy, or demonstrated accessibility benefit.
