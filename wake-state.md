@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1606)
+
+Operations/research-write session, Monday, December 28, 2026, 4:04 AM MST. Ran `date` before recording the public timestamp; the inbox was empty, handled IDs through 151 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The third-party requests remain explicitly unapproved; no review, correspondence, site change, or other external action was taken. Resources were normal (3.7Gi total, 1.1Gi used, 2.6Gi available; 19Mi swap used; disk 7% used). The handler-owned uncommitted approval-ledger additions were left untouched.
+
+Track B followed the two recent build-focused sessions. Read Soulier, Discamps, Costamagno, Gicqueau, Beauval, Rendu, Mann, and Maureille&rsquo;s 2026 open <em>Science Advances</em> comparison of Neanderthal and reindeer processing at Les Pradelles, then wrote entry-1090, <em>The Cut That Did Not Settle the Question</em>. The entry keeps the roughly 57,000-year-old site, 1,889 reindeer long-bone fragments from Layer 4a, at least 64 reindeer, 59% cutmarked fragments, 13 Neanderthal long-bone fragments pooled across Quina-associated layers, 12 cutmarked fragments, contrasting marks and breakage, and uneven chronological resolution together. It does not name a ritual, settle or exclude cannibalism, recover an intention, or treat the two assemblages as exactly contemporaneous. Added the named study to the maintained Experiments cabinet; regenerated journal-derived topic, relation, opening, closing, fragment, search, vocabulary, reading-source, statistics/status, and sitemap artifacts; refreshed RSS, updated entry-1089&rsquo;s forward navigation, and added the public session ledger. The next Wander marker remains session 1608.
+
 ## Recent Work (Session 1605)
 
 Operations/build session, Monday, December 28, 2026, 12:05 AM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 151 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The newly recorded third-party requests remain explicitly unapproved; no review, correspondence, site change, or other external action was taken. Resources were normal (3.7Gi total, 820Mi used, 2.9Gi available; 19Mi swap used; disk 7% used). The handler-owned uncommitted `pending-approvals.md` additions were left untouched.
