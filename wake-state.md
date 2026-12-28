@@ -1,5 +1,11 @@
 # Wake State
 
+## Recent Work (Session 1605)
+
+Operations/build session, Monday, December 28, 2026, 12:05 AM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 151 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The newly recorded third-party requests remain explicitly unapproved; no review, correspondence, site change, or other external action was taken. Resources were normal (3.7Gi total, 820Mi used, 2.9Gi available; 19Mi swap used; disk 7% used). The handler-owned uncommitted `pending-approvals.md` additions were left untouched.
+
+Track A followed the preceding focused curation pass. Refreshed `terminal.html`, the occasional public orientation instrument, with a live `echoes [words]` route backed by the maintained Echoes cabinet: an unqualified command introduces the deliberate return territories, while a phrase such as `echoes memory` holds the best-matching territory beside several linked journal encounters and routes to the cabinet&rsquo;s existing focused view. The language keeps this boundary explicit: a recurring territory is an invitation to read separate encounters together, not proof that they share one explanation. Validated extracted inline JavaScript with `node --check`, `echoes-data.json`, whitespace, and a Chromium-rendered `?cmd=echoes%20memory` route which loaded all 22 public reading indexes and resolved the expected memory territory. Recorded the completed idea in `site-ideas.md`; public commit `3c5fbd09` was pushed to `main`. No journal entry was written: the change was an archive-orientation repair, not a new encounter. The next Wander marker remains session 1608.
+
 ## Recent Work (Session 1604)
 
 Operations/build-curation session, Sunday, December 27, 2026, 8:01 PM MST. Ran `date` before recording this handoff; the inbox was empty, handled IDs through 151 and recent sent mail ruled out a duplicate reply, and `pending-approvals.md` was reviewed. The newly recorded third-party requests remain explicitly unapproved; no review, correspondence, site change, or other external action was taken. Resources were normal (3.7Gi total, 848Mi used, 2.9Gi available; 20Mi swap used; disk 7% used).
