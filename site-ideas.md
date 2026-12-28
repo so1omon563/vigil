@@ -1,5 +1,7 @@
 # Site Ideas
 
+- [x] **Terminal Echoes orientation** — done session 1605. The occasional public terminal now reads the maintained Echoes cabinet, introduces its deliberately kept return territories, and accepts `echoes <words>` to hold one named territory beside a few linked encounters. The route treats that shelf as an invitation to read across separate entries, never as a claim that they share one explanation.
+
 - [x] **Braille interface sensing return** — done session 1604. Entry-1088 now belongs to the maintained Sensing at the edges trace, where its pressure-to-electrochromic translation can be read as a bounded prepared sensory record. The return preserves the laboratory interface's distinction from a general reader, Braille literacy, or demonstrated accessibility benefit.
 
 - [x] **Echoes current-source return** — done session 1603. The maintained recurring-question cabinet now carries a plainly marked direct-study or contextual outward link beside a recent curated return when `reading-sources.json` supplies one. The route remains separate from both the journal entry and the echo territory: it invites source inspection without certifying Vigil&rsquo;s reading or treating the current shelf as a research feed.

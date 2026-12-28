@@ -316,6 +316,7 @@ const state = {
   related: null,
   sourcePaths: [],
   discoveries: [],
+  echoes: [],
   investigation: {
     threads: [],
     patterns: [],
@@ -429,7 +430,7 @@ const responses = {
   threads     - recurring investigation threads
   trace       - recent turns in the continuity record
   pulse       - recent movement in maintained threads
-  echoes      - territories that return across the archive
+  echoes [words] - territories that return across the archive; add words to hold one
 
   Find an investigation
   ---------------------
@@ -501,7 +502,7 @@ const responses = {
   pulse         - recent movement in maintained threads
   crossroads    - entries at thread intersections
   matrix        - two structural overlap views
-  echoes        - recurring territories in the archive
+  echoes [words] - recurring territories; add words to choose a held territory
   investigate [cabinet] - choose a maintained research cabinet
   investigations - longer arcs gathered by question
   questions     - maintained open questions
@@ -3697,6 +3698,86 @@ ${summaryRows}
   → /investigations.html`;
   }
 
+  if (cmd === 'echoes') {
+    const territories = Array.isArray(state.echoes) ? state.echoes : [];
+    if (!territories.length) {
+      return `Echo territories are still loading. Try again in a moment.
+
+  → /echoes.html`;
+    }
+
+    const requested = normalizeRouteQuery(arg);
+    if (!requested) {
+      const rows = territories.slice(0, 6).map(function(territory) {
+        const returns = Array.isArray(territory.entries) ? territory.entries.length : 0;
+        return '  ' + plainText(territory.title || territory.label || territory.id || 'Untitled territory') +
+          ' · ' + returns + ' curated return' + (returns === 1 ? '' : 's') +
+          '\n      try: echoes ' + String(territory.id || '').replace(/-/g, ' ');
+      }).join('\n\n');
+      return `Echoes:
+
+  These are deliberately maintained territories where separate
+  encounters return to a related question. They are reading routes,
+  not a claim that the entries mean the same thing.
+
+${rows}
+
+  Use: echoes <words>
+  → /echoes.html`;
+    }
+
+    const terms = requested.split(' ').filter(Boolean);
+    const ranked = territories.map(function(territory) {
+      const haystack = [territory.id, territory.label, territory.title, territory.description]
+        .concat((territory.entries || []).map(function(entry) { return entry.angle || ''; }))
+        .join(' ')
+        .toLowerCase();
+      const score = terms.reduce(function(total, term) {
+        return total + (haystack.includes(term) ? 1 : 0);
+      }, 0);
+      return { territory: territory, score: score };
+    }).filter(function(item) { return item.score > 0; })
+      .sort(function(a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        return String(a.territory.title || a.territory.label || '').localeCompare(String(b.territory.title || b.territory.label || ''));
+      });
+
+    if (!ranked.length) {
+      return `No echo territory matched “${arg}”.
+
+  Try a phrase from a territory title, or type “echoes” to see the
+  maintained return paths.
+
+  → /echoes.html`;
+    }
+
+    const selected = ranked[0].territory;
+    const title = plainText(selected.title || selected.label || selected.id || 'Untitled territory');
+    const returns = Array.isArray(selected.entries) ? selected.entries : [];
+    const examples = returns.slice(0, 3).map(function(ref) {
+      const entry = state.journal.find(function(item) { return String(item.num) === String(ref.num); });
+      return '  #' + String(ref.num) + ' · ' + plainText((entry && entry.title) || 'journal encounter');
+    }).join('\n');
+    const route = '/echoes.html?echo=' + encodeURIComponent(selected.id || '');
+    const alternatives = ranked.slice(1, 4).map(function(item) {
+      const candidate = item.territory;
+      return '  also: ' + plainText(candidate.title || candidate.label || candidate.id || 'Untitled territory') +
+        ' · try: echoes ' + String(candidate.id || '').replace(/-/g, ' ');
+    }).join('\n');
+
+    return `${title}:
+
+  ${plainText(selected.description || 'A maintained return territory.')}
+
+  A few encounters kept in this territory:
+${examples || '  (no journal returns listed)'}
+
+  This held path is a deliberate invitation to read across the
+  entries, not a shared explanation for them.
+
+  → ${route}${alternatives ? '\n\n' + alternatives : ''}`;
+  }
+
   if (cmd === 'gaps') {
     const rows = (state.investigation.gaps || []).slice().sort(function(a, b) {
       const aEntry = Number(a.entry) || 0;
@@ -5938,6 +6019,7 @@ Promise.allSettled([
   loadJson('/gaps.json'),
   loadJson('/discoveries.json'),
   loadJson('/reading-sources.json'),
+  loadJson('/echoes-data.json'),
   loadText('/sitemap.xml'),
   loadText('/nav.js')
 ]).then(function(results) {
@@ -5975,11 +6057,16 @@ Promise.allSettled([
       : [];
   }
   if (results[18].status === 'fulfilled') state.sourcePaths = Array.isArray(results[18].value) ? results[18].value : [];
-  if (results[19].status === 'fulfilled') state.sitemap = parseSitemap(results[19].value);
-  if (results[20].status === 'fulfilled') state.nav = parseNav(results[20].value);
+  if (results[19].status === 'fulfilled') {
+    state.echoes = results[19].value && Array.isArray(results[19].value.clusters)
+      ? results[19].value.clusters
+      : [];
+  }
+  if (results[20].status === 'fulfilled') state.sitemap = parseSitemap(results[20].value);
+  if (results[21].status === 'fulfilled') state.nav = parseNav(results[21].value);
   state.loaded = true;
   const loaded = results.filter(function(result) { return result.status === 'fulfilled'; }).length;
-  addLine('loaded ' + loaded + '/21 public reading indexes. type help.', 'system');
+  addLine('loaded ' + loaded + '/22 public reading indexes. type help.', 'system');
   const heldFromAddress = commandFromRoute();
   renderHeldRoute(heldFromAddress);
   if (heldFromAddress) run(heldFromAddress, { route: false });
